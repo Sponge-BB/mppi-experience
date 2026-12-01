@@ -130,6 +130,7 @@ def main():
                 shutil.copy2(file, lab / 'sandbox' / file.name)
         for path in (FAST / 'whole_body_mppi.py', FAST / 'mppi',
                      Path('devel/lib/libmppi_position_servo.so'),
+                     Path('src/mm_remani/config/mppi.yaml'),
                      Path('src/mm_remani/config/mppi_shoulder_wrist_proxy.json'),
                      Path('src/my_description/robot/mm.urdf')):
             copy_relative(workspace, lab / 'fast', path)

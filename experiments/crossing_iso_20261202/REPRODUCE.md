@@ -43,3 +43,16 @@ ISO_MPPI="$fast" OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -B "$lab/runner/test_cr
 ```
 
 每趟结束后，`runs/<试验名>/` 内保存 `state.csv`、`control_events.jsonl`、`session.json`、`experiment.json` 和统计结果。后者记录实际加载的控制脚本和规划器哈希。`runner/report.py` 汇总已完成的试验；`runner/hints.py <运行目录>` 从已记录的观测消息中计算横穿提示持续区间。数值闭环有线程调度和感知时序变化，比较转角及成功率时应记录重复次数。
+
+## 第四、五版的实测横移提示
+
+用 `--slow slow-v4.patch` 或 `--slow slow-v5.patch` 配合 `--fast fast.patch` 生成独立工作树，按上文编译，然后为每一趟设置 `ISO_CROSSING_OBSERVER="$lab/runner/crossing_observer.py"`。第四、五版记录的常规场景预算分别是横穿 55～60 秒、镜像 58～65 秒、组合 82 秒、静物 45 秒、半路停车 75～80 秒；每个试次最终采用的场景和结果见试次清单。重跑时名称以 `_repeat` 结尾的正向横穿还会记录原始 `/sim/cloud`，可用独立脚本检查光束是否穿过旧占据格。脚本读取袋文件和数值车真值进行离线审计，真值不进入控制回路。
+
+```bash
+source "$ws/devel/setup.bash"
+export ISO_CROSSING_OBSERVER="$lab/runner/crossing_observer.py"
+bash "$lab/runner/run.sh" crossing_repeat crossing 60 "$planner" "$fast"
+mkdir -p "$lab/sandbox/logs"
+/usr/bin/python3 -B "$lab/sandbox/audit_free_rays.py" "$lab/runs/crossing_repeat"
+/usr/bin/python3 -B "$lab/sandbox/test_crossing_hint.py"
+```

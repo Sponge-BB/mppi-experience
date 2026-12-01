@@ -40,6 +40,10 @@ struct REMANIReplanFSM {
   bool preferCrossingWait(const SingulTrajData&) const;
   bool recentCrossingHint() const;
   double crossingPaceLimit(double) const;
+  bool crossingTailWaypoint(Eigen::Vector2d&) const;
+  Eigen::Vector2d crossing_direction_sample_=Eigen::Vector2d::Zero(),crossing_route_axis_=Eigen::Vector2d::UnitX();
+  ros::Time crossing_direction_stamp_,crossing_tail_until_;
+  int crossing_vote_=0,crossing_same_votes_=0,crossing_tail_side_=0;
   void crossingHintCallback(const geometry_msgs::PointStampedConstPtr&);
 };
 """
@@ -67,6 +71,17 @@ int main(){
  hint(2.,-1.);require(!f.recentCrossingHint(),"crossing behind");
  ros::Time::setNow(boundary+ros::Duration(.05));hint(1.);require(!f.recentCrossingHint(),"bounded release");
  ++f.accepted_goal_revision_;hint(1.);require(f.recentCrossingHint(),"new goal fresh independent event");
+ REMANIReplanFSM trial;Eigen::Vector2d checkpoint;
+ auto shift=[&](double t,double y){ros::Time::setNow(ros::Time(t));
+ auto p=boost::make_shared<geometry_msgs::PointStamped>();p->header.frame_id="world";
+ p->header.stamp=ros::Time::now();p->point.x=1.2;p->point.y=y;p->point.z=3.;
+ trial.crossingHintCallback(p);};
+ shift(20.,.3);shift(20.1,.27);
+ require(!trial.crossingTailWaypoint(checkpoint),"single displacement cannot own the side");
+ shift(20.2,.24);
+ require(trial.crossingTailWaypoint(checkpoint)&&checkpoint.y()>.5,"mirrored tail geometry");
+ ros::Time::setNow(ros::Time(24.));require(!trial.recentCrossingHint()&&trial.crossingTailWaypoint(checkpoint),"post-passage seed only; no stale speed guard");
+ ros::Time::setNow(ros::Time(30.));require(!trial.crossingTailWaypoint(checkpoint),"no indefinite side bias");
  std::cout<<"production slow-layer bounded crossing preference: PASS"<<std::endl;
 }
 """
