@@ -1,3 +1,5 @@
+2026-11-30 增量补充：同步当前工作空间版本 20261130-231946-native-stopped-goal-recovery 的完整 src/ 源码与单测，以及 outputs/ 与 experiments/ 新增的验证报告、对比数据、脚本和关键 GIF；继续排除 build/devel、rosbag、环境日志、PCD/PLY 大地图、本地 rollback 压缩包与私人讲稿材料。本次同步文件及 SHA256 见 UPLOAD_MANIFEST_20261130.json。
+
 2026-11-17 增量补充：保留远端所有旧路径，当前实车源码位于src；新增实验材料只补充脚本、报告、关键CSV/JSON和图/GIF及必要小型回归输入。原始大体积bag、逐帧地图数组、重复runtime/devel/build和缓存仍留本机。当前版本和实车未验收边界见CURRENT_PROJECT.md，增量清单见UPLOAD_MANIFEST_20261117.json。旧UPLOAD_MANIFEST.json与下列说明属于上次发布快照。
 
 # 本次公开上传范围

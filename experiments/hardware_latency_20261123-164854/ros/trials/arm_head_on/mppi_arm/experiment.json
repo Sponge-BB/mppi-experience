@@ -1,0 +1,34 @@
+{
+  "group": "mppi_arm",
+  "scene": "arm_head_on",
+  "sensor_model": "ideal",
+  "source": "current project; native means MPPI disabled, not untouched upstream",
+  "reference_policy": "all native plans",
+  "hardware_connected": false,
+  "numeric_plant": true,
+  "realtime_factor": 1.0,
+  "command_topics": [
+    "/sim/cmd_vel",
+    "/sim/joint_ctrl_single"
+  ],
+  "master": "http://127.0.0.1:11466",
+  "advertised_ip": "127.0.0.1",
+  "arena_half_extents_m": [
+    4.0,
+    3.0
+  ],
+  "duration_s": 45.0,
+  "measurement_delay_s": 0.02,
+  "goal_x": 3.0,
+  "auto_start": true,
+  "initial_arm_rad": [
+    0.0,
+    0.5209807817203074,
+    -1.048907973863552,
+    -3.490658503988659e-05,
+    0.9472949048124424,
+    5.235987755982989e-05
+  ],
+  "mppi_prediction_horizon_s": 1.0,
+  "limitations": "bounded numerical position-servo plant; no hardware timing certification; ideal sensor shows complete sampled surfaces, mid360 adds geometric FOV and box occlusion"
+}

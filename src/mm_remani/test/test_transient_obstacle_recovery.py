@@ -9,6 +9,33 @@ import unittest
 from test_perception_recovery import PREAMBLE, SOURCE, function
 
 
+def measured_stop_harness(source):
+    check = function(source, 'void REMANIReplanFSM::checkCollisionCallback(')
+    stop_log = check.index('"[FSM] Real whole-body state is in hard collision "')
+    stop = function(check[check.rindex('if(actual_collision)', 0, stop_log):],
+                    'if(actual_collision)')
+    clear = function(source, 'void REMANIReplanFSM::clearDynamicSafetySpeedLimit(')
+    apply = function(source, 'void REMANIReplanFSM::applyDynamicSafetySpeedLimit(')
+    return r'''
+namespace ros {
+Time operator-(Time a, Time b){return Time(a.value-b.value);}
+}
+#define ROS_ERROR_THROTTLE(...) ((void)0)
+struct MeasuredStopFSM : REMANIReplanFSM {
+  State& exec_state_=state;
+  ros::Time last_dynamic_seen_time_,last_dynamic_collision_time_;
+  double global_plan_dynamic_clear_hold_time_=.8;
+  int dynamic_collision_confirm_count_=0;
+  bool dynamic_replan_retry_pending_=false,has_last_dynamic_confirmation_pos_=false;
+  void resetDynamicReplanEvent(){dynamic_event_required_esdf_seq_=0;}
+  bool waitForRequiredESDF(const char*){return esdf_ready;}
+  void clearDynamicSafetySpeedLimit(const ros::Time&,bool force=false);
+  void applyDynamicSafetySpeedLimit(double);
+  void measuredCheck(bool actual_collision,const ros::Time& now){
+''' + stop + '\n}\n};\n' + (
+        clear + '\n' + apply).replace('REMANIReplanFSM::', 'MeasuredStopFSM::')
+
+
 CASES = r'''
 void require(bool condition,const char* detail){
   if(!condition)throw std::runtime_error(detail);
@@ -22,6 +49,42 @@ void new_map(REMANIReplanFSM& f){
   ++f.planner_manager_->grid_map_->esdf;
 }
 void run(const std::string& name){
+  if(name=="measured_stop_without_later_raw_hit"){
+    MeasuredStopFSM s;
+    s.perception_recovery_pending_=false;
+    s.changeFSMExecState(EXEC_TRAJ,"test");
+    s.measuredCheck(true,ros::Time(100.));
+    require(s.state==EMERGENCY_STOP && s.current_safety_speed_limit_==0.,
+        "measured collision did not immediately stop");
+    s.applyDynamicSafetySpeedLimit(0.);
+    s.dynamic_event_required_esdf_seq_=31;
+    s.clearDynamicSafetySpeedLimit(ros::Time(101.));
+    require(s.current_safety_speed_limit_==0.,"emergency stop released");
+    s.changeFSMExecState(EXEC_TRAJ,"test");
+    s.measuredCheck(true,ros::Time(101.));
+    s.changeFSMExecState(EXEC_TRAJ,"test");
+    s.measuredCheck(false,ros::Time(101.7));
+    s.clearDynamicSafetySpeedLimit(ros::Time(101.7));
+    require(s.dynamic_safety_speed_limit_active_,"second hard stop did not restart the hold");
+    s.esdf_ready=false;
+    s.clearDynamicSafetySpeedLimit(ros::Time(101.81));
+    require(s.dynamic_safety_speed_limit_active_,"uncommitted ESDF permitted release");
+    s.esdf_ready=true;s.dynamic_point_flow_hazard_active_=true;
+    s.clearDynamicSafetySpeedLimit(ros::Time(101.82));
+    require(s.dynamic_safety_speed_limit_active_,"active predicted hazard permitted release");
+    s.dynamic_point_flow_hazard_active_=false;
+    s.clearDynamicSafetySpeedLimit(ros::Time(101.83));
+    require(!s.dynamic_safety_speed_limit_active_ && s.current_safety_speed_limit_==-1.,
+        "clear measured stop remained latched without a later raw obstacle");
+    s.measuredCheck(true,ros::Time(110.));
+    s.applyDynamicSafetySpeedLimit(0.);
+    s.changeFSMExecState(EXEC_TRAJ,"test");
+    s.tracking_safety_stop_active_=true;
+    s.clearDynamicSafetySpeedLimit(ros::Time(111.));
+    require(!s.dynamic_safety_speed_limit_active_ && s.current_safety_speed_limit_==0.,
+        "measured stop release overrode tracking stop");
+    return;
+  }
   REMANIReplanFSM f;
   auto map=f.planner_manager_->grid_map_;
   f.perception_recovery_pending_=false;
@@ -151,7 +214,8 @@ class TransientObstacleRecoveryTests(unittest.TestCase):
         )
         cpp = folder / 'recovery.cpp'
         cpp.write_text(PREAMBLE + '\n'.join(function(cls.source, item)
-                                            for item in signatures) + CASES)
+                                            for item in signatures) +
+                       measured_stop_harness(cls.source) + CASES)
         process = subprocess.run(
             ['g++', '-std=c++14', '-O0', '-g0', '-DEIGEN_DONT_VECTORIZE',
              '-I/usr/include/eigen3', str(cpp), '-o', str(cls.binary)],
@@ -164,7 +228,8 @@ class TransientObstacleRecoveryTests(unittest.TestCase):
         for case in ('failed_more_than_five', 'complete_map_and_throttle',
                      'fresh_two_phase_with_new_maps', 'new_goal_between_phases',
                      'new_goal_during_validation', 'cancel_does_not_resume',
-                     'collision_and_drift_still_reject', 'other_stop_owners'):
+                     'collision_and_drift_still_reject', 'other_stop_owners',
+                     'measured_stop_without_later_raw_hit'):
             with self.subTest(case=case):
                 process = subprocess.run([str(self.binary), case], capture_output=True,
                                          text=True, timeout=5)
@@ -175,6 +240,10 @@ class TransientObstacleRecoveryTests(unittest.TestCase):
         raw = safety.index('dynamic_collision_path_distance <= dynamic_emergency_distance')
         stop = safety[raw:safety.index('if (!waitForRequiredESDF(', raw)]
         self.assertIn('beginTransientObstacleRecovery();', stop)
+        fault = function(self.source, 'void REMANIReplanFSM::trackingFaultCallback(')
+        mppi = fault[fault.index('if (mppi_terminal_control_)'):fault.index('tracking_recovery_pending_ = true;')]
+        self.assertIn('beginTransientObstacleRecovery();', mppi)
+        self.assertIn('return;', mppi)
         goal = function(self.source, 'void REMANIReplanFSM::waypointCallback(')
         self.assertIn('++accepted_goal_revision_;', goal)
         self.assertIn('recovery_last_attempt_map_ = {0, 0};', goal)

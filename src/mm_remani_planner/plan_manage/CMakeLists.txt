@@ -64,3 +64,15 @@ target_link_libraries(remani_planner_node
   vis_utils
   ${OMPL_LIBRARIES}
   )
+
+if(CATKIN_ENABLE_TESTING)
+  add_executable(test_measured_recovery EXCLUDE_FROM_ALL test/test_measured_recovery.cpp)
+  target_compile_options(test_measured_recovery PRIVATE -fno-access-control)
+  target_link_libraries(test_measured_recovery ${catkin_LIBRARIES})
+  set_target_properties(test_measured_recovery PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/tests")
+  add_dependencies(tests test_measured_recovery)
+  add_test(NAME native_measured_recovery COMMAND test_measured_recovery)
+  add_test(NAME native_terminal_pose_replay COMMAND ${CATKIN_ENV} ${PYTHON_EXECUTABLE}
+    "${CMAKE_CURRENT_SOURCE_DIR}/test/test_terminal_pose_replay.py")
+endif()

@@ -4,8 +4,10 @@ The small robot isolates speed constraints from physical collision geometry.
 Actual Snapshot queries retain the dynamic forecast's two-second boundary.
 """
 from pathlib import Path
+from dataclasses import replace
 import sys
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import yaml
@@ -14,7 +16,7 @@ PACKAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE/'scripts'))
 sys.path.insert(0, str(PACKAGE/'scripts'/'mppi'))
 from active_arm_mppi import Snapshot, WholeBodyMPPI
-from whole_body_mppi import base_command
+from whole_body_mppi import base_command, checked_first_step
 
 
 class ClearRobot:
@@ -118,6 +120,70 @@ class SpeedCoverageTests(unittest.TestCase):
         outside, _ = snapshot.query(k.spheres(checked[:1]),
                                     np.array([snapshot.header[18]+2.05]))
         self.assertLess(outside[0], -100., 'Forecast overrun must still reject')
+
+    def test_pedestrian_endpoint_in_preview_and_strict_command_braking(self):
+        source = 100.
+        header = np.zeros(32)
+        header[:5] = [3., 1., 1., source, 1.]
+        header[5:8], header[8:11], header[11] = (96, 40, 8), [-1., -1., -.2], .05
+        header[12:17] = [1., 1., 1., .4, 1.5]
+        header[17:21], header[28] = [source, source, 1., 1.], 1.
+        # A surface point initially at x=0, moving at one metre per second.
+        wire = np.r_[header, np.zeros(7), [0., 0., 0., 1., 0., 0., 1.], np.full(96*40*8, 5.)]
+        observed = Snapshot.decode(wire)
+        preview = replace(observed, hold_obstacle_endpoint_in_preview=True)
+        sphere = np.array([[[1.5, 0., 0., .03]]])
+        self.assertLess(preview.query(sphere, [source+3.])[0][0], 0.)
+        self.assertLess(observed.query(sphere, [source+3.])[0][0], -100.)
+        sphere[0, 0, 0] = 3.
+        self.assertGreater(preview.query(sphere, [source+3.])[0][0], 1.)
+        self.assertFalse(observed.fresh(source+.41))
+
+        # Isolate stopping time from obstacle distance. A fresh but older scan
+        # can certify a slow command while rejecting a fast one with a long tail.
+        wire[32+7:32+7+3] = [9., 9., 0.]
+        observed = Snapshot.decode(wire)
+        state = np.zeros(17)
+        self.assertTrue(np.isfinite(checked_first_step(
+            self.kernel, state, np.zeros(8), observed, source+.39)).all())
+        state[3] = self.kernel.limits['vmax']
+        controls = np.zeros(8)
+        controls[0] = state[3]
+        with self.assertRaisesRegex(ValueError, 'braking_rejected'):
+            checked_first_step(self.kernel, state, controls, observed, source+.39)
+        timing = {}
+        with self.assertRaisesRegex(ValueError, 'obstacle_forecast_too_short_for_braking'):
+            checked_first_step(self.kernel, state, controls, observed, source+.39, forecast_timing=timing)
+        self.assertGreater(timing['lease_and_brake_s'] + .39, 1.5)
+
+    def test_only_preview_uses_endpoint_and_expired_stop_witness_cannot_send(self):
+        import test_mppi_execution_gate as gate
+        from scipy.spatial import cKDTree
+
+        fixture = gate.ExecutionDeliveryTests(methodName='runTest')
+        fixture.setUp()
+        node = fixture.node
+        fixture.feed(gate.message(100.))
+        node.hold_obstacle_endpoint_in_preview = True
+        header = np.zeros(32)
+        header[[3, 4, 15, 16, 18, 19, 28]] = [100., 1., .4, 1.5, 100., 1., 1.]
+        node.snapshot = Snapshot(header, np.ones((2, 2, 2)), [(np.zeros(3), cKDTree([[3., 3., 0.]]))])
+
+        def final_check(kernel, state, command, snapshot, now, *, forecast_timing):
+            self.assertIs(snapshot, node.snapshot)
+            self.assertFalse(snapshot.hold_obstacle_endpoint_in_preview)
+            forecast_timing['forecast_latest_delivery'] = now + .002
+            fixture.now += .003
+            return fixture.checked
+
+        with patch('whole_body_mppi.rospy.get_time', side_effect=lambda: fixture.now), \
+                patch('whole_body_mppi.checked_first_step', side_effect=final_check):
+            node.cycle()
+        preview = node.reference.plan.call_args.args[3]
+        self.assertTrue(preview.hold_obstacle_endpoint_in_preview)
+        self.assertIs(preview.distance, node.snapshot.distance)
+        fixture.assert_no_motion_delivery()
+        self.assertIn('obstacle_forecast_too_short_for_braking', node.info_pub.publish.call_args.args[0].data)
 
 
 if __name__ == '__main__':

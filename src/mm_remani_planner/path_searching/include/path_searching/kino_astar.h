@@ -178,7 +178,7 @@ class KinoAstar{
   public:
     mani_sample::SampleMani::Ptr mani_sample_;
     std::shared_ptr<MMConfig> mm_config_;
-    enum { REACH_HORIZON = 1, REACH_END = 2,  NO_PATH = 3, REACH_END_BUT_SHOT_FAILS = 4, START_COLLISION = 5, GOAL_COLLISION = 6};
+    enum { REACH_HORIZON = 1, REACH_END = 2,  NO_PATH = 3, REACH_END_BUT_SHOT_FAILS = 4, START_COLLISION = 5, GOAL_COLLISION = 6, START_GEAR_CONFLICT = 7};
     KinoAstar(){}
     ~KinoAstar();
     void setParam(ros::NodeHandle& nh, const std::shared_ptr<GridMap> &env, const std::shared_ptr<MMConfig> &mm_config);

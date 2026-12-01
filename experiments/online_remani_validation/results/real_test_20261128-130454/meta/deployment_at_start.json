@@ -1,0 +1,94 @@
+{
+  "time": "2026-11-28T13:07:23+08:00",
+  "release": "20261127-124223-detour-diagonal-rejoin",
+  "workspace_sha256": {
+    "src/mm_remani/launch/exp0_real_predict.launch": "015f44bdb712cfa64616a30498607d5265525af037b719c785dc5c6a328052a4",
+    "src/mm_remani/scripts/whole_body_mppi.py": "9be17a8cc550beb14b886804a61edb2e04e334fdc0358b7226f973e73100bf24",
+    "src/mm_remani/scripts/mppi/native_reference_adapter.py": "037c5e404b9962518e927feacc962e627f4508d59e25c70c8b9ed42be1284d61",
+    "src/mm_remani/scripts/mppi/active_arm_mppi.py": "a5a2e916b7c76b1c8566466a1e8ebe29986e419d2c35547ab05b90388b1bbee4",
+    "devel/lib/remani_planner/remani_planner_node": "83583ed0578b078917184d743831e518f3ec39c3179e3143d2d5d815929c2ca6"
+  },
+  "workspace_matches_release": true,
+  "processes": {
+    "/remani_planner_node": {
+      "pid": 5166,
+      "uri": "http://slave2:46123/",
+      "exe": "/home/h/remani_ws/devel/lib/remani_planner/remani_planner_node",
+      "args": [
+        "/home/h/remani_ws/devel/lib/remani_planner/remani_planner_node",
+        "/remani_planner_node/grid_map/dynamic_prediction_nominal:=/remani_planner_node/grid_map/dynamic_prediction_nominal_surface",
+        "~gripper_cmd:=/mm_controller_node/gripper_cmd",
+        "~gripper_state:=/mm/mani/gripper_state",
+        "~odom_world:=/odom",
+        "~joint_state:=/mm/joint_states",
+        "~planning/trajectory:=planning/trajectory",
+        "~planning/start:=planning/start",
+        "~planning/finish:=planning/finish",
+        "~planning/data_display:=planning/data_display",
+        "~grid_map/odom:=/odom",
+        "~grid_map/cloud:=/velodyne_points",
+        "~grid_map/pose:=pcl_render_node/camera_pose",
+        "~grid_map/depth:=pcl_render_node/depth",
+        "__name:=remani_planner_node",
+        "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/remani_planner_node-2.log",
+        ""
+      ],
+      "executed_sha256": "83583ed0578b078917184d743831e518f3ec39c3179e3143d2d5d815929c2ca6",
+      "archive_match": true
+    },
+    "/mm_controller_node": {
+      "pid": 5167,
+      "uri": "http://slave2:36309/",
+      "exe": "/home/h/remani_ws/devel/lib/mm_controller/mm_controller_node",
+      "args": [
+        "/home/h/remani_ws/devel/lib/mm_controller/mm_controller_node",
+        "/remani_planner_node/grid_map/dynamic_prediction_nominal:=/remani_planner_node/grid_map/dynamic_prediction_nominal_surface",
+        "~odom:=/odom",
+        "~joint_states:=/mm/joint_states",
+        "~joint_cmd:=/mm_controller_node/joint_cmd",
+        "~planning/trajectory:=planning/trajectory",
+        "~planning/start:=planning/start",
+        "~planning/finish:=planning/finish",
+        "__name:=mm_controller_node",
+        "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/mm_controller_node-3.log",
+        ""
+      ]
+    },
+    "/whole_body_mppi": {
+      "pid": 5173,
+      "uri": "http://slave2:36635/",
+      "exe": "/usr/bin/python3.8",
+      "args": [
+        "/usr/bin/python3",
+        "/home/h/remani_ws/src/mm_remani/scripts/whole_body_mppi.py",
+        "/joint_states_single:=/mm/joint_states",
+        "__name:=whole_body_mppi",
+        "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/whole_body_mppi-6.log",
+        ""
+      ]
+    },
+    "/dynamic_obstacle_tracker": {
+      "pid": 5217,
+      "uri": "http://slave2:40859/",
+      "exe": "/home/h/remani_ws/devel/lib/mm_remani/dynamic_obstacle_tracker_node",
+      "args": [
+        "/home/h/remani_ws/devel/lib/mm_remani/dynamic_obstacle_tracker_node",
+        "__name:=dynamic_obstacle_tracker",
+        "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/dynamic_obstacle_tracker-22.log",
+        ""
+      ]
+    },
+    "/real_base_controller": {
+      "pid": 5193,
+      "uri": "http://slave2:36979/",
+      "exe": "/usr/bin/python3.8",
+      "args": [
+        "python3",
+        "/home/h/remani_ws/src/mm_controller/scripts/base_control.py",
+        "__name:=real_base_controller",
+        "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/real_base_controller-13.log",
+        ""
+      ]
+    }
+  }
+}

@@ -83,11 +83,16 @@ public:
   Eigen::VectorXd mm_state_acc_=Eigen::VectorXd::Zero(8);
   Eigen::VectorXd default_arm_config_=Eigen::VectorXd::Zero(6);
   Eigen::Quaterniond mm_car_orient_=Eigen::Quaterniond::Identity();
-  double mm_car_yaw_=0., mm_car_yaw_rate_=0.;
+  double mm_car_yaw_=0., mm_car_yaw_rate_=0., measured_base_speed_=0.;
   int mm_car_singul_=0;
   ros::Time perception_odom_stamp_, perception_joint_stamp_;
   bool have_odom_=false, has_default_arm_=true, default_arm_from_config_=true;
   bool have_target_=true, have_new_target_=true, restored_old_reference_=false;
+  enum class TARGET_TYPE { MANUAL_TARGET, PRESET_TARGET };
+  TARGET_TYPE target_type_=TARGET_TYPE::MANUAL_TARGET;
+  bool have_local_traj_=true, have_published_trajectory_=true;
+  std::uint64_t accepted_goal_revision_=7, mppi_obstructed_goal_=0;
+  bool hasMppiObstacleHandoff() const;
   bool dynamic_safety_speed_limit_active_=false, esdf_ready_=true;
   double current_safety_speed_limit_=.2;
   int ordinary_budget_=17, dynamic_budget_=2, generation_=45;
@@ -137,7 +142,17 @@ void run(const std::string& name) {
   const ros::Time now=stamp(108.);
   ros::Time::setNow(now);
   double phase=-1.,scale=-1.;
-  if(name=="stale_never_becomes_wall_clock") {
+  if(name=="ordinary_obstacle_handoff_scope") {
+    require(!f.hasMppiObstacleHandoff(),"clear goal changed the ordinary tracker");
+    f.mppi_obstructed_goal_=7;
+    require(f.hasMppiObstacleHandoff(),"the ordinary replan lost the active obstacle handoff");
+    f.accepted_goal_revision_=8;
+    require(!f.hasMppiObstacleHandoff(),"a new goal inherited an old obstacle");
+    f.accepted_goal_revision_=7;f.have_local_traj_=false;
+    require(!f.hasMppiObstacleHandoff(),"a cancelled reference authorized a moving splice");
+    f.have_local_traj_=true;f.mppi_terminal_control_=false;
+    require(!f.hasMppiObstacleHandoff(),"native tracker's handoff changed");
+  } else if(name=="stale_never_becomes_wall_clock") {
     packet(f,100.,6.242451821,.4,107.5);
     require(!f.currentTrajectoryPhase(traj,now,phase,scale),"stale progress valid");
     require(close(phase,6.242451821)&&scale==0.,"stale progress advanced to wall time");
@@ -217,7 +232,7 @@ void run(const std::string& name) {
     auto odom=boost::make_shared<nav_msgs::Odometry>();
     odom->header.stamp=stamp(107.98);odom->pose.pose.position.x=1.2;
     odom->pose.pose.position.y=-.3;odom->pose.pose.orientation.w=1.;
-    odom->twist.twist.linear.x=.1;
+    odom->twist.twist.linear.x=.003;
     enqueue(f,[&](){f.mmCarOdomCallback(odom);});
     auto joints=boost::make_shared<sensor_msgs::JointState>();
     joints->header.stamp=stamp(107.99);
@@ -228,6 +243,8 @@ void run(const std::string& name) {
     f.drainFeedbackCallbacks();
     require(f.currentTrajectoryPhase(traj,now,phase,scale)&&close(phase,6.282)&&
         close(scale,.2),"decision did not use drained controller progress");
+    require(close(f.measured_base_speed_,.003)&&close(f.mm_state_vel_(0),.01),
+        "optimizer speed floor was mistaken for measured base motion");
     require(close(f.mm_state_pos_(0),1.2)&&close(f.mm_state_pos_(1),-.3)&&
         close(f.mm_state_pos_(7),.6)&&f.perception_odom_stamp_==stamp(107.98)&&
         f.perception_joint_stamp_==stamp(107.99)&&f.feedback_callback_queue_.isEmpty(),
@@ -277,6 +294,7 @@ int main(int argc,char** argv) {
 
 
 CASE_NAMES = (
+    'ordinary_obstacle_handoff_scope',
     'stale_never_becomes_wall_clock', 'fresh_slow_and_zero_scale',
     'first_reference_waits_for_progress', 'clock_skew_matches_mppi_adapter',
     'mismatched_reference_waits', 'nonfinite_packet_cannot_be_clamped_valid',
@@ -292,6 +310,7 @@ CASE_NAMES = (
 
 def harness(source):
     signatures = (
+        'bool REMANIReplanFSM::hasMppiObstacleHandoff()',
         'void REMANIReplanFSM::drainFeedbackCallbacks()',
         'bool REMANIReplanFSM::currentTrajectoryPhase(',
         'bool REMANIReplanFSM::waitForControllerProgress(',

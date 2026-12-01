@@ -10,7 +10,7 @@ no scenario description, obstacle truth or scripted avoidance time is read.
 
 import numpy as np
 
-from active_arm_mppi import WholeBodyMPPI, wrap
+from active_arm_mppi import WholeBodyMPPI, wrap, reuse_plan_geometry
 
 
 DEFAULT_CONFIG = {
@@ -138,12 +138,12 @@ class StandbyWholeBodyMPPI(WholeBodyMPPI):
         controls = np.asarray(controls, dtype=float)
         K = len(controls)
         states = np.empty((K, self.H+1, 17)); states[:, 0] = state
-        dense = []; z = states[:, 0].copy(); sample_dt = self.dt/2
+        dense = []; z = states[:, 0].copy(); sample_dt = self.collision_dt
+        horizon_samples = self.H*self.collision_substeps
         for k in range(self.H):
-            # A position command is held for the whole control interval, not
-            # regenerated from each integration half-step.
+            # A position command is held for the whole control interval.
             target = self.position_target(z, controls[:, k]) if self.arm_position_servo else None
-            for _ in range(2):
+            for _ in range(self.collision_substeps):
                 z = self.advance(z, controls[:, k], sample_dt, arm_target=target); dense.append(z)
             states[:, k+1] = z
         tail = []; z = states[:, -1].copy()
@@ -165,17 +165,16 @@ class StandbyWholeBodyMPPI(WholeBodyMPPI):
         L = full.shape[1]; flat = full.reshape((-1, 17))
         # Match evaluating each candidate alone, including its first stopped
         # sample. Other candidates' longer braking tails are batch padding.
-        checked = np.arange(L)[None, :] <= 2*self.H+tail_steps[:, None]
+        checked = np.arange(L)[None, :] <= horizon_samples+tail_steps[:, None]
         times = np.broadcast_to(now+sample_dt*np.arange(L), (K, L))
         flat = full[checked]
-        spheres = self.spheres(flat)
+        spheres, configuration = self.collision_geometry(flat)
         external, obstacle_cost = snapshot.query(spheres, times[checked])
         # Scatter only checked samples; padding cannot affect a candidate's
         # acceptance, diagnostics, or the horizon-only obstacle cost below.
         external_rows = np.full((K, L), np.inf)
         external_rows[checked] = external
         self.last_external_gaps = np.min(external_rows, axis=1)
-        configuration = self.configuration_gap(spheres, flat[:, 5:11])
         configuration_rows = np.full((K, L), np.inf)
         configuration_rows[checked] = configuration
         gaps = np.minimum(external_rows, configuration_rows)
@@ -184,7 +183,6 @@ class StandbyWholeBodyMPPI(WholeBodyMPPI):
                                 (flat[:, 5:11] <= self.qmax+1e-9), axis=1)
         obstacle_rows = np.zeros((K, L))
         obstacle_rows[checked] = obstacle_cost
-        obstacle_cost = obstacle_rows
         valid = stopped & np.all((gaps >= 0.) & bounds, axis=1)
         external_violation = (external_rows < 0.) & checked
         # Compact summaries of the existing checks, including the braking tail.
@@ -194,7 +192,7 @@ class StandbyWholeBodyMPPI(WholeBodyMPPI):
             'first_external_violation_s': [float(sample_dt*np.argmax(row)) if row.any() else None
                                            for row in external_violation],
             'braking_tail_s': (sample_dt*tail_steps).tolist(),
-            'checked_duration_s': (sample_dt*(2*self.H+tail_steps)).tolist(),
+            'checked_duration_s': (sample_dt*(horizon_samples+tail_steps)).tolist(),
             'terminal_arm_delta': (states[:, -1, 5:11]-state[5:11]).tolist(),
             'bounds_valid': np.all(bounds, axis=1).tolist(),
             'braking_stopped': stopped.tolist(),
@@ -205,7 +203,7 @@ class StandbyWholeBodyMPPI(WholeBodyMPPI):
         arm_error = np.mean(((z[:, :, 5:11]-arm_reference)/(self.qmax-self.qmin))**2, axis=-1)
         initial = np.tile(np.r_[state[3:5], state[11:17]], (K, 1))
         du = np.diff(np.concatenate([initial[:, None, :], controls], axis=1), axis=1)
-        soft = obstacle_cost.reshape((K, L))[:, 1:1+2*self.H].reshape((K, self.H, 2)).mean(axis=2)
+        soft = obstacle_rows[:, 1:1+horizon_samples].reshape((K, self.H, self.collision_substeps)).mean(axis=2)
         cost = self.dt*np.sum(soft+w['anchor_xy']*xy_error+w['anchor_yaw']*yaw_error+
             w['base_command_v']*controls[:, :, 0]**2+w['base_command_w']*controls[:, :, 1]**2+
             w['arm_reference']*arm_error+w['arm_command']*np.sum(controls[:, :, 2:]**2, axis=-1)+
@@ -214,7 +212,35 @@ class StandbyWholeBodyMPPI(WholeBodyMPPI):
         cost += w['terminal_arm_reference']*arm_error[:, -1]
         return cost, valid, np.min(gaps, axis=1), states
 
+    @reuse_plan_geometry
     def plan(self, state, reference, arm_reference, snapshot, now):
+        anchor = self.anchor(reference)
+        settled = (np.linalg.norm(state[:2]-anchor[:2]) < .01 and
+                   abs(wrap(state[2]-anchor[2])) < .02 and
+                   np.max(np.abs(state[3:5])) < .01 and
+                   np.max(np.abs(state[5:11]-arm_reference)) < .015 and
+                   np.max(np.abs(state[11:17])) < .02)
+        if settled:
+            # A settled, clear robot needs no evasive search. Check the full
+            # requested horizon and braking tail before accepting this hold;
+            # nearby/predicted obstacles and recovery errors retain the search.
+            hold = np.zeros((1, self.H, 8))
+            hc, hv, hg, hs = self.evaluate(state, hold, reference, arm_reference, snapshot, now)
+            external_gap = float(self.last_external_gaps[0])
+            if hv[0] and external_gap >= .12:
+                self.record_visual_rollouts(hs, hv, reset=True)
+                self.previous = hold[0].copy()
+                info = dict(mode='standby_hold', intervention=False, selection='nominal_hold',
+                    feasible=1, candidates=1, structured_candidates=1, random_samples=0,
+                    selected_family=['current', 'hold'], cost=float(hc[0]), min_gap=float(hg[0]),
+                    nominal_external_min_gap=external_gap, external_min_gap=external_gap,
+                    arm_motion=float(np.linalg.norm(hs[0, -1, 5:11]-state[5:11])),
+                    standby_anchor=anchor.tolist(), selected_first_base_command=[0., 0.],
+                    selected_base_displacement_m=float(np.linalg.norm(hs[0, -1, :2]-state[:2])),
+                    selected_base_yaw_change_rad=float(wrap(hs[0, -1, 2]-state[2])),
+                    structured_checked_duration_s=self.last_evaluation_diagnostics['checked_duration_s'])
+                self.last_diagnostics = info
+                return (hold[0], hs[0]), info
         us, labels = self.proposals(state, reference, arm_reference)
         cost, valid, gaps, states = self.evaluate(state, us, reference, arm_reference, snapshot, now)
         self.record_visual_rollouts(states, valid, reset=True)

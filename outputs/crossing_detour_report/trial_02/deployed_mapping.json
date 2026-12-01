@@ -1,0 +1,90 @@
+{
+  "trial": "/home/h/remani_ws/outputs/crossing_detour_report/trial_02",
+  "private_master": "http://127.0.0.1:11466",
+  "pid": 41699,
+  "devel_loaded_elf_sha256": {
+    "/home/h/remani_ws/devel/lib/libmm_config.so": "e9bd3fec735a1c3c3572a10b31e52e432bf649b6a7193f75cbb46ff021991717",
+    "/home/h/remani_ws/devel/lib/libpath_searching.so": "319bb12168e270719bf32d8e1ccbf04578767215d2e1330a41c55eff5f041a42",
+    "/home/h/remani_ws/devel/lib/libplan_env.so": "8b2b9e66026ff326d9526d314a42b1c506f929b2137e04e7a09e0e081097f0bb",
+    "/home/h/remani_ws/devel/lib/libtraj_opt.so": "d0733c7adba0e653f3257b484ac6806ca4a854343362dc109616094a55a581b1",
+    "/home/h/remani_ws/devel/lib/libvis_utils.so": "80cd5d541d1a49f9976bcbeee609921d33f611a20247084b924e7c6118a2f1d7",
+    "/home/h/remani_ws/devel/lib/remani_planner/remani_planner_node": "6de9269ae3c139d46aa8feb4e099b3cff36ba3467ba02f0e569bf2ff9db11db3"
+  },
+  "processes": {
+    "/remani_planner_node": {
+      "pid": 41699,
+      "executable": "/home/h/remani_ws/devel/lib/remani_planner/remani_planner_node",
+      "argv": [
+        "/home/h/remani_ws/devel/lib/remani_planner/remani_planner_node",
+        "~gripper_cmd:=/mm_controller_node/gripper_cmd",
+        "~gripper_state:=/sim/gripper_state",
+        "~odom_world:=/sim/odom",
+        "~joint_state:=/sim/joint_states",
+        "~planning/trajectory:=planning/trajectory",
+        "~planning/start:=planning/start",
+        "~planning/finish:=planning/finish",
+        "~planning/data_display:=planning/data_display",
+        "~grid_map/odom:=/sim/odom",
+        "~grid_map/cloud:=/sim/cloud",
+        "~grid_map/pose:=pcl_render_node/camera_pose",
+        "~grid_map/depth:=pcl_render_node/depth",
+        "/map_generator/global_cloud:=/sim/static_cloud",
+        "/odom:=/sim/odom",
+        "/joint_states_single:=/sim/joint_states",
+        "/cmd_vel:=/sim/cmd_vel",
+        "/joint_ctrl_single:=/sim/joint_ctrl_single",
+        "/move_base_simple/goal:=/sim/navigation_goal",
+        "/remani_planner_node/grid_map/dynamic_prediction_nominal:=/remani_planner_node/grid_map/dynamic_prediction_nominal_surface",
+        "__name:=remani_planner_node",
+        "__log:=/home/h/remani_ws/outputs/crossing_detour_report/trial_02/roslog/8249020e-e951-11f1-96fa-a74129172900/remani_planner_node-2.log"
+      ]
+    },
+    "/whole_body_mppi": {
+      "pid": 41701,
+      "executable": "/usr/bin/python3.8",
+      "argv": [
+        "/usr/bin/python3",
+        "/home/h/remani_ws/src/mm_remani/scripts/whole_body_mppi.py",
+        "/joint_states_single:=/sim/joint_states",
+        "/map_generator/global_cloud:=/sim/static_cloud",
+        "/odom:=/sim/odom",
+        "/cmd_vel:=/sim/cmd_vel",
+        "/joint_ctrl_single:=/sim/joint_ctrl_single",
+        "/move_base_simple/goal:=/sim/navigation_goal",
+        "/piper_execution_state:=/sim/piper_execution_state",
+        "/enable_flag:=/sim/enable_flag",
+        "__name:=whole_body_mppi",
+        "__log:=/home/h/remani_ws/outputs/crossing_detour_report/trial_02/roslog/8249020e-e951-11f1-96fa-a74129172900/whole_body_mppi-4.log"
+      ]
+    },
+    "/mm_controller_node": {
+      "pid": 41700,
+      "executable": "/home/h/remani_ws/devel/lib/mm_controller/mm_controller_node",
+      "argv": [
+        "/home/h/remani_ws/devel/lib/mm_controller/mm_controller_node",
+        "~odom:=/sim/odom",
+        "~joint_states:=/sim/joint_states",
+        "~joint_cmd:=/mm_controller_node/joint_cmd",
+        "~planning/trajectory:=planning/trajectory",
+        "~planning/start:=planning/start",
+        "~planning/finish:=planning/finish",
+        "/map_generator/global_cloud:=/sim/static_cloud",
+        "/odom:=/sim/odom",
+        "/joint_states_single:=/sim/joint_states",
+        "/cmd_vel:=/sim/cmd_vel",
+        "/joint_ctrl_single:=/sim/joint_ctrl_single",
+        "__name:=mm_controller_node",
+        "__log:=/home/h/remani_ws/outputs/crossing_detour_report/trial_02/roslog/8249020e-e951-11f1-96fa-a74129172900/mm_controller_node-3.log"
+      ]
+    }
+  },
+  "command_publishers": {
+    "/sim/cmd_vel": [
+      "/whole_body_mppi"
+    ],
+    "/sim/joint_ctrl_single": [
+      "/whole_body_mppi"
+    ]
+  },
+  "mppi_script_sha256": "26dfbce58647fdb0140f27a949e8db7b2091548e8b8de98ece5539d20b876e80"
+}

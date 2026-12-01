@@ -2,6 +2,7 @@
 #pragma once
 
 #include <stdlib.h>
+#include <boost/optional.hpp>
 
 #include <optimizer/poly_traj_optimizer.hpp>
 #include <traj_utils/DataDisp.h>
@@ -9,6 +10,7 @@
 #include "traj_utils/plan_container.hpp"
 #include <ros/ros.h>
 #include <plan_manage/planning_visualization.h>
+#include <plan_manage/mppi_detour_prefix.hpp>
 #include "traj_utils/poly_traj_utils.hpp"
 #include <std_msgs/Bool.h>
 
@@ -28,13 +30,17 @@ namespace remani_planner
     EIGEN_MAKE_ALIGNED_OPERATOR_NEW
     
     /* main planning interface */
+    bool allowReverse() const { return allow_reverse_; }
+    bool startGearConflict() const { return start_gear_conflict_; }
     bool reboundReplan(
         const Eigen::VectorXd &start_pt, const Eigen::VectorXd &start_vel, const Eigen::VectorXd &start_acc, 
         const Eigen::VectorXd &start_jerk, const double start_yaw, const int start_singul, const bool start_gripper, const double trajectory_start_time, 
         const Eigen::VectorXd &end_pt, const Eigen::VectorXd &end_vel ,const Eigen::VectorXd &end_acc, double end_yaw, const bool local_target_gripper,
         const bool flag_polyInit, const bool flag_randomPolyTraj,
         const bool have_local_traj, double &init_time, double &opt_time,
-        const bool wait_for_start = true);
+        const bool wait_for_start = true, bool plan_detour_prefix = false, bool reconnect_from_side = false,
+        bool stopped_on_final = false, const mppi_detour::Prefix* moving_prefix = nullptr,
+        bool* prefix_used = nullptr);
     bool computeInitReferenceState(const Eigen::VectorXd &start_pt, const Eigen::VectorXd &start_vel, 
                                     const Eigen::VectorXd &start_acc, const Eigen::VectorXd &start_jerk,
                                     const double start_yaw, const int start_singul, const bool start_gripper,
@@ -51,7 +57,7 @@ namespace remani_planner
         const Eigen::VectorXd &global_end_pt, const double global_end_yaw,
         Eigen::VectorXd &local_target_pos, Eigen::VectorXd &local_target_vel,
         Eigen::VectorXd &local_target_acc, bool &reach_horizon,
-        bool project_from_current = false);
+        bool project_from_current = false, bool final_goal_only = false);
     void initPlanModules(ros::NodeHandle &nh, PlanningVisualization::Ptr vis = NULL);
     bool EmergencyStop(Eigen::VectorXd stop_pos, double stop_yaw, const int singul);
 
@@ -80,6 +86,13 @@ namespace remani_planner
     PlanningVisualization::Ptr visualization_;
 
     int continous_failures_count_{0};
+    bool start_gear_conflict_{false};
+    bool try_pass_waypoint_{true};
+    boost::optional<Eigen::Vector2d> last_inward_pass_start_;
+    bool allow_reverse_{true};
+    std::size_t next_return_curve_{0};
+    double return_yaw_rate_{0.0};
+    double return_resume_scale_{1.0};
 
   public:
     typedef unique_ptr<MMPlannerManager> Ptr;

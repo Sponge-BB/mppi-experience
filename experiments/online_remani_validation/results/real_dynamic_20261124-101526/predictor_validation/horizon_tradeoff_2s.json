@@ -1,0 +1,6602 @@
+{
+  "forecast_s": 2.0,
+  "nominal_step_s": 0.15,
+  "candidate_order": [
+    "straight",
+    "normal_left",
+    "normal_right",
+    "slow_left",
+    "slow_right",
+    "stop"
+  ],
+  "source": "Offline production NativeReferenceAdapter reference sampling, WholeBodyMPPI.obstruction_arcs with full Piper geometry, dynamic temporal and braking checks. First two actual per-cycle native polynomials, controller phase, speed cap, safety voxel, exact capture-stamped /odom, filtered /mm/joint_states and collision snapshot sequence from recorded /mppi/status/candidate_diagnostics/capture_inputs. Other two cases change only measured base speed and cruise case removes controller speed cap to stress test. Continuous per-observation age varied independently. Projection is along/perpendicular to native plan. Reported travel is per finite rollout before braking, not per issued 150 ms command. Obstacle geometry in this sensitivity analysis is represented by one centroid per tracker group with recorded velocity (not the full point shape); original driving bag had dynamic branch off. This tests timing and maneuverability at these two instants, not equivalent to replay with exact dynamic shapes or closed-loop hardware.",
+  "tracker_replay": "r3c24_sampling.json",
+  "context": {
+    "first_actual": {
+      "capture_epoch": 1795486851.1376736,
+      "arc_report_epoch": 1795486851.1568701,
+      "concurrent_serial_feedback_vw": [
+        0.2202,
+        0.0092
+      ],
+      "pose_and_feedback": [
+        0.1384032647675477,
+        -0.8907921343938778,
+        0.7672207520155362,
+        0.22857727350128956,
+        0.016898648743533404
+      ],
+      "arm_q": [
+        -0.0124965574442794,
+        0.5232148031628601,
+        -1.0559940106266492,
+        -0.008552113334772215,
+        0.9421810901040989,
+        0.0
+      ],
+      "arm_qdot": [
+        0.0,
+        -0.07086036763097159,
+        0.0006975025444955207,
+        0.1487020522699168,
+        0.0,
+        0.0
+      ],
+      "joint_bag_age_s": 0.00171,
+      "field_bag_age_s": 0.05198,
+      "field_source_age_s": 0.14959,
+      "source_trajectory_stamp": 1795486844.3216932,
+      "phase": 6.793054042091288,
+      "scale": 0.9199840659999999,
+      "speed_cap": 0.1269758591729519,
+      "hit_xy_world": [
+        0.675,
+        0.125
+      ],
+      "joint_name_order": [
+        "joint1",
+        "joint2",
+        "joint3",
+        "joint4",
+        "joint5",
+        "joint6"
+      ]
+    },
+    "second_actual": {
+      "capture_epoch": 1795486851.286033,
+      "arc_report_epoch": 1795486851.318263,
+      "concurrent_serial_feedback_vw": [
+        0.1012,
+        -0.373
+      ],
+      "pose_and_feedback": [
+        0.1565519508410322,
+        -0.8734982420848995,
+        0.761846259741421,
+        0.236344751137525,
+        -0.007832630728081802
+      ],
+      "arm_q": [
+        -0.0124965574442794,
+        0.5251695719250938,
+        -1.0559940106266492,
+        -0.012147491593880533,
+        0.9392489369607484,
+        0.0
+      ],
+      "arm_qdot": [
+        0.0,
+        0.0,
+        0.0,
+        0.12147491593880534,
+        -0.07051130178057141,
+        0.0
+      ],
+      "joint_bag_age_s": 0.00541,
+      "field_bag_age_s": 0.05077,
+      "field_source_age_s": 0.1947,
+      "source_trajectory_stamp": 1795486844.3216932,
+      "phase": 6.904490957129945,
+      "scale": 0.6200028659999998,
+      "speed_cap": 0.1269758591729519,
+      "hit_xy_world": [
+        0.675,
+        0.125
+      ],
+      "joint_name_order": [
+        "joint1",
+        "joint2",
+        "joint3",
+        "joint4",
+        "joint5",
+        "joint6"
+      ]
+    },
+    "slow_bypass": {
+      "capture_epoch": 1795486851.733687,
+      "arc_report_epoch": 1795486851.7549243,
+      "concurrent_serial_feedback_vw": [
+        0.1113,
+        -0.3492
+      ],
+      "pose_and_feedback": [
+        0.19178199864348966,
+        -0.8510574372376294,
+        0.5743029465577912,
+        0.08610455865756811,
+        -0.3268163060757301
+      ],
+      "arm_q": [
+        -0.0124965574442794,
+        0.5251695719250938,
+        -1.0559940106266492,
+        -0.014381513036433275,
+        0.9375559675863139,
+        0.0
+      ],
+      "arm_qdot": [
+        0.0,
+        0.0,
+        0.0,
+        0.13753184568369034,
+        -0.13124875974997563,
+        0.0
+      ],
+      "joint_bag_age_s": 0.00345,
+      "field_bag_age_s": 0.00334,
+      "field_source_age_s": 0.14629,
+      "source_trajectory_stamp": 1795486844.3216932,
+      "phase": 7.1521870994385255,
+      "scale": 0.5357164805225809,
+      "speed_cap": 0.12026224265683687,
+      "hit_xy_world": [
+        0.725,
+        0.075
+      ],
+      "joint_name_order": [
+        "joint1",
+        "joint2",
+        "joint3",
+        "joint4",
+        "joint5",
+        "joint6"
+      ]
+    },
+    "late_first": {
+      "capture_epoch": 1795486864.7838345,
+      "arc_report_epoch": 1795486864.8098726,
+      "concurrent_serial_feedback_vw": [
+        0.1367,
+        0.1161
+      ],
+      "pose_and_feedback": [
+        0.9517145014131443,
+        -0.5609999601145099,
+        -0.24042126929773044,
+        0.12633077225534628,
+        0.023791470326043868
+      ],
+      "arm_q": [
+        0.005934119456780721,
+        0.5266705550818089,
+        -1.1852007351517895,
+        -0.09663888068292603,
+        0.9101892049150428,
+        0.0
+      ],
+      "arm_qdot": [
+        0.039095375244672985,
+        0.0,
+        0.030365931128644164,
+        0.03909537524467266,
+        0.04502949470145401,
+        0.0
+      ],
+      "joint_bag_age_s": 0.00415,
+      "field_bag_age_s": 0.04911,
+      "field_source_age_s": 0.19837,
+      "source_trajectory_stamp": 1795486862.1592445,
+      "phase": 1.9543215183825293,
+      "scale": 0.8313224749042234,
+      "speed_cap": 0.11626797907401892,
+      "hit_xy_world": [
+        1.975,
+        -0.375
+      ],
+      "joint_name_order": [
+        "joint1",
+        "joint2",
+        "joint3",
+        "joint4",
+        "joint5",
+        "joint6"
+      ]
+    },
+    "late_second": {
+      "capture_epoch": 1795486864.933686,
+      "arc_report_epoch": 1795486864.951339,
+      "concurrent_serial_feedback_vw": [
+        0.1104,
+        -0.3199
+      ],
+      "pose_and_feedback": [
+        0.9786104775323106,
+        -0.5791250985379969,
+        -0.2532963657473247,
+        0.1437429832404158,
+        -0.050391423361396445
+      ],
+      "arm_q": [
+        0.004537856055185256,
+        0.5266705550818089,
+        -1.1852007351517895,
+        -0.10379473061610277,
+        0.9080948098126497,
+        0.0
+      ],
+      "arm_qdot": [
+        0.0,
+        0.0,
+        0.0,
+        -0.15987215948268046,
+        -0.04462636791827901,
+        0.0
+      ],
+      "joint_bag_age_s": 0.00352,
+      "field_bag_age_s": 0.00342,
+      "field_source_age_s": 0.14542,
+      "source_trajectory_stamp": 1795486862.1592445,
+      "phase": 2.0701289378469934,
+      "scale": 0.7708578003495862,
+      "speed_cap": 0.11626797907401892,
+      "hit_xy_world": [
+        1.975,
+        -0.425
+      ],
+      "joint_name_order": [
+        "joint1",
+        "joint2",
+        "joint3",
+        "joint4",
+        "joint5",
+        "joint6"
+      ]
+    },
+    "counterfactual_rest": {
+      "capture_epoch": 1795486851.1376736,
+      "arc_report_epoch": 1795486851.1568701,
+      "concurrent_serial_feedback_vw": [
+        0.2202,
+        0.0092
+      ],
+      "pose_and_feedback": [
+        0.1384032647675477,
+        -0.8907921343938778,
+        0.7672207520155362,
+        0.0,
+        0.0
+      ],
+      "arm_q": [
+        -0.0124965574442794,
+        0.5232148031628601,
+        -1.0559940106266492,
+        -0.008552113334772215,
+        0.9421810901040989,
+        0.0
+      ],
+      "arm_qdot": [
+        0.0,
+        -0.07086036763097159,
+        0.0006975025444955207,
+        0.1487020522699168,
+        0.0,
+        0.0
+      ],
+      "joint_bag_age_s": 0.00171,
+      "field_bag_age_s": 0.05198,
+      "field_source_age_s": 0.14959,
+      "source_trajectory_stamp": 1795486844.3216932,
+      "phase": 6.793054042091288,
+      "scale": 0.9199840659999999,
+      "speed_cap": 0.1269758591729519,
+      "hit_xy_world": [
+        0.675,
+        0.125
+      ],
+      "joint_name_order": [
+        "joint1",
+        "joint2",
+        "joint3",
+        "joint4",
+        "joint5",
+        "joint6"
+      ]
+    },
+    "counterfactual_cruise_max_uncapped": {
+      "capture_epoch": 1795486851.1376736,
+      "arc_report_epoch": 1795486851.1568701,
+      "concurrent_serial_feedback_vw": [
+        0.2202,
+        0.0092
+      ],
+      "pose_and_feedback": [
+        0.1384032647675477,
+        -0.8907921343938778,
+        0.7672207520155362,
+        0.25,
+        0.0
+      ],
+      "arm_q": [
+        -0.0124965574442794,
+        0.5232148031628601,
+        -1.0559940106266492,
+        -0.008552113334772215,
+        0.9421810901040989,
+        0.0
+      ],
+      "arm_qdot": [
+        0.0,
+        -0.07086036763097159,
+        0.0006975025444955207,
+        0.1487020522699168,
+        0.0,
+        0.0
+      ],
+      "joint_bag_age_s": 0.00171,
+      "field_bag_age_s": 0.05198,
+      "field_source_age_s": 0.14959,
+      "source_trajectory_stamp": 1795486844.3216932,
+      "phase": 6.793054042091288,
+      "scale": 0.9199840659999999,
+      "speed_cap": null,
+      "hit_xy_world": [
+        0.675,
+        0.125
+      ],
+      "joint_name_order": [
+        "joint1",
+        "joint2",
+        "joint3",
+        "joint4",
+        "joint5",
+        "joint6"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "first_actual",
+      "H": 5,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.117,
+        0.1113,
+        0.1204,
+        0.1081,
+        0.1119,
+        0.1011
+      ],
+      "left_m": [
+        0.0006,
+        0.0043,
+        -0.0044,
+        0.0036,
+        -0.0027,
+        0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.8,
+        0.6,
+        0.65,
+        0.3
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3542,
+        0.2165,
+        0.5008,
+        0.2317,
+        0.4744,
+        0.3509
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "first_actual",
+      "H": 5,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.117,
+        0.1113,
+        0.1204,
+        0.1081,
+        0.1119,
+        0.1011
+      ],
+      "left_m": [
+        0.0006,
+        0.0043,
+        -0.0044,
+        0.0036,
+        -0.0027,
+        0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.8,
+        0.6,
+        0.65,
+        0.3
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3542,
+        0.2165,
+        0.5008,
+        0.2317,
+        0.4744,
+        0.3509
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "first_actual",
+      "H": 5,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.117,
+        0.1113,
+        0.1204,
+        0.1081,
+        0.1119,
+        0.1011
+      ],
+      "left_m": [
+        0.0006,
+        0.0043,
+        -0.0044,
+        0.0036,
+        -0.0027,
+        0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.8,
+        0.6,
+        0.65,
+        0.3
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3542,
+        0.2165,
+        0.5008,
+        0.2317,
+        0.4744,
+        0.3509
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "first_actual",
+      "H": 6,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.136,
+        0.1226,
+        0.1372,
+        0.1156,
+        0.122,
+        0.1047
+      ],
+      "left_m": [
+        0.0007,
+        0.0061,
+        -0.0073,
+        0.0047,
+        -0.0042,
+        0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.75,
+        0.65,
+        0.65,
+        0.15
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3536,
+        0.1641,
+        0.5435,
+        0.181,
+        0.5206,
+        0.3507
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "first_actual",
+      "H": 6,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.136,
+        0.1226,
+        0.1372,
+        0.1156,
+        0.122,
+        0.1047
+      ],
+      "left_m": [
+        0.0007,
+        0.0061,
+        -0.0073,
+        0.0047,
+        -0.0042,
+        0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.75,
+        0.65,
+        0.65,
+        0.15
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3536,
+        0.1641,
+        0.5435,
+        0.181,
+        0.5206,
+        0.3507
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "first_actual",
+      "H": 6,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.136,
+        0.1226,
+        0.1372,
+        0.1156,
+        0.122,
+        0.1047
+      ],
+      "left_m": [
+        0.0007,
+        0.0061,
+        -0.0073,
+        0.0047,
+        -0.0042,
+        0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.75,
+        0.65,
+        0.65,
+        0.15
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3536,
+        0.1641,
+        0.5435,
+        0.181,
+        0.5206,
+        0.3507
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        -1000.1683,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "first_actual",
+      "H": 7,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1551,
+        0.1338,
+        0.1538,
+        0.1221,
+        0.1314,
+        0.1054
+      ],
+      "left_m": [
+        0.0007,
+        0.0085,
+        -0.011,
+        0.006,
+        -0.0061,
+        0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.7,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.353,
+        0.111,
+        0.5763,
+        0.1279,
+        0.5602,
+        0.3506
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "first_actual",
+      "H": 7,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1551,
+        0.1338,
+        0.1538,
+        0.1221,
+        0.1314,
+        0.1054
+      ],
+      "left_m": [
+        0.0007,
+        0.0085,
+        -0.011,
+        0.006,
+        -0.0061,
+        0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.7,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.353,
+        0.111,
+        0.5763,
+        0.1279,
+        0.5602,
+        0.3506
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "first_actual",
+      "H": 7,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_yield",
+      "pick": "stop",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "advance_m": [
+        0.1551,
+        0.1338,
+        0.1538,
+        0.1221,
+        0.1314,
+        0.1054
+      ],
+      "left_m": [
+        0.0007,
+        0.0085,
+        -0.011,
+        0.006,
+        -0.0061,
+        0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.7,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "qualifies": [],
+      "projected_miss_m": [
+        0.353,
+        0.111,
+        0.5763,
+        0.1279,
+        0.5602,
+        0.3506
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "first_actual",
+      "H": 8,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1741,
+        0.1454,
+        0.1703,
+        0.1285,
+        0.1406,
+        0.1055
+      ],
+      "left_m": [
+        0.0008,
+        0.0117,
+        -0.0152,
+        0.0076,
+        -0.0083,
+        0.0005
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.6,
+        0.65,
+        0.55,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3524,
+        0.058,
+        0.5985,
+        0.0743,
+        0.5885,
+        0.3506
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "first_actual",
+      "H": 8,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1741,
+        0.1454,
+        0.1703,
+        0.1285,
+        0.1406,
+        0.1055
+      ],
+      "left_m": [
+        0.0008,
+        0.0117,
+        -0.0152,
+        0.0076,
+        -0.0083,
+        0.0005
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.6,
+        0.65,
+        0.55,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3524,
+        0.058,
+        0.5985,
+        0.0743,
+        0.5885,
+        0.3506
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "first_actual",
+      "H": 8,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_yield",
+      "pick": "stop",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "advance_m": [
+        0.1741,
+        0.1454,
+        0.1703,
+        0.1285,
+        0.1406,
+        0.1055
+      ],
+      "left_m": [
+        0.0008,
+        0.0117,
+        -0.0152,
+        0.0076,
+        -0.0083,
+        0.0005
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.6,
+        0.65,
+        0.55,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "qualifies": [],
+      "projected_miss_m": [
+        0.3524,
+        0.058,
+        0.5985,
+        0.0743,
+        0.5885,
+        0.3506
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.3211737871170044,
+            -0.28874024748802185,
+            0.06203673034906387
+          ],
+          "point_count": 56
+        }
+      ],
+      "case": "second_actual",
+      "H": 5,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.07034,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1181,
+        0.1167,
+        0.1225,
+        0.1142,
+        0.1155,
+        0.1069
+      ],
+      "left_m": [
+        -0.0003,
+        0.003,
+        -0.0055,
+        0.0025,
+        -0.004,
+        -0.0005
+      ],
+      "tail_s": [
+        0.6,
+        0.7,
+        0.8,
+        0.65,
+        0.65,
+        0.3
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3611,
+        0.2457,
+        0.5063,
+        0.259,
+        0.4837,
+        0.3682
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "second_actual",
+      "H": 5,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.27016,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1181,
+        0.1167,
+        0.1225,
+        0.1142,
+        0.1155,
+        0.1069
+      ],
+      "left_m": [
+        -0.0003,
+        0.003,
+        -0.0055,
+        0.0025,
+        -0.004,
+        -0.0005
+      ],
+      "tail_s": [
+        0.6,
+        0.7,
+        0.8,
+        0.65,
+        0.65,
+        0.3
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3611,
+        0.2457,
+        0.5063,
+        0.259,
+        0.4837,
+        0.3682
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "second_actual",
+      "H": 5,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.370046,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1181,
+        0.1167,
+        0.1225,
+        0.1142,
+        0.1155,
+        0.1069
+      ],
+      "left_m": [
+        -0.0003,
+        0.003,
+        -0.0055,
+        0.0025,
+        -0.004,
+        -0.0005
+      ],
+      "tail_s": [
+        0.6,
+        0.7,
+        0.8,
+        0.65,
+        0.65,
+        0.3
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3611,
+        0.2457,
+        0.5063,
+        0.259,
+        0.4837,
+        0.3682
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.3211737871170044,
+            -0.28874024748802185,
+            0.06203673034906387
+          ],
+          "point_count": 56
+        }
+      ],
+      "case": "second_actual",
+      "H": 6,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.07034,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1366,
+        0.1276,
+        0.1388,
+        0.1223,
+        0.1255,
+        0.1115
+      ],
+      "left_m": [
+        -0.0003,
+        0.0045,
+        -0.0085,
+        0.0035,
+        -0.0056,
+        -0.0006
+      ],
+      "tail_s": [
+        0.6,
+        0.7,
+        0.75,
+        0.65,
+        0.65,
+        0.15
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3599,
+        0.1961,
+        0.5477,
+        0.2121,
+        0.5279,
+        0.3683
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "second_actual",
+      "H": 6,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.27016,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1366,
+        0.1276,
+        0.1388,
+        0.1223,
+        0.1255,
+        0.1115
+      ],
+      "left_m": [
+        -0.0003,
+        0.0045,
+        -0.0085,
+        0.0035,
+        -0.0056,
+        -0.0006
+      ],
+      "tail_s": [
+        0.6,
+        0.7,
+        0.75,
+        0.65,
+        0.65,
+        0.15
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3599,
+        0.1961,
+        0.5477,
+        0.2121,
+        0.5279,
+        0.3683
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "second_actual",
+      "H": 6,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.370046,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1366,
+        0.1276,
+        0.1388,
+        0.1223,
+        0.1255,
+        0.1115
+      ],
+      "left_m": [
+        -0.0003,
+        0.0045,
+        -0.0085,
+        0.0035,
+        -0.0056,
+        -0.0006
+      ],
+      "tail_s": [
+        0.6,
+        0.7,
+        0.75,
+        0.65,
+        0.65,
+        0.15
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3599,
+        0.1961,
+        0.5477,
+        0.2121,
+        0.5279,
+        0.3683
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        -1000.1683,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.3211737871170044,
+            -0.28874024748802185,
+            0.06203673034906387
+          ],
+          "point_count": 56
+        }
+      ],
+      "case": "second_actual",
+      "H": 7,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.07034,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1554,
+        0.1382,
+        0.1551,
+        0.1286,
+        0.1348,
+        0.1126
+      ],
+      "left_m": [
+        -0.0003,
+        0.0065,
+        -0.0122,
+        0.0045,
+        -0.0075,
+        -0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.7,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.359,
+        0.1448,
+        0.5798,
+        0.1612,
+        0.5658,
+        0.3684
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "second_actual",
+      "H": 7,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.27016,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1554,
+        0.1382,
+        0.1551,
+        0.1286,
+        0.1348,
+        0.1126
+      ],
+      "left_m": [
+        -0.0003,
+        0.0065,
+        -0.0122,
+        0.0045,
+        -0.0075,
+        -0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.7,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.359,
+        0.1448,
+        0.5798,
+        0.1612,
+        0.5658,
+        0.3684
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "second_actual",
+      "H": 7,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.370046,
+      "selected": "obstruction_yield",
+      "pick": "stop",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "advance_m": [
+        0.1554,
+        0.1382,
+        0.1551,
+        0.1286,
+        0.1348,
+        0.1126
+      ],
+      "left_m": [
+        -0.0003,
+        0.0065,
+        -0.0122,
+        0.0045,
+        -0.0075,
+        -0.0006
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.7,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "qualifies": [],
+      "projected_miss_m": [
+        0.359,
+        0.1448,
+        0.5798,
+        0.1612,
+        0.5658,
+        0.3684
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.3211737871170044,
+            -0.28874024748802185,
+            0.06203673034906387
+          ],
+          "point_count": 56
+        }
+      ],
+      "case": "second_actual",
+      "H": 8,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.07034,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1744,
+        0.1492,
+        0.1716,
+        0.1348,
+        0.144,
+        0.1128
+      ],
+      "left_m": [
+        -0.0004,
+        0.0092,
+        -0.0166,
+        0.0059,
+        -0.0099,
+        -0.0007
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.65,
+        0.65,
+        0.55,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3581,
+        0.0935,
+        0.6015,
+        0.1094,
+        0.5929,
+        0.3684
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "second_actual",
+      "H": 8,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.27016,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1744,
+        0.1492,
+        0.1716,
+        0.1348,
+        0.144,
+        0.1128
+      ],
+      "left_m": [
+        -0.0004,
+        0.0092,
+        -0.0166,
+        0.0059,
+        -0.0099,
+        -0.0007
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.65,
+        0.65,
+        0.55,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3581,
+        0.0935,
+        0.6015,
+        0.1094,
+        0.5929,
+        0.3684
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "second_actual",
+      "H": 8,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.370046,
+      "selected": "obstruction_yield",
+      "pick": "stop",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "advance_m": [
+        0.1744,
+        0.1492,
+        0.1716,
+        0.1348,
+        0.144,
+        0.1128
+      ],
+      "left_m": [
+        -0.0004,
+        0.0092,
+        -0.0166,
+        0.0059,
+        -0.0099,
+        -0.0007
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.65,
+        0.65,
+        0.55,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "qualifies": [],
+      "projected_miss_m": [
+        0.3581,
+        0.0935,
+        0.6015,
+        0.1094,
+        0.5929,
+        0.3684
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.28230780363082886,
+            -0.1457785964012146,
+            -0.06294374912977219
+          ],
+          "point_count": 61
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 5,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.117754,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0737,
+        0.0481,
+        0.0751,
+        0.0423,
+        0.0453,
+        0.0214
+      ],
+      "left_m": [
+        -0.018,
+        -0.0117,
+        -0.0229,
+        -0.0103,
+        -0.0135,
+        -0.0051
+      ],
+      "tail_s": [
+        0.75,
+        0.55,
+        0.55,
+        0.55,
+        0.4,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.509,
+        0.5081,
+        0.6324,
+        0.508,
+        0.6327,
+        0.5644
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.31628477573394775,
+            -0.18437738716602325,
+            0.03297990933060646
+          ],
+          "point_count": 63
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 5,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.218354,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0737,
+        0.0481,
+        0.0751,
+        0.0423,
+        0.0453,
+        0.0214
+      ],
+      "left_m": [
+        -0.018,
+        -0.0117,
+        -0.0229,
+        -0.0103,
+        -0.0135,
+        -0.0051
+      ],
+      "tail_s": [
+        0.75,
+        0.55,
+        0.55,
+        0.55,
+        0.4,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.509,
+        0.5081,
+        0.6324,
+        0.508,
+        0.6327,
+        0.5644
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.31057149171829224,
+            -0.2630886137485504,
+            -0.12656667828559875
+          ],
+          "point_count": 59
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 5,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.417809,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0737,
+        0.0481,
+        0.0751,
+        0.0423,
+        0.0453,
+        0.0214
+      ],
+      "left_m": [
+        -0.018,
+        -0.0117,
+        -0.0229,
+        -0.0103,
+        -0.0135,
+        -0.0051
+      ],
+      "tail_s": [
+        0.75,
+        0.55,
+        0.55,
+        0.55,
+        0.4,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.509,
+        0.5081,
+        0.6324,
+        0.508,
+        0.6327,
+        0.5644
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.28230780363082886,
+            -0.1457785964012146,
+            -0.06294374912977219
+          ],
+          "point_count": 61
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 6,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.117754,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0912,
+        0.0543,
+        0.0903,
+        0.0461,
+        0.0537,
+        0.0214
+      ],
+      "left_m": [
+        -0.0214,
+        -0.0129,
+        -0.0287,
+        -0.011,
+        -0.0167,
+        -0.0051
+      ],
+      "tail_s": [
+        0.8,
+        0.65,
+        0.55,
+        0.65,
+        0.35,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.4685,
+        0.4662,
+        0.6389,
+        0.4657,
+        0.639,
+        0.5645
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.31628477573394775,
+            -0.18437738716602325,
+            0.03297990933060646
+          ],
+          "point_count": 63
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 6,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.218354,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0912,
+        0.0543,
+        0.0903,
+        0.0461,
+        0.0537,
+        0.0214
+      ],
+      "left_m": [
+        -0.0214,
+        -0.0129,
+        -0.0287,
+        -0.011,
+        -0.0167,
+        -0.0051
+      ],
+      "tail_s": [
+        0.8,
+        0.65,
+        0.55,
+        0.65,
+        0.35,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.4685,
+        0.4662,
+        0.6389,
+        0.4657,
+        0.639,
+        0.5645
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.31057149171829224,
+            -0.2630886137485504,
+            -0.12656667828559875
+          ],
+          "point_count": 59
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 6,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.417809,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0912,
+        0.0543,
+        0.0903,
+        0.0461,
+        0.0537,
+        0.0214
+      ],
+      "left_m": [
+        -0.0214,
+        -0.0129,
+        -0.0287,
+        -0.011,
+        -0.0167,
+        -0.0051
+      ],
+      "tail_s": [
+        0.8,
+        0.65,
+        0.55,
+        0.65,
+        0.35,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.4685,
+        0.4662,
+        0.6389,
+        0.4657,
+        0.639,
+        0.5645
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.28230780363082886,
+            -0.1457785964012146,
+            -0.06294374912977219
+          ],
+          "point_count": 61
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 7,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.117754,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.109,
+        0.0607,
+        0.1054,
+        0.0498,
+        0.0621,
+        0.0214
+      ],
+      "left_m": [
+        -0.024,
+        -0.0138,
+        -0.0346,
+        -0.0115,
+        -0.02,
+        -0.0051
+      ],
+      "tail_s": [
+        0.8,
+        0.65,
+        0.55,
+        0.65,
+        0.35,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.4263,
+        0.4192,
+        0.6426,
+        0.4181,
+        0.6425,
+        0.5645
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.31628477573394775,
+            -0.18437738716602325,
+            0.03297990933060646
+          ],
+          "point_count": 63
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 7,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.218354,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.109,
+        0.0607,
+        0.1054,
+        0.0498,
+        0.0621,
+        0.0214
+      ],
+      "left_m": [
+        -0.024,
+        -0.0138,
+        -0.0346,
+        -0.0115,
+        -0.02,
+        -0.0051
+      ],
+      "tail_s": [
+        0.8,
+        0.65,
+        0.55,
+        0.65,
+        0.35,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.4263,
+        0.4192,
+        0.6426,
+        0.4181,
+        0.6425,
+        0.5645
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.31057149171829224,
+            -0.2630886137485504,
+            -0.12656667828559875
+          ],
+          "point_count": 59
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 7,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.417809,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.109,
+        0.0607,
+        0.1054,
+        0.0498,
+        0.0621,
+        0.0214
+      ],
+      "left_m": [
+        -0.024,
+        -0.0138,
+        -0.0346,
+        -0.0115,
+        -0.02,
+        -0.0051
+      ],
+      "tail_s": [
+        0.8,
+        0.65,
+        0.55,
+        0.65,
+        0.35,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.4263,
+        0.4192,
+        0.6426,
+        0.4181,
+        0.6425,
+        0.5645
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        0.003,
+        -1000.1683,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.28230780363082886,
+            -0.1457785964012146,
+            -0.06294374912977219
+          ],
+          "point_count": 61
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 8,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.117754,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1269,
+        0.0676,
+        0.1205,
+        0.0537,
+        0.0705,
+        0.0214
+      ],
+      "left_m": [
+        -0.0258,
+        -0.0145,
+        -0.0405,
+        -0.0119,
+        -0.0232,
+        -0.0051
+      ],
+      "tail_s": [
+        0.75,
+        0.65,
+        0.55,
+        0.65,
+        0.35,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3908,
+        0.3705,
+        0.6446,
+        0.3688,
+        0.6444,
+        0.5645
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.31628477573394775,
+            -0.18437738716602325,
+            0.03297990933060646
+          ],
+          "point_count": 63
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 8,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.218354,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1269,
+        0.0676,
+        0.1205,
+        0.0537,
+        0.0705,
+        0.0214
+      ],
+      "left_m": [
+        -0.0258,
+        -0.0145,
+        -0.0405,
+        -0.0119,
+        -0.0232,
+        -0.0051
+      ],
+      "tail_s": [
+        0.75,
+        0.65,
+        0.55,
+        0.65,
+        0.35,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3908,
+        0.3705,
+        0.6446,
+        0.3688,
+        0.6444,
+        0.5645
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        0.003,
+        -1000.1683,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.31057149171829224,
+            -0.2630886137485504,
+            -0.12656667828559875
+          ],
+          "point_count": 59
+        }
+      ],
+      "case": "slow_bypass",
+      "H": 8,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.417809,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1269,
+        0.0676,
+        0.1205,
+        0.0537,
+        0.0705,
+        0.0214
+      ],
+      "left_m": [
+        -0.0258,
+        -0.0145,
+        -0.0405,
+        -0.0119,
+        -0.0232,
+        -0.0051
+      ],
+      "tail_s": [
+        0.75,
+        0.65,
+        0.55,
+        0.65,
+        0.35,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3908,
+        0.3705,
+        0.6446,
+        0.3688,
+        0.6444,
+        0.5645
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 286,
+          "velocity_world": [
+            0.07220888137817383,
+            -0.27614665031433105,
+            0.054723478853702545
+          ],
+          "point_count": 62
+        }
+      ],
+      "case": "late_first",
+      "H": 5,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.067964,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0881,
+        0.0571,
+        0.082,
+        0.0485,
+        0.0591,
+        0.0329
+      ],
+      "left_m": [
+        -0.0038,
+        -0.0003,
+        -0.0098,
+        -0.001,
+        -0.0065,
+        -0.0019
+      ],
+      "tail_s": [
+        0.6,
+        0.65,
+        0.7,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3921,
+        0.25,
+        0.5662,
+        0.2608,
+        0.5675,
+        0.4185
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 286,
+          "velocity_world": [
+            0.099585622549057,
+            -0.38084283471107483,
+            0.12126819044351578
+          ],
+          "point_count": 56
+        }
+      ],
+      "case": "late_first",
+      "H": 5,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.267066,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0881,
+        0.0571,
+        0.082,
+        0.0485,
+        0.0591,
+        0.0329
+      ],
+      "left_m": [
+        -0.0038,
+        -0.0003,
+        -0.0098,
+        -0.001,
+        -0.0065,
+        -0.0019
+      ],
+      "tail_s": [
+        0.6,
+        0.65,
+        0.7,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3921,
+        0.25,
+        0.5662,
+        0.2608,
+        0.5675,
+        0.4185
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 286,
+          "velocity_world": [
+            0.06123866140842438,
+            -0.29320138692855835,
+            0.04201274365186691
+          ],
+          "point_count": 48
+        }
+      ],
+      "case": "late_first",
+      "H": 5,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.368037,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0881,
+        0.0571,
+        0.082,
+        0.0485,
+        0.0591,
+        0.0329
+      ],
+      "left_m": [
+        -0.0038,
+        -0.0003,
+        -0.0098,
+        -0.001,
+        -0.0065,
+        -0.0019
+      ],
+      "tail_s": [
+        0.6,
+        0.65,
+        0.7,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3921,
+        0.25,
+        0.5662,
+        0.2608,
+        0.5675,
+        0.4185
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 286,
+          "velocity_world": [
+            0.3207569420337677,
+            -0.6963918209075928,
+            0.33572685718536377
+          ],
+          "point_count": 67
+        }
+      ],
+      "case": "late_second",
+      "H": 5,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.116882,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0899,
+        0.0645,
+        0.0832,
+        0.0584,
+        0.0634,
+        0.0422
+      ],
+      "left_m": [
+        -0.0047,
+        -0.0025,
+        -0.0124,
+        -0.0029,
+        -0.0081,
+        -0.0033
+      ],
+      "tail_s": [
+        0.6,
+        0.65,
+        0.75,
+        0.65,
+        0.65,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3594,
+        0.2678,
+        0.5656,
+        0.2802,
+        0.556,
+        0.4123
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 286,
+          "velocity_world": [
+            0.07220888137817383,
+            -0.27614665031433105,
+            0.054723478853702545
+          ],
+          "point_count": 62
+        }
+      ],
+      "case": "late_second",
+      "H": 5,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.217815,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0899,
+        0.0645,
+        0.0832,
+        0.0584,
+        0.0634,
+        0.0422
+      ],
+      "left_m": [
+        -0.0047,
+        -0.0025,
+        -0.0124,
+        -0.0029,
+        -0.0081,
+        -0.0033
+      ],
+      "tail_s": [
+        0.6,
+        0.65,
+        0.75,
+        0.65,
+        0.65,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3594,
+        0.2678,
+        0.5656,
+        0.2802,
+        0.556,
+        0.4123
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 286,
+          "velocity_world": [
+            0.099585622549057,
+            -0.38084283471107483,
+            0.12126819044351578
+          ],
+          "point_count": 56
+        }
+      ],
+      "case": "late_second",
+      "H": 5,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.416918,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0899,
+        0.0645,
+        0.0832,
+        0.0584,
+        0.0634,
+        0.0422
+      ],
+      "left_m": [
+        -0.0047,
+        -0.0025,
+        -0.0124,
+        -0.0029,
+        -0.0081,
+        -0.0033
+      ],
+      "tail_s": [
+        0.6,
+        0.65,
+        0.75,
+        0.65,
+        0.65,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3594,
+        0.2678,
+        0.5656,
+        0.2802,
+        0.556,
+        0.4123
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 5,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0619,
+        0.0374,
+        0.0498,
+        0.0212,
+        0.0322,
+        0.0
+      ],
+      "left_m": [
+        0.0002,
+        0.0035,
+        -0.0038,
+        0.002,
+        -0.0029,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.75,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3568,
+        0.1612,
+        0.5179,
+        0.1567,
+        0.5409,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 5,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0619,
+        0.0374,
+        0.0498,
+        0.0212,
+        0.0322,
+        0.0
+      ],
+      "left_m": [
+        0.0002,
+        0.0035,
+        -0.0038,
+        0.002,
+        -0.0029,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.75,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3568,
+        0.1612,
+        0.5179,
+        0.1567,
+        0.5409,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 5,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0619,
+        0.0374,
+        0.0498,
+        0.0212,
+        0.0322,
+        0.0
+      ],
+      "left_m": [
+        0.0002,
+        0.0035,
+        -0.0038,
+        0.002,
+        -0.0029,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.75,
+        0.65,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3568,
+        0.1612,
+        0.5179,
+        0.1567,
+        0.5409,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 6,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0809,
+        0.0492,
+        0.0664,
+        0.0278,
+        0.0415,
+        0.0
+      ],
+      "left_m": [
+        0.0002,
+        0.006,
+        -0.0067,
+        0.0034,
+        -0.0047,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.7,
+        0.65,
+        0.55,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3559,
+        0.1037,
+        0.5564,
+        0.0981,
+        0.5731,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 6,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0809,
+        0.0492,
+        0.0664,
+        0.0278,
+        0.0415,
+        0.0
+      ],
+      "left_m": [
+        0.0002,
+        0.006,
+        -0.0067,
+        0.0034,
+        -0.0047,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.7,
+        0.65,
+        0.55,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3559,
+        0.1037,
+        0.5564,
+        0.0981,
+        0.5731,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 6,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.0809,
+        0.0492,
+        0.0664,
+        0.0278,
+        0.0415,
+        0.0
+      ],
+      "left_m": [
+        0.0002,
+        0.006,
+        -0.0067,
+        0.0034,
+        -0.0047,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.7,
+        0.65,
+        0.55,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3559,
+        0.1037,
+        0.5564,
+        0.0981,
+        0.5731,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 7,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1,
+        0.0614,
+        0.0831,
+        0.0347,
+        0.0507,
+        0.0
+      ],
+      "left_m": [
+        0.0003,
+        0.0092,
+        -0.0103,
+        0.0053,
+        -0.0067,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.65,
+        0.65,
+        0.45,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3548,
+        0.0464,
+        0.583,
+        0.0395,
+        0.5938,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 7,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1,
+        0.0614,
+        0.0831,
+        0.0347,
+        0.0507,
+        0.0
+      ],
+      "left_m": [
+        0.0003,
+        0.0092,
+        -0.0103,
+        0.0053,
+        -0.0067,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.65,
+        0.65,
+        0.45,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3548,
+        0.0464,
+        0.583,
+        0.0395,
+        0.5938,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 7,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1,
+        0.0614,
+        0.0831,
+        0.0347,
+        0.0507,
+        0.0
+      ],
+      "left_m": [
+        0.0003,
+        0.0092,
+        -0.0103,
+        0.0053,
+        -0.0067,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.7,
+        0.65,
+        0.65,
+        0.45,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3548,
+        0.0464,
+        0.583,
+        0.0395,
+        0.5938,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 8,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.119,
+        0.0739,
+        0.0997,
+        0.0417,
+        0.06,
+        0.0
+      ],
+      "left_m": [
+        0.0003,
+        0.0132,
+        -0.0142,
+        0.0075,
+        -0.009,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.75,
+        0.6,
+        0.65,
+        0.4,
+        0.05
+      ],
+      "exceeds_forecast": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3538,
+        0.0104,
+        0.6002,
+        0.0187,
+        0.6064,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        -1000.1683,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 8,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.119,
+        0.0739,
+        0.0997,
+        0.0417,
+        0.06,
+        0.0
+      ],
+      "left_m": [
+        0.0003,
+        0.0132,
+        -0.0142,
+        0.0075,
+        -0.009,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.75,
+        0.6,
+        0.65,
+        0.4,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3538,
+        0.0104,
+        0.6002,
+        0.0187,
+        0.6064,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "counterfactual_rest",
+      "H": 8,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.119,
+        0.0739,
+        0.0997,
+        0.0417,
+        0.06,
+        0.0
+      ],
+      "left_m": [
+        0.0003,
+        0.0132,
+        -0.0142,
+        0.0075,
+        -0.009,
+        0.0
+      ],
+      "tail_s": [
+        0.65,
+        0.75,
+        0.6,
+        0.65,
+        0.4,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3538,
+        0.0104,
+        0.6002,
+        0.0187,
+        0.6064,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 5,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1563,
+        0.131,
+        0.1495,
+        0.125,
+        0.1291,
+        0.1172
+      ],
+      "left_m": [
+        0.0005,
+        0.0052,
+        -0.0086,
+        0.0039,
+        -0.0042,
+        0.0003
+      ],
+      "tail_s": [
+        0.95,
+        0.8,
+        1.0,
+        0.7,
+        0.75,
+        0.35
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3569,
+        0.217,
+        0.5272,
+        0.242,
+        0.4883,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 5,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1563,
+        0.131,
+        0.1495,
+        0.125,
+        0.1291,
+        0.1172
+      ],
+      "left_m": [
+        0.0005,
+        0.0052,
+        -0.0086,
+        0.0039,
+        -0.0042,
+        0.0003
+      ],
+      "tail_s": [
+        0.95,
+        0.8,
+        1.0,
+        0.7,
+        0.75,
+        0.35
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3569,
+        0.217,
+        0.5272,
+        0.242,
+        0.4883,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 5,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1563,
+        0.131,
+        0.1495,
+        0.125,
+        0.1291,
+        0.1172
+      ],
+      "left_m": [
+        0.0005,
+        0.0052,
+        -0.0086,
+        0.0039,
+        -0.0042,
+        0.0003
+      ],
+      "tail_s": [
+        0.95,
+        0.8,
+        1.0,
+        0.7,
+        0.75,
+        0.35
+      ],
+      "exceeds_forecast": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3569,
+        0.217,
+        0.5272,
+        0.242,
+        0.4883,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        0.003,
+        -1000.1683,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 6,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1868,
+        0.1482,
+        0.1761,
+        0.1359,
+        0.1442,
+        0.1237
+      ],
+      "left_m": [
+        0.0005,
+        0.0081,
+        -0.014,
+        0.0054,
+        -0.0067,
+        0.0002
+      ],
+      "tail_s": [
+        0.95,
+        0.8,
+        0.95,
+        0.65,
+        0.75,
+        0.2
+      ],
+      "exceeds_forecast": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3562,
+        0.1654,
+        0.5645,
+        0.1928,
+        0.5326,
+        0.3587
+      ],
+      "surface_gap_m": [
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 6,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        false,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.1868,
+        0.1482,
+        0.1761,
+        0.1359,
+        0.1442,
+        0.1237
+      ],
+      "left_m": [
+        0.0005,
+        0.0081,
+        -0.014,
+        0.0054,
+        -0.0067,
+        0.0002
+      ],
+      "tail_s": [
+        0.95,
+        0.8,
+        0.95,
+        0.65,
+        0.75,
+        0.2
+      ],
+      "exceeds_forecast": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3562,
+        0.1654,
+        0.5645,
+        0.1928,
+        0.5326,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        0.003,
+        -1000.1683,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 6,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_yield",
+      "pick": "stop",
+      "valid": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        true
+      ],
+      "advance_m": [
+        0.1868,
+        0.1482,
+        0.1761,
+        0.1359,
+        0.1442,
+        0.1237
+      ],
+      "left_m": [
+        0.0005,
+        0.0081,
+        -0.014,
+        0.0054,
+        -0.0067,
+        0.0002
+      ],
+      "tail_s": [
+        0.95,
+        0.8,
+        0.95,
+        0.65,
+        0.75,
+        0.2
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "qualifies": [],
+      "projected_miss_m": [
+        0.3562,
+        0.1654,
+        0.5645,
+        0.1928,
+        0.5326,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003,
+        -1000.1683,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 7,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "normal_right",
+      "valid": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.2173,
+        0.1658,
+        0.2026,
+        0.1459,
+        0.1591,
+        0.1257
+      ],
+      "left_m": [
+        0.0006,
+        0.0119,
+        -0.0205,
+        0.0073,
+        -0.0098,
+        0.0002
+      ],
+      "tail_s": [
+        0.95,
+        0.8,
+        0.85,
+        0.65,
+        0.7,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "normal_right",
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3556,
+        0.1137,
+        0.5908,
+        0.1409,
+        0.5688,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        0.003,
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 7,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.2173,
+        0.1658,
+        0.2026,
+        0.1459,
+        0.1591,
+        0.1257
+      ],
+      "left_m": [
+        0.0006,
+        0.0119,
+        -0.0205,
+        0.0073,
+        -0.0098,
+        0.0002
+      ],
+      "tail_s": [
+        0.95,
+        0.8,
+        0.85,
+        0.65,
+        0.7,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3556,
+        0.1137,
+        0.5908,
+        0.1409,
+        0.5688,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 7,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_yield",
+      "pick": "stop",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "advance_m": [
+        0.2173,
+        0.1658,
+        0.2026,
+        0.1459,
+        0.1591,
+        0.1257
+      ],
+      "left_m": [
+        0.0006,
+        0.0119,
+        -0.0205,
+        0.0073,
+        -0.0098,
+        0.0002
+      ],
+      "tail_s": [
+        0.95,
+        0.8,
+        0.85,
+        0.65,
+        0.7,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "qualifies": [],
+      "projected_miss_m": [
+        0.3556,
+        0.1137,
+        0.5908,
+        0.1409,
+        0.5688,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.4325873851776123,
+            -0.34327566623687744,
+            -0.09415788948535919
+          ],
+          "point_count": 49
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 8,
+      "age": 0.1,
+      "replay_frame_age_measured_s": 0.1218,
+      "selected": "obstruction_arc",
+      "pick": "slow_right",
+      "valid": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "advance_m": [
+        0.2481,
+        0.184,
+        0.2292,
+        0.156,
+        0.1739,
+        0.126
+      ],
+      "left_m": [
+        0.0006,
+        0.0169,
+        -0.0278,
+        0.0097,
+        -0.0136,
+        0.0001
+      ],
+      "tail_s": [
+        0.95,
+        0.85,
+        0.85,
+        0.7,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "qualifies": [
+        "slow_right"
+      ],
+      "projected_miss_m": [
+        0.3549,
+        0.0625,
+        0.608,
+        0.0887,
+        0.5942,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003,
+        0.003,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.40376096963882446,
+            -0.278079628944397,
+            -0.7830972075462341
+          ],
+          "point_count": 51
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 8,
+      "age": 0.25,
+      "replay_frame_age_measured_s": 0.221687,
+      "selected": "obstruction_yield",
+      "pick": "stop",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "advance_m": [
+        0.2481,
+        0.184,
+        0.2292,
+        0.156,
+        0.1739,
+        0.126
+      ],
+      "left_m": [
+        0.0006,
+        0.0169,
+        -0.0278,
+        0.0097,
+        -0.0136,
+        0.0001
+      ],
+      "tail_s": [
+        0.95,
+        0.85,
+        0.85,
+        0.7,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "qualifies": [],
+      "projected_miss_m": [
+        0.3549,
+        0.0625,
+        0.608,
+        0.0887,
+        0.5942,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "obstacle_groups": [
+        {
+          "id": 105,
+          "velocity_world": [
+            0.46091851592063904,
+            -0.14881229400634766,
+            0.1810433715581894
+          ],
+          "point_count": 64
+        }
+      ],
+      "case": "counterfactual_cruise_max_uncapped",
+      "H": 8,
+      "age": 0.4,
+      "replay_frame_age_measured_s": 0.421654,
+      "selected": "obstruction_yield",
+      "pick": "stop",
+      "valid": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "advance_m": [
+        0.2481,
+        0.184,
+        0.2292,
+        0.156,
+        0.1739,
+        0.126
+      ],
+      "left_m": [
+        0.0006,
+        0.0169,
+        -0.0278,
+        0.0097,
+        -0.0136,
+        0.0001
+      ],
+      "tail_s": [
+        0.95,
+        0.85,
+        0.85,
+        0.7,
+        0.6,
+        0.05
+      ],
+      "exceeds_forecast": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "qualifies": [],
+      "projected_miss_m": [
+        0.3549,
+        0.0625,
+        0.608,
+        0.0887,
+        0.5942,
+        0.3587
+      ],
+      "surface_gap_m": [
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        -1000.1683,
+        0.003
+      ],
+      "bounds_valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "braking_stopped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

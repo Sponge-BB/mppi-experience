@@ -1,0 +1,63 @@
+{
+  "source": "November 24 morning real MID360 geometry_*.bag in this directory. Time windows in Asia/Shanghai, inclusive start, exclusive end, sensor header stamp. Only read observations offline.",
+  "reference_sensor_xyz_m": [
+    0.06199324,
+    0.06691289,
+    0.07760545
+  ],
+  "reference_origin": "Median in lidar coordinates of after-filter mapping endpoints in the main 5cm world cell that repeatedly triggered the late stop, as in near_field_return_check.json. Radius around this reference is a comparison in the lidar frame, not a robot-part label or per-ray correspondence.",
+  "raw_method": "Read original /livox/lidar CustomMsg xyz; every recorded return regardless of tag. Count scans having >=1 return within stated distance of reference. 10\u201315cm-anywhere excludes zeros.",
+  "self_filter_method": "Match /livox/lidar_no_ground (input) and /velodyne_points (full post-filter cloud, before mapping sparsification) by exact ROS scan header stamp. Compare finite XYZ counts. The model removes finite points inside padded robot and arm spheres.",
+  "windows": [
+    {
+      "window": [
+        "10:18:05.000",
+        "10:18:12.000"
+      ],
+      "raw_scans": 70,
+      "raw_within_4cm_of_reference": 0,
+      "raw_within_2cm_of_reference": 0,
+      "raw_anywhere_range_10_to_15cm": 70,
+      "matched_self_filter_pairs": 70,
+      "pairs_with_removed_finite_points": 70,
+      "removed_finite_points_min_median_max": [
+        200,
+        227.5,
+        247
+      ]
+    },
+    {
+      "window": [
+        "10:21:36.753",
+        "10:21:59.350"
+      ],
+      "raw_scans": 226,
+      "raw_within_4cm_of_reference": 223,
+      "raw_within_2cm_of_reference": 179,
+      "raw_anywhere_range_10_to_15cm": 226,
+      "raw_within_4cm_point_tags": {
+        "0": 1,
+        "16": 521,
+        "32": 290
+      },
+      "matched_self_filter_pairs": 226,
+      "pairs_with_removed_finite_points": 226,
+      "removed_finite_points_min_median_max": [
+        238,
+        261,
+        284
+      ]
+    },
+    {
+      "window": [
+        "10:22:00.000",
+        "10:22:07.000"
+      ],
+      "raw_scans": 70,
+      "raw_within_4cm_of_reference": 69,
+      "raw_within_2cm_of_reference": 64,
+      "raw_anywhere_range_10_to_15cm": 70
+    }
+  ],
+  "interpretation": "Most late raw scans already contain points near the observed lidar-relative location; only a fraction of these nearby returns survive all processing in the mapping cloud. The selected early interval contained other very near raw points but none near this reference. Counts cannot identify the object giving rise to any return or assign later raw points one-to-one to mapping endpoints."
+}

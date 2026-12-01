@@ -1,0 +1,148 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Actual URDF robot1
+      Splitter Ratio: 0.6
+  - Class: rviz/Tool Properties
+    Name: Tool Properties
+  - Class: rviz/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 235; 238; 242
+    Fixed Frame: world
+    Frame Rate: 15
+  Displays:
+    - Class: rviz/RobotModel
+      Name: Actual URDF robot
+      Enabled: true
+      Alpha: 0.22
+      Robot Description: /robot_description
+      Visual Enabled: true
+      Collision Enabled: false
+      Update Interval: 0.05
+      TF Prefix: ""
+    - Class: rviz/Grid
+      Name: Ground grid
+      Enabled: true
+      Cell Size: 0.5
+      Plane Cell Count: 24
+      Color: 170; 175; 185
+    - Class: rviz/MarkerArray
+      Name: Native planner mesh - optional
+      Enabled: false
+      Marker Topic: /model_vis/vis_mm
+      Queue Size: 1
+    - Class: rviz/Marker
+      Name: Robot collision spheres - toggle
+      Enabled: false
+      Marker Topic: /model_vis/vis_mm_check_ball
+      Queue Size: 1
+    - Class: rviz/Marker
+      Name: REMANI planned route
+      Enabled: true
+      Marker Topic: /remani_planner_node/global_traj
+      Queue Size: 1
+    - Class: rviz/Marker
+      Name: REMANI reference waypoints
+      Enabled: false
+      Marker Topic: /remani_planner_node/optimal_waypoints
+      Queue Size: 1
+    - Class: rviz/Marker
+      Name: Navigation goal
+      Enabled: true
+      Marker Topic: /remani_planner_node/goal_point
+      Queue Size: 1
+    - Class: rviz/Path
+      Name: Measured base trajectory
+      Enabled: true
+      Topic: /sim/measured_path
+      Queue Size: 1
+      Line Style: Billboards
+      Line Width: 0.025
+      Color: 0; 110; 65
+      Alpha: 1
+      Buffer Length: 1
+    - Class: rviz/PointCloud2
+      Name: Static simulation map
+      Enabled: true
+      Topic: /sim/static_cloud
+      Queue Size: 1
+      Color Transformer: FlatColor
+      Color: 100; 110; 125
+      Position Transformer: XYZ
+      Style: Points
+      Size (Pixels): 2
+      Decay Time: 0
+    - Class: rviz/PointCloud2
+      Name: Simulated LiDAR observations
+      Enabled: true
+      Topic: /sim/cloud
+      Queue Size: 1
+      Color Transformer: FlatColor
+      Color: 30; 165; 190
+      Position Transformer: XYZ
+      Style: Points
+      Size (Pixels): 2
+      Decay Time: 0
+    - Class: rviz/PointCloud2
+      Name: Dynamic obstacle predictions
+      Enabled: true
+      Topic: /dynamic_points
+      Queue Size: 1
+      Color Transformer: FlatColor
+      Color: 220; 60; 30
+      Position Transformer: XYZ
+      Style: Points
+      Size (Pixels): 4
+      Decay Time: 0
+    - Class: rviz/Marker
+      Name: Obstacle simulation truth
+      Enabled: true
+      Marker Topic: /sim/obstacle_marker
+      Queue Size: 1
+    - Class: rviz/Path
+      Name: MPPI selected base prediction
+      Enabled: false
+      Topic: /mppi/predicted_base
+      Queue Size: 1
+      Line Style: Lines
+      Line Width: 0.03
+      Color: 0; 165; 220
+      Alpha: 1
+      Buffer Length: 1
+    - Class: rviz/MarkerArray
+      Name: MPPI selected 3D prediction
+      Enabled: true
+      Marker Topic: /mppi/prediction_markers
+      Queue Size: 1
+  Tools:
+    - Class: rviz/Interact
+      Hide Inactive Objects: true
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+    - Class: rviz/SetGoal
+      Topic: /move_base_simple/goal
+    - Class: rviz/PublishPoint
+      Topic: /sim/play
+      Single click: true
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 3.0
+      Focal Point:
+        X: 0.4
+        Y: 0
+        Z: 0.55
+      Pitch: 0.5
+      Yaw: 0.9
+      Target Frame: base_link
+  Value: true
+Window Geometry:
+  Width: 1450
+  Height: 920
+  X: 80
+  Y: 50

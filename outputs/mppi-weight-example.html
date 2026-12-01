@@ -1,0 +1,45 @@
+<div id="mppi-weight-example" lang="zh-CN">
+  <style>
+    #mppi-weight-example { display: grid; gap: calc(.6 * var(--font-size-base)); }
+    #mppi-weight-example .mix-line { display: flex; justify-content: space-between; flex-wrap: wrap; gap: calc(.35 * var(--font-size-base)); }
+    #mppi-weight-example .mix-track { display: flex; height: calc(.6 * var(--font-size-base)); overflow: hidden; border-radius: var(--font-size-base); }
+    #mppi-weight-example .a-share { background: var(--viz-series-1); width: 73.1%; }
+    #mppi-weight-example .b-share { background: var(--viz-series-2); flex: 1; }
+  </style>
+  <h3>两种收臂速度，各占多少？</h3>
+  <div class="mix-line"><label class="form-label" for="mppi-b-cost">B 的总分（A 固定为 1.00）</label><output for="mppi-b-cost" class="tabular-nums" data-cost>1.15</output></div>
+  <input class="form-range" id="mppi-b-cost" type="range" min="0.70" max="1.30" step="0.01" value="1.15">
+  <div class="mix-line tabular-nums"><span>A · 2°/秒 · <span data-a>73%</span></span><span>B · 6°/秒 · <span data-b>27%</span></span></div>
+  <div class="mix-track" aria-hidden="true"><span class="a-share"></span><span class="b-share"></span></div>
+  <div class="tabular-nums" aria-live="polite">混合后的收臂速度　<output data-speed>3.08</output>°/秒</div>
+  <script>
+    (() => {
+      const root = document.getElementById('mppi-weight-example');
+      const slider = root.querySelector('input');
+      function render() {
+        const costB = Number(slider.value);
+        const rawB = Math.exp(-(costB - 1) / 0.15);
+        const shareA = 1 / (1 + rawB);
+        const shareB = 1 - shareA;
+        root.querySelector('[data-cost]').textContent = costB.toFixed(2);
+        root.querySelector('[data-a]').textContent = Math.round(100 * shareA) + '%';
+        root.querySelector('[data-b]').textContent = (100 - Math.round(100 * shareA)) + '%';
+        root.querySelector('.a-share').style.width = (100 * shareA) + '%';
+        root.querySelector('[data-speed]').textContent = (2 * shareA + 6 * shareB).toFixed(2);
+      }
+      function restore(state) {
+        const v = state?.modelContent?.costB;
+        if (typeof v === 'number' && Number.isFinite(v) && v >= 0.70 && v <= 1.30) slider.value = String(v);
+        render();
+      }
+      restore(window.openai?.widgetState);
+      slider.addEventListener('input', render);
+      slider.addEventListener('change', () => {
+        window.openai?.setWidgetState?.({ modelContent: { costB: Number(slider.value) } })?.catch(() => {});
+      });
+      window.addEventListener('openai:set_globals', e => {
+        if (e.detail?.globals && 'widgetState' in e.detail.globals) restore(e.detail.globals.widgetState);
+      });
+    })();
+  </script>
+</div>

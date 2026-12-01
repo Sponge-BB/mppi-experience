@@ -1,0 +1,43 @@
+{
+  "method": "Mock ROS, SDK and source clocks from test_piper_feedback_command. Injected 365 ms wall-clock blocking on the command-expiry warning. Source feedback remains healthy. The reported publication duration is from warning entry to independent joint sample and execution-state publication; CPU scheduling is host-specific. No hardware or ROS master contacted.",
+  "prior": "20261125-154842-before-piper-expiry-log",
+  "rows": [
+    {
+      "version": "before",
+      "caller": "watchdog",
+      "injected_logger_ms": 365,
+      "measured_logger_ms": 365.731,
+      "joint_and_fresh_authority_publication_ms": 366.421,
+      "shutdown_stop_observed": true
+    },
+    {
+      "version": "before",
+      "caller": "joint_callback",
+      "injected_logger_ms": 365,
+      "measured_logger_ms": 365.576,
+      "joint_and_fresh_authority_publication_ms": 365.971,
+      "shutdown_stop_observed": true
+    },
+    {
+      "version": "after",
+      "caller": "watchdog",
+      "injected_logger_ms": 365,
+      "measured_logger_ms": 365.586,
+      "joint_and_fresh_authority_publication_ms": 0.077,
+      "shutdown_stop_observed": true
+    },
+    {
+      "version": "after",
+      "caller": "joint_callback",
+      "injected_logger_ms": 365,
+      "measured_logger_ms": 365.445,
+      "joint_and_fresh_authority_publication_ms": 0.302,
+      "shutdown_stop_observed": true
+    }
+  ],
+  "working_tree_checks": [
+    "61 command groups passed",
+    "feedback path diagnostic and dispatch regression passed",
+    "source and test syntax passed"
+  ]
+}

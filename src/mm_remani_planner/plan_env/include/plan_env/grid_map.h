@@ -141,6 +141,7 @@ struct MappingParameters
   bool fuse_global_map_;
   bool local_esdf_follow_odom_;
   bool global_map_full_esdf_;
+  bool live_only_startup_ = false;
   double global_map_obstacles_inflation_;
   bool global_map_lidar_clear_;
   double global_map_lidar_clear_radius_;
@@ -302,7 +303,7 @@ class GridMap
     ros::SteadyTime health_start, last_lidar;
   };
 public:
-  GridMap() {}
+  GridMap();
   ~GridMap();
 
   // Optional evidence from the same live-occupancy query; no shared last-hit state.
@@ -399,13 +400,18 @@ public:
   bool mapReadyForPlanning() const
   {
     const auto view = readSnapshot();
-    const bool static_map_ready =
-        !mp_.use_global_map_ || !mp_.fuse_global_map_ ||
-        (view ? view->static_ready : md_.static_map_esdf_ready_);
+    // In live-only mode no PCD or depth observation may advance occupancy.
+    // Consequently a positive ESDF observation includes a fused LiDAR frame.
+    // Do not re-close this startup gate whenever a newer scan is in flight.
+    const bool field_ready = mp_.live_only_startup_
+        ? ((view ? view->fused : md_.lidar_fused_seq_) != 0 &&
+           (view ? view->esdf : md_.esdf_observation_seq_) != 0)
+        : (!mp_.use_global_map_ || !mp_.fuse_global_map_ ||
+           (view ? view->static_ready : md_.static_map_esdf_ready_));
     const bool live_lidar_seen =
         !mp_.live_lidar_health_monitor_enable_ ||
         !(view ? view->last_lidar : md_.last_lidar_input_steady_).isZero();
-    return static_map_ready && live_lidar_seen && !sensorTimeoutNow();
+    return field_ready && live_lidar_seen && !sensorTimeoutNow();
   }
   std::uint64_t getDynamicObservationSeq() const { const auto v=readSnapshot(); return v ? v->observation : md_.dynamic_observation_seq_; }
   std::uint64_t getESDFObservationSeq() const { const auto v=readSnapshot(); return v ? v->esdf : md_.esdf_observation_seq_; }
@@ -707,6 +713,8 @@ private:
   uniform_real_distribution<double> rand_noise_;
   normal_distribution<double> rand_noise2_;
   default_random_engine eng_;
+  struct TrackedLidarState;
+  std::unique_ptr<TrackedLidarState> tracked_lidar_;
 };
 
 /* ============================== definition of inline function

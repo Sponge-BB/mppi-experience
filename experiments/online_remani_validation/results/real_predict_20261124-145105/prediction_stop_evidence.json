@@ -1,0 +1,86 @@
+{
+  "timing": "Times are local Asia/Shanghai bag reception except where explicitly identified as source or capture check. Latched values may repeat on split/reconnection.",
+  "params": {
+    "maximum_range": 3.0,
+    "cluster_tolerance": 0.24,
+    "maximum_residual_points": 800,
+    "health_recovery_frames": 15,
+    "require_static_map": false
+  },
+  "dynamic_controls": {
+    "enable": true,
+    "active_mode": true,
+    "active_replan": true,
+    "planning_overlay_enable": true,
+    "max_prediction_time": 2.0
+  },
+  "tracking": {
+    "published_messages": 568,
+    "with_points": 0,
+    "first_received": "14:53:16.101",
+    "last_received": "14:55:12.701",
+    "last_source": "14:55:12.683",
+    "max_motion_qualified_track_count": 0
+  },
+  "residual": {
+    "first_over_limit": "14:55:12.799",
+    "first_count": 806,
+    "from_first_to_stop_n": 885,
+    "above_limit": 481,
+    "within_limit": 404,
+    "minmax": [
+      736,
+      882
+    ],
+    "longest_consecutive_frames_within_limit": 6,
+    "final_received": "14:56:41.211"
+  },
+  "controller_input": {
+    "snapshot_count": 3301,
+    "dynamic_enabled": 3301,
+    "dynamic_valid": 1152,
+    "contains_dynamic_points": 0,
+    "first_rejection_after_reset": "14:55:13.095",
+    "age_limit_s": 0.4,
+    "first_rejection_inputs": {
+      "checked_at": 1795503313.087975,
+      "map_age_ms": 175.407,
+      "dynamic_age_ms": 404.836,
+      "map_age_ok": true,
+      "dynamic_age_ok": false,
+      "snapshot_valid": true,
+      "dynamic_valid": true,
+      "base_fresh": true,
+      "joint_fresh": true
+    },
+    "first_rejection_status": {
+      "valid": true,
+      "map_age_ms": 176.3,
+      "dynamic_age_ms": 405.73,
+      "cached_joint_age_ms": 53.59,
+      "dynamic_valid": true,
+      "ground_valid": true,
+      "self_collision_valid": true,
+      "field_version": 476
+    },
+    "next_invalid_overall_and_dynamic": "14:55:13.101",
+    "subsequent_status_counts": {
+      "collision_snapshot_unavailable": 588
+    },
+    "all_subsequent_checked_dynamic_age_expired": true,
+    "post_reset_raw_snapshot_health_combinations": {
+      "(0.0, 0.0, 1.0, 1.0)": 1763
+    },
+    "first_slow_planner_stale": [
+      [
+        "14:55:13.128",
+        "[DynamicPointFlow][overlay] Planning overlay unavailable (stale); static/live-map planning remains active."
+      ],
+      [
+        "14:55:13.139",
+        "[DynamicPointFlow][active] Input/time basis unavailable (stale); falling back to occupancy safety."
+      ]
+    ]
+  },
+  "topic_semantics": "Every qualified point message was empty; tracker silence after overload is not evidence that physical people disappeared. Lidar filtering residual count measures remaining points, not moving people. A hard overload immediately resets tracker and forces health warm-up; <=6 consecutive within limit fell short of 15. At first rejected check the map/base/joints remained fresh and dynamic_age_ok alone failed, before new wire snapshot also invalidated overall due to active dynamic input."
+}

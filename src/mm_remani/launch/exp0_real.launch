@@ -6,10 +6,21 @@
        only the two command bridges; mm_controller still supplies progress. -->
   <arg name="use_mppi" default="true"/>
   <arg name="enable_mppi_prediction_visualization" default="true"/>
+  <arg name="separate_obstacle_surface_display" default="false"/>
   <arg name="use_local_esdf" default="$(arg use_mppi)"/>
   <param name="/remani_planner_node/mppi/enable" value="$(arg use_mppi)" type="bool"/>
   <arg name="hardware_enabled" default="true"/>
   <arg name="can_port" default="can1"/>
+  <!-- Source-age tolerance; this does not slow sensor or control updates. -->
+  <arg name="joint_feedback_max_age" default="0.20"/>
+  <!-- 150 ms control period. At the deadline, a nominal next command has
+       10 ms nominal scheduling/transport margin before the prior 300 ms source lease expires. -->
+  <arg name="mppi_rate_hz" default="$(eval 20.0/3.0)"/>
+  <arg name="mppi_deadline_s" default="0.140"/>
+  <arg name="mppi_horizon" default="20"/>
+  <!-- Piper MOVE J protocol speed percentage for navigation position targets. -->
+  <arg name="mppi_piper_speed_percent" default="8"/>
+  <arg name="piper_speed_percent" default="$(eval arg('mppi_piper_speed_percent') if arg('use_mppi') else 15)"/>
 
   <!-- Load planner parameter file purely by reference -->
   <arg name="exp_param_file" value="$(find remani_planner)/config/exp0_param.yaml"/>
@@ -26,10 +37,11 @@
   <arg name="enable_fastlio_body_cloud" default="false"/>
   <arg name="enable_heavy_visualization" default="false"/>
   <arg name="enable_auto_icp_adjust" default="false"/>
-  <!-- Standard startup runs MPPI. use_mppi:=false restores the native command
-       bridges and keeps predictive avoidance in shadow for a clear baseline. -->
-  <arg name="enable_dynamic_tracker_shadow" default="true"/>
-  <arg name="enable_dynamic_avoidance" default="$(arg use_mppi)"/>
+  <!-- A/B switch: no PCD by default; use_prior_map:=true restores PCD + ICP.
+       The live LiDAR mapping and the slow/fast controllers are the same. -->
+  <arg name="use_prior_map" default="false"/>
+  <arg name="enable_dynamic_tracker_shadow" default="false"/>
+  <arg name="enable_dynamic_avoidance" default="false"/>
   <arg name="dynamic_points_topic" default="/dynamic_points"/>
   <arg name="planner_pcd_file" default="$(find mm_remani)/maps/exp0_planner.pcd"/>
   <arg name="planner_pcd_preprocessed" default="true"/>
@@ -41,29 +53,51 @@
   <!-- Preserve full-resolution tracking; only the mapping branch removes
        duplicate native 5cm endpoints and unused per-point fields. -->
   <arg name="enable_mapping_cloud_sparse" default="$(arg use_mppi)"/>
-  <arg name="lidar_offset_x" default="0.28"/>
+  <arg name="mapping_near_return_evidence" default="$(arg use_mppi)"/>
+  <!-- Nominal MID360 scan origin relative to base_link. The front axle is
+       0.19 m forward. Wheel odometry and the measured mount put the sensor
+       about 0.10 m ahead of it. Raw floor scans give 0.1547 m above ground.
+       These mounting angles are separate from FAST-LIO's internal IMU extrinsic. -->
+  <!-- An explicit legacy offset still overrides both uses. With no override,
+       the live planar bridge keeps its recorded lever arm. Shifting it alone
+       increased retained near-body endpoints in the empty-vehicle replay. -->
+  <arg name="lidar_offset_x" default=""/>
   <arg name="lidar_offset_y" default="0.0"/>
-  <arg name="lidar_offset_z" default="0.002"/>
+  <arg name="lidar_offset_z" default=""/>
+  <arg name="lidar_mount_x" default="$(eval 0.29 if arg('lidar_offset_x') == '' else arg('lidar_offset_x'))"/>
+  <arg name="lidar_mount_z" default="$(eval 0.0397 if arg('lidar_offset_z') == '' else arg('lidar_offset_z'))"/>
+  <arg name="odom_lidar_offset_x" default="$(eval 0.28 if arg('lidar_offset_x') == '' else arg('lidar_offset_x'))"/>
+  <arg name="odom_lidar_offset_z" default="$(eval 0.002 if arg('lidar_offset_z') == '' else arg('lidar_offset_z'))"/>
+  <arg name="lidar_roll_deg" default="0.0"/>
+  <arg name="lidar_pitch_deg" default="1.15"/>
+  <arg name="lidar_yaw_deg" default="0.0"/>
+  <rosparam param="/remani_lidar_mount/rpy_deg" subst_value="true">[$(arg lidar_roll_deg), $(arg lidar_pitch_deg), $(arg lidar_yaw_deg)]</rosparam>
 
   <!-- Load robot description for RViz so it's available even if Gazebo boots late -->
-  <param name="robot_description" textfile="$(find my_description)/robot/mm.urdf" />
+  <param name="robot_description"
+         command="/usr/bin/python3 -B '$(find mm_remani)/scripts/lidar_mount_urdf.py' '$(find my_description)/robot/mm.urdf' --xyz $(arg lidar_mount_x) $(arg lidar_offset_y) $(arg lidar_mount_z) --rpy-deg $(arg lidar_roll_deg) $(arg lidar_pitch_deg) $(arg lidar_yaw_deg)" />
 
   <!-- Boot the Gazebo mapped planner bridge -->
-  <include file="$(find mm_remani)/launch/run_planner_gazebo.launch">
-    <arg name="cloud_topic" value="$(eval '/velodyne_points_mapping' if arg('enable_mapping_cloud_sparse') else '/velodyne_points')"/>
-    <arg name="exp_param_file" value="$(arg exp_param_file)"/>
-    <arg name="use_urdf_collision_b" value="$(arg use_urdf_collision_b)"/>
-    <arg name="enable_world_points" value="$(arg enable_world_points)"/>
-    <arg name="enable_model_vis" value="$(arg enable_model_vis)"/>
-    <arg name="enable_heavy_visualization" value="$(arg enable_heavy_visualization)"/>
-    <arg name="lidar_offset_x" value="$(arg lidar_offset_x)"/>
-    <arg name="lidar_offset_y" value="$(arg lidar_offset_y)"/>
-    <arg name="lidar_offset_z" value="$(arg lidar_offset_z)"/>
-  </include>
+  <group>
+    <!-- Keep the full surface audit separately when hai displays one trace per obstacle. -->
+    <remap if="$(arg separate_obstacle_surface_display)"
+           from="/remani_planner_node/grid_map/dynamic_prediction_nominal"
+           to="/remani_planner_node/grid_map/dynamic_prediction_nominal_surface"/>
+    <include file="$(find mm_remani)/launch/run_planner_gazebo.launch">
+      <arg name="cloud_topic" value="$(eval '/velodyne_points_mapping' if arg('enable_mapping_cloud_sparse') or arg('mapping_near_return_evidence') else '/velodyne_points')"/>
+      <arg name="exp_param_file" value="$(arg exp_param_file)"/>
+      <arg name="use_urdf_collision_b" value="$(arg use_urdf_collision_b)"/>
+      <arg name="enable_world_points" value="$(arg enable_world_points)"/>
+      <arg name="enable_model_vis" value="$(arg enable_model_vis)"/>
+      <arg name="enable_heavy_visualization" value="$(arg enable_heavy_visualization)"/>
+      <arg name="lidar_offset_x" value="$(arg lidar_mount_x)"/>
+      <arg name="lidar_offset_y" value="$(arg lidar_offset_y)"/>
+      <arg name="lidar_offset_z" value="$(arg lidar_mount_z)"/>
+    </include>
+  </group>
 
-  <!-- One global static initialization, then exact local maintenance of a
-       signed distance field truncated at 0.6m (beyond collision/cost margins).
-       false restores the full-map EDT for a direct timing comparison. -->
+  <!-- Both modes keep the same fixed voxel bounds and incremental ESDF.
+       In live-only mode the first fused scan initializes the distance field. -->
   <param name="/remani_planner_node/grid_map/incremental_esdf"
          value="$(arg use_local_esdf)" type="bool"/>
   <param name="/remani_planner_node/grid_map/esdf_distance_cap"
@@ -103,7 +137,7 @@
   <param name="/remani_planner_node/dynamic_point_flow/shadow_check_interval"
          value="0.05" type="double"/>
   <param name="/remani_planner_node/dynamic_point_flow/max_age"
-         value="0.35" type="double"/>
+         value="0.40" type="double"/>
   <param name="/remani_planner_node/dynamic_point_flow/future_stamp_tolerance"
          value="0.05" type="double"/>
   <param name="/remani_planner_node/dynamic_point_flow/max_prediction_time"
@@ -211,16 +245,10 @@
     <param name="/remani_planner_node/fsm/manual_restore_standby_after_goal" value="false" type="bool"/>
   </group>
 
-  <!-- =========================================================
-       预建三维地图: 全局规划
-       注意：piper_advanced_param.xml 中已设 global_plan=true、
-       use_global_map=true、fuse_global_map=true、use_load_map=true，这些在 node 私有命名空间内，
-       会覆盖 launch 文件顶层的同名参数。
-       如需在仿真中禁用，请到 piper_advanced_param.xml 改为 false。
-       ========================================================= -->
-  <!-- =========================================================
-       预建 PCD 地图加载 — 拍摄视频时禁用，纯用实时点云
-       ========================================================= -->
+  <!-- Set these after the shared planner include and real_speed.yaml.
+       Reusing the distributed ROS master must not retain the previous mode. -->
+  <param name="/remani_planner_node/grid_map/use_load_map" value="$(arg use_prior_map)" type="bool"/>
+  <param name="/remani_planner_node/grid_map/live_only_startup" value="$(eval not arg('use_prior_map'))" type="bool"/>
   <arg name="robot_map_x" default="0"/>
   <arg name="robot_map_y" default="0"/>
   <arg name="robot_map_z" default="-0.075"/>
@@ -228,7 +256,7 @@
   <arg name="map_pitch" default="0"/>
   <arg name="map_yaw"   default="0"/>
 
-  <node pkg="mm_remani" type="publish_shifted_pcd.py" name="global_map_publisher" output="log">
+  <node if="$(arg use_prior_map)" pkg="mm_remani" type="publish_shifted_pcd.py" name="global_map_publisher" output="log">
     <param name="pcd_file" value="$(arg planner_pcd_file)" />
     <param name="input_is_preprocessed" value="$(arg planner_pcd_preprocessed)" type="bool" />
     <param name="robot_map_x" value="$(arg robot_map_x)" />
@@ -290,8 +318,13 @@
   <node if="$(arg use_mppi)" pkg="mm_remani" type="whole_body_mppi.py" name="whole_body_mppi" output="screen" clear_params="true">
     <remap from="/joint_states_single" to="/mm/joint_states"/>
     <rosparam file="$(find mm_remani)/config/mppi.yaml" command="load"/>
+    <!-- 20 control steps at 150 ms cover 3 s against current occupancy. -->
+    <param name="rate_hz" value="$(arg mppi_rate_hz)" type="double"/>
+    <param name="deadline_s" value="$(arg mppi_deadline_s)" type="double"/>
+    <param name="horizon" value="$(arg mppi_horizon)" type="int"/>
     <param name="execute" value="$(arg hardware_enabled)" type="bool"/>
     <param name="native_arm_startup" value="true" type="bool"/>
+    <param name="joint_feedback_max_age" value="$(arg joint_feedback_max_age)" type="double"/>
     <env name="PYTHONNOUSERSITE" value="1"/>
     <env name="OPENBLAS_NUM_THREADS" value="1"/>
     <env name="OMP_NUM_THREADS" value="1"/>
@@ -317,7 +350,10 @@
        prediction export/FK. Candidate and selected states come from MPPI. -->
   <group if="$(arg use_mppi)">
     <node if="$(arg enable_mppi_prediction_visualization)" pkg="mm_remani"
-          type="mppi_prediction_visualizer.py" name="mppi_prediction_visualizer" output="screen"/>
+          type="mppi_prediction_visualizer.py" name="mppi_prediction_visualizer" output="screen">
+      <param name="show_on_planner_route" value="false" type="bool"/>
+      <param name="show_obstacle_boxes" value="false" type="bool"/>
+    </node>
   </group>
   <!-- Boot RViz (Using the exact same RViz setting file as planner for seamless visual debugging without duplicate files) -->
   <!-- Note: Make sure the target Rviz fixed frame is set to Map or Odom -->
@@ -334,6 +370,7 @@
        零漂移 ICP 定位: 实时 LiDAR ↔ 预建 PCD 地图匹配
        ========================================================= -->
   <include file="$(find mm_remani)/launch/fastlio_localize_remani.launch">
+    <arg name="use_prior_map" value="$(arg use_prior_map)"/>
     <arg name="localization_frequency" value="1.5" />
     <arg name="localization_threshold" value="0.80" />
     <arg name="max_scan_odom_dt" value="0.0" />
@@ -347,9 +384,9 @@
     <arg name="publish_body_cloud" value="$(arg enable_fastlio_body_cloud)" />
     <!-- Preserve nearby returns for whole-body avoidance after deskewing. -->
     <arg name="lidar_blind" value="0.10" />
-    <arg name="lidar_offset_x" value="$(arg lidar_offset_x)" />
+    <arg name="lidar_offset_x" value="$(arg odom_lidar_offset_x)" />
     <arg name="lidar_offset_y" value="$(arg lidar_offset_y)" />
-    <arg name="lidar_offset_z" value="$(arg lidar_offset_z)" />
+    <arg name="lidar_offset_z" value="$(arg odom_lidar_offset_z)" />
     <arg name="publish_lidar_tf" value="true" />
     <arg name="lidar_frame" value="$(arg real_lidar_frame)" />
   </include>
@@ -369,7 +406,7 @@
        ========================================================= -->
   <include if="$(arg hardware_enabled)" file="$(find piper)/launch/start_single_piper.launch">
     <arg name="can_port" value="$(arg can_port)" />
-    <arg name="fixed_vel" value="$(eval 1 if arg('use_mppi') else 15)" />
+    <arg name="fixed_vel" value="$(arg piper_speed_percent)" />
     <arg name="native_startup_to_standby" value="$(arg use_mppi)" />
     <arg name="auto_enable" value="$(eval not arg('use_mppi'))" />
     <arg name="auto_reenable_on_drop" value="$(eval not arg('use_mppi'))" />
@@ -377,6 +414,7 @@
     <arg name="gripper_exist" value="$(eval not arg('use_mppi'))" />
     <arg name="command_timeout" value="$(eval 0.30 if arg('use_mppi') else 0.0)" />
     <arg name="max_command_age" value="$(eval 0.30 if arg('use_mppi') else 0.0)" />
+    <arg name="feedback_valid_age" value="$(eval arg('joint_feedback_max_age') if arg('use_mppi') else 0.15)" />
   </include>
 
   <!-- =========================================================
@@ -442,8 +480,12 @@
     <remap from="~output" to="/velodyne_points" />
     <remap from="~mapping_output" to="/velodyne_points_mapping" />
     <param name="mapping_sparse" value="$(arg enable_mapping_cloud_sparse)" type="bool"/>
+    <param name="mapping_near_return_evidence" value="$(arg mapping_near_return_evidence)" type="bool"/>
     <param name="filter_self" value="true" type="bool"/>
+    <param name="joint_feedback_max_age" value="$(arg joint_feedback_max_age)" type="double"/>
     <param name="target_frame" value="$(arg real_lidar_frame)"/>
+    <!-- Narrow stationary near-field echoes from this front-mounted MID360. -->
+    <param name="front_mount_echo_frame" value="$(arg real_lidar_frame)" type="str"/>
     <env name="PYTHONNOUSERSITE" value="1"/>
     <env name="OPENBLAS_NUM_THREADS" value="1"/>
     <env name="OMP_NUM_THREADS" value="1"/>
@@ -457,10 +499,10 @@
         name="dynamic_obstacle_tracker" output="log">
     <param name="surface_diagnostics" value="true" type="bool"/>
     <param name="input_topic" value="/velodyne_points"/>
-    <param name="static_map_topic" value="/map_generator/global_cloud"/>
+    <param name="static_map_topic" value="$(eval '/map_generator/global_cloud' if arg('use_prior_map') else '/dynamic_obstacle_tracker/unused_prior_map')"/>
     <param name="output_topic" value="$(arg dynamic_points_topic)"/>
     <param name="world_frame" value="world"/>
-    <param name="require_static_map" value="true" type="bool"/>
+    <param name="require_static_map" value="$(arg use_prior_map)" type="bool"/>
     <param name="tf_timeout" value="0.03" type="double"/>
     <param name="max_cloud_age" value="0.30" type="double"/>
     <param name="future_stamp_tolerance" value="0.05" type="double"/>
@@ -478,6 +520,8 @@
     <!-- Registration failure can make most of the scene look dynamic. In
          shadow mode reject such a frame instead of publishing false tracks. -->
     <param name="maximum_residual_points" value="800" type="int"/>
+    <param name="residual_overflow_history_s" value="0.0" type="double"/>
+    <param name="group_pedestrian_motion" value="false" type="bool"/>
     <param name="maximum_output_points" value="160" type="int"/>
     <!-- Motion is estimated from a robust target-level centre, while the
          complete cluster surface remains in /dynamic_points for collision.

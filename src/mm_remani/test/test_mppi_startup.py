@@ -13,7 +13,7 @@ import yaml
 
 PACKAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE/'scripts'))
-from whole_body_mppi import WholeBodyNode, startup_plan
+from whole_body_mppi import WholeBodyNode, startup_plan, reference_wait_hold
 from active_arm_model import PiperArmModel
 from active_arm_mppi import WholeBodyMPPI
 from native_reference_adapter import NativeReferenceAdapter
@@ -431,7 +431,7 @@ class NativeStartupCycleTests(unittest.TestCase):
         self.feed(100., enabled=True)
         planned = self.cycle()
         planned.assert_not_called()
-        self.node.reference.plan.assert_called_once()
+        self.node.reference.plan.assert_not_called()
         self.node.arm_pub.publish.assert_called_once()
         self.assertTrue(self.node.native_handoff_sent)
         self.assertFalse(self.node.startup_complete)
@@ -443,6 +443,21 @@ class NativeStartupCycleTests(unittest.TestCase):
         self.cycle()
         self.assertTrue(self.node.startup_complete)
         self.assertEqual(self.node.base_pub.publish.call_args.args[0].linear.x, .02)
+
+    def test_h30_handoff_holds_measured_joints_without_any_full_solver(self):
+        self.node.kernel.H = 30
+        self.node.reference.plan.side_effect = AssertionError('handoff must not run avoidance search')
+        self.node.joints[0] += .01  # Within the native driver's standby envelope.
+        measured = self.node.joints[:6].copy()
+        self.feed(100., enabled=True)
+        with patch.object(self.node.kernel, 'evaluate', side_effect=AssertionError('full rollout called')):
+            self.cycle()
+        self.assertEqual(self.status()['mode'], 'native_startup_handoff')
+        self.node.arm_pub.publish.assert_called_once()
+        np.testing.assert_array_equal(self.node.arm_pub.publish.call_args.args[0].position, measured)
+        self.assertTrue(self.node.native_handoff_sent)
+        self.assertFalse(self.node.startup_complete)
+        self.assert_zero_base()
 
     def test_obstacle_prevents_handoff_even_if_native_driver_is_ready(self):
         self.feed(100., enabled=True)
@@ -468,12 +483,12 @@ class NativeStartupCycleTests(unittest.TestCase):
 
     def test_enable_status_change_during_handoff_rejects_delivery(self):
         self.feed(100., enabled=True)
-        result = self.node.reference.plan.return_value
-        def plan(*args, **kwargs):
+        def hold(*args, **kwargs):
+            result = reference_wait_hold(*args, **kwargs)
             self.feed(100.01, enabled=False)
             return result
-        self.node.reference.plan.side_effect = plan
-        self.cycle()
+        with patch('whole_body_mppi.reference_wait_hold', side_effect=hold):
+            self.cycle()
         self.node.arm_pub.publish.assert_not_called()
         self.assertFalse(self.node.native_handoff_sent)
         self.assertFalse(self.node.startup_complete)

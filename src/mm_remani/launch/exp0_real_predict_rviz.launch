@@ -1,0 +1,11 @@
+<launch>
+  <!-- Start on the hai desktop. Fetch the profile from the current vehicle
+       launch so a separately installed viewer always uses the same topics. -->
+  <arg name="profile_cache" default="$(env HOME)/.ros/remani-real-predict.rviz"/>
+  <node pkg="rviz" type="rviz" name="real_predict_rviz" output="screen" required="true"
+        launch-prefix="/bin/bash -ec 'file=$1; shift; tmp=`mktemp -- &quot;$file.XXXXXX&quot;`; trap &quot;unlink -- \&quot;\$tmp\&quot; 2&gt;/dev/null || true&quot; EXIT; echo 等待实车发布预测显示配置; until rosparam get -p /remani_rviz/real_predict_profile &gt;&quot;$tmp&quot; 2&gt;/dev/null; do sleep 1; done; mv -- &quot;$tmp&quot; &quot;$file&quot;; exec &quot;$0&quot; -d &quot;$file&quot; &quot;$@&quot;'"
+        args="'$(arg profile_cache)'">
+    <env name="ROS_PACKAGE_PATH" value="$(env ROS_PACKAGE_PATH):$(find my_description)/lidar/velodyne_simulator:$(env HOME)/remani_rviz_sim_20261117/src"/>
+    <env name="DISABLE_ROS1_EOL_WARNINGS" value="1"/>
+  </node>
+</launch>

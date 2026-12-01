@@ -215,6 +215,168 @@ Eigen::Vector3d estimateStableMotionCenter(
   return center;
 }
 
+void groupPedestrianSurfaces(std::vector<ClusterDetection> &clusters,
+                             const StableMotionCenterParameters &parameters)
+{
+  // Fixed floor-relative band avoids sliding down onto a swinging leg when
+  // the top of the observed person disappears between scans.
+  for (auto &cluster : clusters)
+  {
+    auto &detection = cluster.tracking_detection;
+    if (cluster.highest_z < 0.75f || cluster.highest_z - cluster.lowest_z < 0.30f ||
+        detection.extent.head<2>().maxCoeff() > 0.85)
+      continue;
+    std::vector<Eigen::Vector3f> torso;
+    for (const auto &point : cluster.points)
+      if (point.z() >= 0.67f && point.z() <= 1.40f)
+        torso.push_back(point);
+    if (torso.size() < static_cast<std::size_t>(std::max(1, parameters.minimum_stable_core_points)))
+      continue;
+    cluster.torso_anchor.x() = trimmedCoordinateMean(torso, 0, parameters.trim_fraction);
+    cluster.torso_anchor.y() = trimmedCoordinateMean(torso, 1, parameters.trim_fraction);
+    cluster.has_body_support = true;
+  }
+
+  for (auto &lower : clusters)
+  {
+    if (lower.has_body_support || lower.highest_z > 0.80f ||
+        lower.lowest_z > 0.55f || lower.tracking_detection.extent.head<2>().maxCoeff() > 0.45)
+      continue;
+    ClusterDetection *owner = nullptr;
+    for (auto &body : clusters)
+    {
+      if (!body.has_body_support || body.highest_z < lower.highest_z + 0.20f ||
+          body.lowest_z > lower.highest_z + 0.50f ||
+          (body.torso_anchor - lower.tracking_detection.centroid.head<2>()).norm() > 0.40)
+        continue;
+      if (owner)
+      {
+        owner = nullptr;
+        break;
+      }
+      owner = &body;
+    }
+    if (owner)
+    {
+      owner->points.insert(owner->points.end(), lower.points.begin(), lower.points.end());
+      lower.points.clear();
+    }
+  }
+  clusters.erase(std::remove_if(clusters.begin(), clusters.end(),
+      [](const ClusterDetection &c) { return c.points.empty(); }), clusters.end());
+}
+
+Eigen::Vector3d PedestrianMotionTracker::velocity(
+    const std::deque<Sample> &history, double min_duration, double min_speed,
+    double max_speed) const
+{
+  const auto &last = history.back();
+  // Fit only consecutive, directly observed torso locations. Require enough
+  // recent progress as well, so an older moving history cannot keep pushing
+  // out a forecast while the person is standing and lifts one leg.
+  if (history.size() < 3)
+    return Eigen::Vector3d::Zero();
+  const auto first = history.begin();
+  auto recent = history.end() - 2;
+  while (recent != first && last.stamp_seconds - (recent - 1)->stamp_seconds <= 0.225)
+    --recent;
+  const double duration = last.stamp_seconds - first->stamp_seconds;
+  if (duration < min_duration ||
+      (last.torso_anchor - recent->torso_anchor).norm() < 0.03)
+    return Eigen::Vector3d::Zero();
+  double path_length = 0.0;
+  double time_sum = 0.0, time_squared_sum = 0.0;
+  Eigen::Vector2d xy_sum = Eigen::Vector2d::Zero();
+  Eigen::Vector2d time_xy_sum = Eigen::Vector2d::Zero();
+  for (auto it = first; it != history.end(); ++it)
+  {
+    if (it != first)
+      path_length += (it->torso_anchor - (it - 1)->torso_anchor).norm();
+    const double t = it->stamp_seconds - first->stamp_seconds;
+    const Eigen::Vector2d xy = it->torso_anchor - first->torso_anchor;
+    time_sum += t;
+    time_squared_sum += t*t;
+    xy_sum += xy;
+    time_xy_sum += t*xy;
+  }
+  const double net = (last.torso_anchor - first->torso_anchor).norm();
+  if (net < 0.06 || net < 0.55 * path_length)
+    return Eigen::Vector3d::Zero();
+  const double count = history.end() - first;
+  const double variance = time_squared_sum - time_sum*time_sum/count;
+  if (variance <= 1e-9)
+    return Eigen::Vector3d::Zero();
+  Eigen::Vector2d v = (time_xy_sum - time_sum/count*xy_sum) / variance;
+  const double speed = v.norm();
+  if (!std::isfinite(speed) || speed < min_speed)
+    return Eigen::Vector3d::Zero();
+  if (speed > max_speed)
+    v *= max_speed/speed;
+  return Eigen::Vector3d(v.x(), v.y(), 0.0);
+}
+
+void PedestrianMotionTracker::update(
+    const std::vector<ClusterDetection> &clusters, std::vector<TrackedDetection> &tracked,
+    double stamp, double max_dt, double min_duration, double min_speed, double max_speed)
+{
+  for (auto it = histories_.begin(); it != histories_.end();)
+  {
+    const double gap = stamp - it->second.last_seen;
+    if (gap <= 0.0 || gap > max_dt)
+      it = histories_.erase(it);
+    else
+      ++it;
+  }
+  for (auto &track : tracked)
+  {
+    const auto &cluster = clusters[track.detection_index];
+    if (!cluster.has_body_support)
+    {
+      // Latest lower-only returns cannot update a known pedestrian's velocity.
+      auto known = histories_.find(track.track_id);
+      if (known != histories_.end())
+      {
+        known->second.last_seen = stamp;
+        known->second.samples.clear();
+        track.velocity.setZero();
+        track.motion_qualified = false;
+      }
+      continue;
+    }
+    auto &body = histories_[track.track_id];
+    body.last_seen = stamp;
+    auto &history = body.samples;
+    // A missing body observation restarts fitting, instead of interpolating a
+    // leg position through the gap. The current observed surface is retained.
+    if (!history.empty() && history.back().stamp_seconds != last_scan_stamp_)
+      history.clear();
+    history.push_back({stamp, cluster.torso_anchor});
+    while (history.size() > 64 || stamp - history.front().stamp_seconds > 0.50 + 1e-6)
+      history.pop_front();
+    const Eigen::Vector2d admitted = track.velocity.head<2>();
+    track.velocity = velocity(history, min_duration, min_speed, max_speed);
+    // A mature track can react before a full new torso fit. Require a
+    // measured torso shift in the same direction, even after a dropout.
+    // An isolated moving leg or an unqualified old velocity cannot trigger it.
+    if (track.motion_qualified && admitted.norm() >= min_speed && history.size() >= 2)
+    {
+      auto recent = history.end() - 2;
+      while (recent != history.begin() && stamp - (recent - 1)->stamp_seconds <= 0.225)
+        --recent;
+      const Eigen::Vector2d shift = cluster.torso_anchor - recent->torso_anchor;
+      if (shift.norm() >= 0.022 && shift.dot(admitted) >= 0.70 * shift.norm() * admitted.norm())
+      {
+        if (track.velocity.isZero())
+          track.velocity.head<2>() = admitted;
+        else if (admitted.dot(track.velocity.head<2>()) > 0.)
+          track.velocity.head<2>() = 0.5 * (track.velocity.head<2>() + admitted);
+      }
+    }
+    track.motion_qualified = track.ever_motion_qualified && track.velocity.squaredNorm() > 0.0;
+  }
+  last_scan_stamp_ = stamp;
+}
+
 std::string motionRejectionReasons(std::uint32_t mask)
 {
   const std::pair<std::uint32_t, const char *> names[] = {

@@ -1,0 +1,132 @@
+{
+  "method": "不启动ROS，读取上午各 geometry_*.bag，仅按 PointCloud2.header.stamp 精确配对（纳秒）。去自身前 /livox/lidar_no_ground 排除 XYZ 含 NaN/Inf 的点；按去自身后的全分辨率 /velodyne_points 消息点数相减。后者不是稀疏建图话题，不混入建图体素去重。数字表示落入软件车体和机械臂近似几何（含过滤余量）的点。不能把触发停车的残留回波直接认作自身，也不能以此证明这些点的实物材质或归属。时间取上游消息被录包接收的北京时间。",
+  "before_topic": "/livox/lidar_no_ground",
+  "after_topic": "/velodyne_points",
+  "source_files": [
+    "geometry_0.bag",
+    "geometry_1.bag",
+    "geometry_2.bag",
+    "geometry_3.bag",
+    "geometry_4.bag",
+    "geometry_5.bag",
+    "geometry_6.bag",
+    "geometry_7.bag",
+    "geometry_8.bag"
+  ],
+  "input_unique_stamps": 3782,
+  "output_unique_stamps": 3772,
+  "input_only": 10,
+  "output_only": 0,
+  "duplicate_source_stamps": {
+    "before": 0,
+    "after": 0
+  },
+  "total": {
+    "paired_scans": 3772,
+    "positive_removed": 3772,
+    "finite_removed_min": 198,
+    "finite_removed_median": 248.0,
+    "finite_removed_max": 293,
+    "nonfinite_input_points": 0,
+    "time_first": "2026-11-24T10:17:27.042+08:00",
+    "time_last": "2026-11-24T10:23:45.120+08:00"
+  },
+  "per_input_segment": {
+    "geometry_2.bag": {
+      "paired_scans": 596,
+      "positive_removed": 596,
+      "finite_removed_min": 198,
+      "finite_removed_median": 223.0,
+      "finite_removed_max": 251,
+      "nonfinite_input_points": 0,
+      "time_first": "2026-11-24T10:17:27.042+08:00",
+      "time_last": "2026-11-24T10:18:26.521+08:00"
+    },
+    "geometry_3.bag": {
+      "paired_scans": 600,
+      "positive_removed": 600,
+      "finite_removed_min": 208,
+      "finite_removed_median": 238.0,
+      "finite_removed_max": 270,
+      "nonfinite_input_points": 0,
+      "time_first": "2026-11-24T10:18:26.621+08:00",
+      "time_last": "2026-11-24T10:19:26.526+08:00"
+    },
+    "geometry_4.bag": {
+      "paired_scans": 599,
+      "positive_removed": 599,
+      "finite_removed_min": 223,
+      "finite_removed_median": 245.0,
+      "finite_removed_max": 279,
+      "nonfinite_input_points": 0,
+      "time_first": "2026-11-24T10:19:26.625+08:00",
+      "time_last": "2026-11-24T10:20:26.524+08:00"
+    },
+    "geometry_5.bag": {
+      "paired_scans": 600,
+      "positive_removed": 600,
+      "finite_removed_min": 223,
+      "finite_removed_median": 249.0,
+      "finite_removed_max": 284,
+      "nonfinite_input_points": 0,
+      "time_first": "2026-11-24T10:20:26.624+08:00",
+      "time_last": "2026-11-24T10:21:26.523+08:00"
+    },
+    "geometry_6.bag": {
+      "paired_scans": 592,
+      "positive_removed": 592,
+      "finite_removed_min": 238,
+      "finite_removed_median": 261.0,
+      "finite_removed_max": 287,
+      "nonfinite_input_points": 0,
+      "time_first": "2026-11-24T10:21:26.623+08:00",
+      "time_last": "2026-11-24T10:22:26.521+08:00"
+    },
+    "geometry_7.bag": {
+      "paired_scans": 600,
+      "positive_removed": 600,
+      "finite_removed_min": 236,
+      "finite_removed_median": 265.0,
+      "finite_removed_max": 293,
+      "nonfinite_input_points": 0,
+      "time_first": "2026-11-24T10:22:26.621+08:00",
+      "time_last": "2026-11-24T10:23:26.521+08:00"
+    },
+    "geometry_8.bag": {
+      "paired_scans": 185,
+      "positive_removed": 185,
+      "finite_removed_min": 246,
+      "finite_removed_median": 268.0,
+      "finite_removed_max": 291,
+      "nonfinite_input_points": 0,
+      "time_first": "2026-11-24T10:23:26.620+08:00",
+      "time_last": "2026-11-24T10:23:45.120+08:00"
+    }
+  },
+  "paired_examples": [
+    {
+      "bag": "geometry_2.bag",
+      "record_time": "2026-11-24T10:17:27.042+08:00",
+      "source_nanoseconds": 1795486647015862942,
+      "finite_in": 3861,
+      "out": 3645,
+      "removed": 216
+    },
+    {
+      "bag": "geometry_5.bag",
+      "record_time": "2026-11-24T10:20:35.724+08:00",
+      "source_nanoseconds": 1795486835715778828,
+      "finite_in": 3801,
+      "out": 3549,
+      "removed": 252
+    },
+    {
+      "bag": "geometry_8.bag",
+      "record_time": "2026-11-24T10:23:45.120+08:00",
+      "source_nanoseconds": 1795487025115534544,
+      "finite_in": 3496,
+      "out": 3231,
+      "removed": 265
+    }
+  ]
+}

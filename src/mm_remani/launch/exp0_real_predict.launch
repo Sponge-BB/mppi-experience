@@ -1,0 +1,49 @@
+<launch>
+  <!-- Real pedestrian-prediction trial, using the usual separately started MID360. -->
+  <arg name="control_hz" value="$(eval 20.0/3.0)"/>
+  <arg name="control_steps" value="20"/>
+  <arg name="obstacle_horizon_s" value="1.5"/>
+  <arg name="observation_age_s" value="0.40"/>
+  <arg name="use_mppi_detour_prefix" default="false"/>
+  <param name="/remani_planner_node/mppi/use_detour_prefix" value="$(arg use_mppi_detour_prefix)" type="bool"/>
+  <arg name="tracked_occupancy_recovery" default="true"/>
+  <arg name="mppi_piper_speed_percent" default="8"/>
+  <include file="$(find mm_remani)/launch/exp0_real.launch">
+    <arg name="enable_dynamic_avoidance" value="true"/>
+    <!-- Match tracking and mapping to the same measured points for hit attribution. -->
+    <arg name="enable_mapping_cloud_sparse" value="$(eval not arg('tracked_occupancy_recovery'))"/>
+    <arg name="mppi_rate_hz" value="$(arg control_hz)"/>
+    <arg name="mppi_horizon" value="$(arg control_steps)"/>
+    <arg name="mppi_piper_speed_percent" value="$(arg mppi_piper_speed_percent)"/>
+    <arg name="separate_obstacle_surface_display" value="true"/>
+  </include>
+  <!-- No pedestrian position is extrapolated further than this from its scan.
+       The first command and its braking tail must fit the genuine forecast. -->
+  <param name="/remani_planner_node/dynamic_point_flow/max_age" value="$(arg observation_age_s)" type="double"/>
+  <param name="/remani_planner_node/dynamic_point_flow/max_prediction_time"
+         value="$(arg obstacle_horizon_s)" type="double"/>
+  <param name="/remani_planner_node/dynamic_point_flow/planning_overlay_horizon" value="$(arg obstacle_horizon_s)" type="double"/>
+  <param name="/remani_planner_node/fsm/global_plan_dynamic_lookahead_time" value="$(arg obstacle_horizon_s)" type="double"/>
+  <param name="/whole_body_mppi/hold_obstacle_endpoint_in_preview" value="true" type="bool"/>
+  <param name="/whole_body_mppi/bounded_obstacle_stop_retry_s" value="0.60" type="double"/>
+  <param name="/whole_body_mppi/continue_observed_detour" value="true" type="bool"/>
+  <!-- Shared by the slow planner and fast collision checks; grow the allowance
+       with time since the scan. Far-term constant velocity is less reliable. -->
+  <param name="/remani_planner_node/dynamic_point_flow/velocity_uncertainty" value="0.25" type="double"/>
+  <param name="/remani_planner_node/dynamic_point_flow/tracked_occupancy_recovery" value="$(arg tracked_occupancy_recovery)" type="bool"/>
+  <param name="/remani_planner_node/fsm/dynamic_replan_horizon" value="3.2" type="double"/>
+  <!-- Only the motion tracker uses this range. Mapping keeps the full input cloud. -->
+  <param name="/dynamic_obstacle_tracker/maximum_range" value="4.0" type="double"/>
+  <param name="/dynamic_obstacle_tracker/cluster_tolerance" value="0.24" type="double"/>
+  <param name="/dynamic_obstacle_tracker/maximum_residual_points" value="2300" type="int"/>
+  <!-- Keep track history across short dense bursts. Rejected scans never publish motion. -->
+  <param name="/dynamic_obstacle_tracker/residual_overflow_history_s" value="0.25" type="double"/>
+  <param name="/dynamic_obstacle_tracker/group_pedestrian_motion" value="true" type="bool"/>
+  <!-- hai's real-route Marker display already listens on the companion MarkerArray. -->
+  <param name="/mppi_prediction_visualizer/show_on_planner_route" value="true" type="bool"/>
+  <param name="/mppi_prediction_visualizer/show_obstacle_boxes" value="true" type="bool"/>
+  <param name="/whole_body_mppi/selected_prediction_each_cycle" value="true" type="bool"/>
+  <param name="/whole_body_mppi/export_candidate_search" value="true" type="bool"/>
+  <param name="/mppi_prediction_visualizer/show_candidate_search" value="true" type="bool"/>
+  <param name="/remani_rviz/real_predict_profile" textfile="$(find mm_remani)/rviz/real_predict.rviz"/>
+</launch>

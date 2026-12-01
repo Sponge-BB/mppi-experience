@@ -20,6 +20,10 @@ void close(double a, double b, const char *message) {
 
 int main() {
   try {
+    require(policy::canPublishPaused(.18), "measured-stop remaining validation budget rejected");
+    require(!policy::canPublishPaused(.025), "expired measured-stop publication accepted");
+    require(!policy::canPublishPaused(policy::paused_validation_lead+.01), "backwards time jump accepted");
+    require(!policy::canPublishPaused(std::numeric_limits<double>::quiet_NaN()), "invalid lead accepted");
     // Initial, native, stopped and ordinary replans keep their old behavior.
     for (int flags = 0; flags < 16; ++flags) {
       const bool mppi = flags & 1, dynamic = flags & 2;
@@ -27,6 +31,16 @@ int main() {
       require(policy::enabled(mppi, dynamic, local, stopped) ==
               (mppi && dynamic && local && !stopped), "branch scope changed");
     }
+
+    // In the real run the cap was positive even when odometry and the old
+    // clock were stationary. A turn in place or a slow detour is still motion.
+    require(policy::measuredPause(0., .0035, -.02, .01), "measured rest missed");
+    require(!policy::measuredPause(.01, .0035, 0., .01), "clock still advances");
+    require(!policy::measuredPause(0., .048, 0., .01), "base is detouring");
+    require(!policy::measuredPause(0., 0., -.35, .01), "base is turning");
+    require(!policy::measuredPause(0., 0., 0., .12), "arm is moving");
+    require(!policy::measuredPause(0., std::numeric_limits<double>::quiet_NaN(), 0., 0.),
+            "missing base speed accepted");
 
     Timing timing{100., 100.7, 6., .4, 12.};
     require(timing.valid(), "valid moving splice rejected");

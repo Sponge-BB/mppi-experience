@@ -92,6 +92,7 @@ def node():
     n._last_joint_counts=(0,0,0); n._previous_feedback=None
     n._last_arm_status_count=0; n._last_arm_status_stamp=0.
     n._watchdog_done=threading.Event(); n._C_PiperRosNode__enable_flag=False
+    n._expiry_warning=threading.Event(); n._expiry_warning_count=0; n._last_expiry_wall_time=0.
     n.gripper_exist=False; n.gripper_val_mutiple=1; n.block_ctrl_flag=False
     return n
 def feed(n, pairs=(0,1,2), raw=0, enabled=True, status=True, publish=True):
@@ -973,6 +974,130 @@ for deadline, motor_seen in ((10.,False), (60.,True)):
     n._check_command_timeout()
     assert n._command_latched and n.piper.calls[-1][0]=='stop'
 checks.append('soft feedback holds cannot postpone original10s enable or60s standby arrival deadlines')
+
+# A launch override changes valid control age, never the original hard stop.
+n=node(); n.feedback_valid_age=.20
+feed(n,publish=False); source=n.piper._C_PiperInterface__arm_joint_msgs.time_stamp
+clock.value+=.180; n.PublishArmJointAndGripper()
+assert len(n.joint_pub.messages)==1 and n._feedback_stamp==source
+assert n.joint_pub.messages[-1].header.stamp.to_sec()==source
+checks.append('200ms override accepts a complete180ms-aged SDK sample without rewriting its source stamp')
+
+n=node(); n.feedback_valid_age=.20
+feed(n); assert n._request_enable(True)
+clock.value+=.01; feed(n); n.joint_callback(command(n))
+source=n._feedback_stamp
+clock.value=source+.180
+before=len(n.piper.calls); n.joint_callback(command(n)); n.PublishExecutionState()
+report=n.execution_state_pub.messages[-1]
+assert report.feedback_valid and report.enabled and not n._feedback_hold
+assert [kind for kind,_ in n.piper.calls[before:]]==['mode','joint']
+assert math.isclose(report.valid_until.to_sec(),source+.20)
+assert n._feedback_stamp==source
+sent=len(n.piper.calls)
+for age in (.201,.250,.299):
+    clock.value=source+age; n.joint_callback(command(n)); n.PublishExecutionState()
+    assert n._feedback_hold and not n._command_latched and n.GetEnableFlag()
+    assert not n.execution_state_pub.messages[-1].feedback_valid
+    assert len(n.piper.calls)==sent and n._feedback_stamp==source
+clock.value=source+.301; n._check_command_timeout()
+assert n._command_latched and [kind for kind,_ in n.piper.calls[sent:]]==['stop']
+checks.append('200ms override accepts180ms feedback and source-bounded authorization, holds after200ms, and still locks after300ms')
+
+for source_loss in ('joint','status','motor'):
+    n=node(); n.feedback_valid_age=.20
+    feed(n); n._request_enable(True)
+    clock.value+=.01; feed(n); n.joint_callback(command(n))
+    accepted_wall=clock.value; sent=len(n.piper.calls)
+    for elapsed in (.201,.301):
+        clock.value=accepted_wall+elapsed
+        feed(n,pairs=() if source_loss=='joint' else (0,1,2),
+             status=source_loss!='status',publish=False)
+        if source_loss=='motor':
+            n.piper._C_PiperInterface__fps_counter.last_time['ArmMotorDriverInfoLowSpd_6']=accepted_wall
+        n._check_command_timeout(); n.PublishExecutionState()
+        assert not n.execution_state_pub.messages[-1].feedback_valid
+        if elapsed<.30:
+            assert n._feedback_hold and not n._command_latched and n.GetEnableFlag()
+            assert len(n.piper.calls)==sent
+        else:
+            assert n._command_latched and not n.GetEnableFlag()
+            assert [kind for kind,_ in n.piper.calls[sent:]]==['stop']
+checks.append('200ms override covers joint/status/individual-motor deadlines while every source retains its300ms hard stop')
+
+n=node(); n.feedback_valid_age=.20
+feed(n,publish=False); counter=n.piper._C_PiperInterface__fps_counter
+counter.last_time[groups[0]]-=.049
+n.PublishArmJointAndGripper(); assert n._request_enable(True)
+n.PublishExecutionState(); oldest=counter.last_time[groups[0]]
+assert math.isclose(n.execution_state_pub.messages[-1].valid_until.to_sec(),oldest+.20)
+clock.value=oldest+.201; n._check_command_timeout()
+assert n._feedback_hold and not n._command_latched
+clock.value=oldest+.301; feed(n,pairs=(1,2),publish=False); n._check_command_timeout()
+assert n._command_latched
+checks.append('200ms override preserves oldest-pair deadline with49ms skew; other fresh pairs cannot postpone300ms stop')
+
+n=node(); n.feedback_valid_age=.20
+feed(n); n._request_enable(True); clock.value+=.01; feed(n); n.joint_callback(command(n))
+n.piper._C_PiperInterface__arm_motor_info_low_spd.motor_2.foc_status.driver_enable_status=False
+clock.value+=.180
+n._check_command_timeout()
+assert n._command_latched and n.piper.calls[-1][0]=='stop'
+checks.append('confirmed motor disable remains authoritative throughout the configured200ms feedback window')
+
+def test_blocked_expiry_logger():
+    n = node()
+    feed(n)
+    assert n._request_enable(True)
+    clock.value += .01
+    feed(n)
+    old_command = command(n)
+    n.joint_callback(old_command)
+    clock.value += .31
+    feed(n)
+    entered, release, progressed = threading.Event(), threading.Event(), threading.Event()
+    warnings = []
+    previous_logger = rospy.logwarn
+
+    def slow_logger(message, *values):
+        warnings.append((message, values))
+        entered.set()
+        release.wait(3.)
+
+    def run_control():
+        # Expire from the subscriber, which itself holds the outer RLock.
+        n.joint_callback(old_command)
+        if not entered.wait(1.):
+            return
+        clock.value += .02
+        feed(n)
+        n._check_command_timeout()
+        n.PublishExecutionState()
+        progressed.set()
+
+    rospy.logwarn = slow_logger
+    worker = threading.Thread(target=n._log_command_expiries, daemon=True)
+    control = threading.Thread(target=run_control, daemon=True)
+    worker.start()
+    try:
+        control.start()
+        assert entered.wait(1.) and progressed.wait(1.)
+        assert warnings[0][1][0] == 1
+        held = n.execution_state_pub.messages[-1]
+        assert held.enabled and held.feedback_valid and not held.command_active
+        assert not held.stop_latched and n._command_deadline is None
+        assert n.joint_pub.messages[-1].header.stamp.to_sec() == n._feedback_stamp
+        assert n.joint_pub.messages[-1].header.stamp.to_sec() > warnings[0][1][1]
+    finally:
+        release.set()
+        control.join(2.)
+        n._shutdown_commands()
+        worker.join(1.)
+        rospy.logwarn = previous_logger
+    assert not worker.is_alive() and n._command_latched
+
+test_blocked_expiry_logger()
+checks.append('blocked command expiry logger permits new joint feedback and valid hold status while preserving shutdown stop')
 
 print('%d groups passed, no SDK/ROS/CAN imports:'%len(checks))
 for item in checks: print(' - '+item)

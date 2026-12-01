@@ -1,0 +1,1808 @@
+cmdline_file_path: livox_test.lvx
+cmdline_str: '100000000000000'
+common:
+  imu_topic: /livox/imu
+  lid_topic: /livox/lidar
+  time_offset_lidar_to_imu: 0.0
+  time_sync_en: false
+cube_side_length: 1000.0
+data_src: 0
+dynamic_obstacle_tracker:
+  association_gate: 0.35
+  association_position_allowance: 0.12
+  association_shape_weight: 0.2
+  cluster_tolerance: 0.24
+  direction_consistency_cosine: 0.6
+  dynamic_enter_speed: 0.22
+  dynamic_exit_speed: 0.1
+  future_stamp_tolerance: 0.05
+  group_pedestrian_motion: true
+  health_degradation_frames: 3
+  health_maximum_motion_tracks: 3
+  health_recovery_frames: 15
+  input_topic: /velodyne_points
+  max_cloud_age: 0.3
+  maximum_cluster_extent: 2.2
+  maximum_cluster_points: 1200
+  maximum_extent_change: 0.45
+  maximum_missed_frames: 3
+  maximum_motion_step_speed_ratio: 1.25
+  maximum_output_points: 160
+  maximum_point_count_ratio: 4.0
+  maximum_range: 4.0
+  maximum_residual_points: 2300
+  maximum_stationary_background_anchors: 128
+  maximum_track_dt: 0.35
+  maximum_track_speed: 2.0
+  maximum_world_z: 1.7
+  minimum_cluster_points: 8
+  minimum_confirmed_hits: 4
+  minimum_direction_consistency_fraction: 0.75
+  minimum_dynamic_displacement: 0.1
+  minimum_dynamic_hits: 3
+  minimum_motion_cluster_points: 15
+  minimum_motion_duration: 0.25
+  minimum_motion_efficiency: 0.7
+  minimum_range: 0.3
+  minimum_stationary_background_hits: 5
+  minimum_stationary_hits: 3
+  minimum_track_dt: 0.03
+  minimum_world_z: 0.15
+  motion_center_minimum_stable_core_points: 8
+  motion_center_stable_core_lower_height_ratio: 0.35
+  motion_center_stable_core_upper_height_ratio: 0.9
+  motion_center_tall_target_min_height: 0.65
+  motion_center_trim_fraction: 0.15
+  motion_direction_alpha: 0.3
+  motion_history_duration: 0.6
+  output_topic: /dynamic_points
+  position_alpha: 0.65
+  regression_velocity_weight: 0.75
+  require_static_map: false
+  residual_overflow_history_s: 0.25
+  static_map_leaf_size: 0.08
+  static_map_topic: /dynamic_obstacle_tracker/unused_prior_map
+  static_match_radius: 0.12
+  stationary_background_dwell_duration: 2.0
+  stationary_background_dwell_radius: 0.3
+  stationary_background_maximum_displacement: 0.06
+  stationary_background_maximum_speed: 0.1
+  stationary_background_merge_radius: 0.2
+  stationary_background_minimum_duration: 0.5
+  stationary_background_release_radius: 0.25
+  surface_diagnostics: true
+  tf_timeout: 0.03
+  velocity_alpha: 0.3
+  velocity_deadband: 0.1
+  voxel_leaf_size: 0.1
+  world_frame: world
+enable_imu_bag: true
+enable_lidar_bag: true
+fastlio_to_odom:
+  base_z: 0.115
+  lidar_frame: livox_frame
+  lidar_offset_x: 0.28
+  lidar_offset_y: 0.0
+  lidar_offset_z: 0.002
+  max_derived_angular_speed: 3.0
+  max_derived_linear_speed: 1.0
+  planar_base_link: true
+  publish_lidar_tf: true
+  twist_filter_alpha: 0.35
+feature_extract_enable: false
+filter_joint_states:
+  velocity_window_s: 0.05
+filter_size_map: 0.5
+filter_size_surf: 0.5
+frame_id: livox_frame
+mapping:
+  acc_cov: 0.1
+  b_acc_cov: 0.0001
+  b_gyr_cov: 0.0001
+  det_range: 100.0
+  extrinsic_R:
+  - 1
+  - 0
+  - 0
+  - 0
+  - 1
+  - 0
+  - 0
+  - 0
+  - 1
+  extrinsic_T:
+  - -0.011
+  - -0.02329
+  - 0.04412
+  extrinsic_est_en: false
+  fov_degree: 360
+  gyr_cov: 0.1
+max_iteration: 3
+mm_controller_node:
+  controller:
+    arm_tracking_joint_timeout: 0.25
+    arm_tracking_min_time_scale: 0.1
+    arm_tracking_resume_error: 0.06
+    arm_tracking_slow_error: 0.1
+    arm_tracking_stop_error: 0.25
+    base_tracking_min_time_scale: 0.1
+    base_tracking_resume_distance: 0.05
+    base_tracking_resume_yaw: 0.15
+    base_tracking_slow_distance: 0.08
+    base_tracking_slow_yaw: 0.25
+    base_tracking_stop_distance: 0.16
+    base_tracking_stop_yaw: 0.55
+    curvature_ff_full_speed: 0.1
+    curvature_ff_start_speed: 0.04
+    max_feedforward_omega: 0.55
+    odom_timeout: 0.25
+    terminal_yaw_min_speed: 0.01
+    terminal_yaw_sample_window: 1.0
+    use_mppi_execution_limits: true
+    virtual_time_min_reference_speed: 0.05
+    virtual_time_scale_fall_rate: 2.0
+    virtual_time_scale_rise_rate: 0.8
+    yaw_hold_speed: 0.04
+  dynamic_point_flow:
+    isolated_worker_enable: true
+  fsm:
+    actual_base_emergency_margin: 0.01
+    actual_state_collision_check_interval: 0.05
+    capture_startup_standby: false
+    controller_progress_timeout: 0.5
+    dynamic_astar_replan_wall_time: 0.6
+    dynamic_astar_search_time: 0.45
+    dynamic_local_replan_enable: true
+    dynamic_replan_handoff_time: 0.3
+    dynamic_replan_hold_arm: true
+    dynamic_replan_horizon: 2.0
+    emergency_time: 1.5
+    esdf_freshness_wait_timeout: 0.75
+    global_plan: true
+    global_plan_dynamic_clear_hold_time: 0.8
+    global_plan_dynamic_confirm_frames: 2
+    global_plan_dynamic_confirm_timeout: 0.6
+    global_plan_dynamic_emergency_deceleration: 0.35
+    global_plan_dynamic_emergency_margin: 0.05
+    global_plan_dynamic_emergency_max_distance: 0.22
+    global_plan_dynamic_emergency_min_distance: 0.15
+    global_plan_dynamic_emergency_reaction_time: 0.15
+    global_plan_dynamic_far_sample_distance: 0.1
+    global_plan_dynamic_immediate_confirm_distance: 1.0
+    global_plan_dynamic_lookahead_distance: 2.0
+    global_plan_dynamic_replan_hold_time: 0.35
+    global_plan_dynamic_same_obstacle_radius: 0.45
+    global_plan_dynamic_slowdown_distance: 2.0
+    global_plan_dynamic_slowdown_max_speed: 0.2
+    global_plan_dynamic_slowdown_min_speed: 0.08
+    global_plan_max_failures: 5
+    global_plan_max_wall_time: 3.0
+    global_plan_trial_times: 5
+    goal_arm_tolerance: 0.12
+    goal_position_tolerance: 0.1
+    goal_yaw_alignment_timeout: 8.0
+    goal_yaw_tolerance: 0.15
+    init_gripper_close: false
+    init_state:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 29.85
+    - -60.098
+    - -0.002
+    - 54.276
+    - 0.003
+    init_yaw: 0.0
+    manual_restore_standby_after_goal: true
+    manual_restore_tolerance: 0.05
+    manual_target_end_arm_standby: true
+    manual_use_work_arm_waypoint: false
+    manual_work_arm_waypoint_id: 0
+    planning_horizon: 5.0
+    rear_goal_plan_cos: -0.2
+    rear_goal_plan_distance: 0.5
+    rear_goal_plan_max_failures: 3
+    rear_goal_plan_trial_times: 3
+    replan_feedback_arm_threshold: 0.1
+    replan_feedback_position_threshold: 0.08
+    replan_feedback_yaw_threshold: 0.15
+    replan_trajectory_time: 0.4
+    target_type: 1
+    thresh_replan_time: 2.5
+    time_for_gripper: 0.05
+    waypoint0:
+    - 6.0
+    - -3.0
+    - 0.0
+    - -70.0
+    - 110.0
+    - 0.0
+    - -110.0
+    - 0.0
+    waypoint0_gripper_close: true
+    waypoint0_yaw: 0
+    waypoint1:
+    - 2.0
+    - 2.0
+    - 0.0
+    - -70.0
+    - 110.0
+    - 0.0
+    - -110.0
+    - 0.0
+    waypoint1_gripper_close: false
+    waypoint1_yaw: -90.0
+    waypoint_num: 2
+  grid_map:
+    async_esdf_enable: true
+    async_esdf_max_result_age: 0.75
+    dynamic_static_match_radius: 0.075
+    enable_performance_diagnostics: true
+    esdf_visualization_stride: 1
+    esdf_warn_ms: 50.0
+    live_lidar_future_tolerance: 0.05
+    live_lidar_health_monitor_enable: true
+    live_lidar_message_max_age: 0.5
+    live_lidar_pending_max_age: 0.35
+    live_lidar_startup_grace: 5.0
+    live_lidar_timeout: 0.75
+    occupancy_warn_ms: 50.0
+    parallel_threads: 3
+    parallel_voxel_threshold: 50000
+    performance_log_interval: 5.0
+    use_global_map: true
+    use_load_map: false
+    visualization_interval: 0.1
+  map:
+    map_type: 0
+  mm:
+    base_mani_fixed_joint_xyz_ypr:
+    - 0.005
+    - 0.0
+    - 0.68
+    - 0.0
+    - 0.0
+    - 0.0
+    fixed_collision_spheres:
+    - - -0.2212507501244545
+      - -0.20250076800584793
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.2212507501244545
+      - -0.06750019639730453
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.2212507501244545
+      - 0.06750037521123886
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.2212507501244545
+      - 0.20250094681978226
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.07375025004148483
+      - -0.20250076800584793
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.07375025004148483
+      - -0.06750019639730453
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.07375025004148483
+      - 0.06750037521123886
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.07375025004148483
+      - 0.20250094681978226
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.07375025004148483
+      - -0.20250076800584793
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.07375025004148483
+      - -0.06750019639730453
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.07375025004148483
+      - 0.06750037521123886
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.07375025004148483
+      - 0.20250094681978226
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.2212507501244545
+      - -0.20250076800584793
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.2212507501244545
+      - -0.06750019639730453
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.2212507501244545
+      - 0.06750037521123886
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.2212507501244545
+      - 0.20250094681978226
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.19000076
+      - -0.20556509
+      - 0.08499924
+      - 0.0854400374531753
+    - - 0.18999924
+      - 0.20556671
+      - 0.08500076000000001
+      - 0.0854400374531753
+    - - -0.18999924
+      - -0.20556649
+      - 0.08499924
+      - 0.0854400374531753
+    - - -0.19000076
+      - 0.20556531
+      - 0.08500076000000001
+      - 0.0854400374531753
+    - - -0.07050003111362457
+      - -0.06550160894289017
+      - 0.19887533315457406
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - -0.06550160894289017
+      - 0.3366253296565265
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - -0.06550160894289017
+      - 0.4743753261584788
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - -0.06550160894289017
+      - 0.6121253226604313
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - 0.06549946119890213
+      - 0.19887533315457406
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - 0.06549946119890213
+      - 0.3366253296565265
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - 0.06549946119890213
+      - 0.4743753261584788
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - 0.06549946119890213
+      - 0.6121253226604313
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - -0.06550160894289017
+      - 0.19887533315457406
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - -0.06550160894289017
+      - 0.3366253296565265
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - -0.06550160894289017
+      - 0.4743753261584788
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - -0.06550160894289017
+      - 0.6121253226604313
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - 0.06549946119890213
+      - 0.19887533315457406
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - 0.06549946119890213
+      - 0.3366253296565265
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - 0.06549946119890213
+      - 0.4743753261584788
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - 0.06549946119890213
+      - 0.6121253226604313
+      - 0.11833993352063243
+    - - -0.11326401680707932
+      - -0.10212635596090952
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -0.11326401680707932
+      - 1.9713247871405864e-05
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -0.11326401680707932
+      - 0.10216578245665232
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -7.450580596923828e-09
+      - -0.10212635596090952
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -7.450580596923828e-09
+      - 1.9713247871405864e-05
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -7.450580596923828e-09
+      - 0.10216578245665232
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - 0.11326400190591812
+      - -0.10212635596090952
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - 0.11326400190591812
+      - 1.9713247871405864e-05
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - 0.11326400190591812
+      - 0.10216578245665232
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -0.0042500001192092894
+      - -1.5e-07
+      - 0.7310000014603139
+      - 0.07664569445009725
+    - - 0.28
+      - 0
+      - 0.15285
+      - 0.06283138149046223
+    fixed_collision_spheres_enable: true
+    manipulator_config:
+    - 0.123
+    - 0.28503
+    - -0.021984
+    - 0.25075
+    - 0.0
+    - 0.211
+    manipulator_dof: 6
+    manipulator_max_acc: 3.14
+    manipulator_max_pos:
+    - 2.618
+    - 3.14
+    - 0.0
+    - 1.832
+    - 1.22
+    - 0.35
+    manipulator_max_vel: 1.57
+    manipulator_min_pos:
+    - -2.618
+    - 0.0
+    - -2.697
+    - -1.832
+    - -1.22
+    - -0.35
+    manipulator_thickness: 0.034
+    mobile_base_check_radius: 0.08
+    mobile_base_dof: 2
+    mobile_base_height: 0.6
+    mobile_base_length: 0.5
+    mobile_base_max_wheel_alpha: 20.0
+    mobile_base_max_wheel_omega: 10.0
+    mobile_base_non_singul_vel: 0.05
+    mobile_base_wheel_base: 0.37
+    mobile_base_wheel_radius: 0.07
+    mobile_base_width: 0.5
+    use_fast_armer: false
+  optimization:
+    constrain_points_perPiece: 16
+    dense_sample_resolution: 16
+    ground_safe_dis: 0.03
+    ground_safe_margin: 0.03
+    manipulator_hold_disable_path_deviation: 0.35
+    max_iterations: 300
+    max_wall_time: 1.5
+    mobile_base_opt_gear: true
+    safe_margin: 0.1
+    safe_margin_mani: 0.1
+    self_safe_margin: 0.1
+    weight_base_feasibility: 100.0
+    weight_manipulator_feasibility: 100.0
+    weight_manipulator_hold: 2.0
+    weight_manipulator_self: 1000.0
+    weight_obstacle: 50000.0
+    weight_time: 1.0
+  search:
+    allocate_num: 100000
+    check_num: 16
+    curvatureDisCoe: 0.4
+    dist_resolution: 0.6
+    goal_rate: 0.4
+    lambda_heu: 5
+    manipulator_acceleration_utilization: 0.6
+    manipulator_time_safety_factor: 1.15
+    manipulator_velocity_utilization: 0.6
+    max_arc: 0.5
+    max_loop_num: 5000
+    max_mani_search_time: 0.12
+    max_sample_time: 0.2
+    max_seach_time: 0.9
+    min_turning_radius: 0.2
+    oneshot_check_len: 0.02
+    oneshot_range: 1.5
+    sample_time: 0.1
+    search_vis_max_points: 3000
+    search_vis_publish_interval: 50
+    search_vis_stride: 1
+    traj_back_penalty: 3.0
+    traj_forward_penalty: 1.0
+    traj_gear_switch_penalty: 10.0
+    traj_steer_change_penalty: 1.5
+    traj_steer_penalty: 4.0
+    try_astar_times: 10
+    visualize_search: true
+    yaw_resolution: 3.15
+mppi_prediction_visualizer:
+  show_candidate_search: true
+  show_obstacle_boxes: true
+  show_on_planner_route: true
+multi_topic: 0
+output_data_type: 0
+passthrough_z:
+  filter_field_name: z
+  filter_limit_max: 3.0
+  filter_limit_min: 0.01
+  filter_limit_negative: false
+  input_frame: livox_frame
+  keep_organized: false
+  max_queue_size: 1
+  output_frame: livox_frame
+pcd_save:
+  interval: -1
+  pcd_save_en: false
+pcd_save_en: false
+piper_ctrl_single_node:
+  auto_enable: false
+  auto_enable_timeout: 10.0
+  auto_reenable_interval: 1.0
+  auto_reenable_on_drop: false
+  can_port: can1
+  command_timeout: 0.3
+  exit_on_enable_timeout: false
+  feedback_valid_age: 0.2
+  fixed_vel: 8
+  gripper_exist: false
+  gripper_val_mutiple: 1
+  max_command_age: 0.3
+  native_startup_to_standby: true
+point_filter_num: 3
+preprocess:
+  blind: 0.1
+  lidar_type: 1
+  scan_line: 4
+publish:
+  dense_publish_en: true
+  path_en: false
+  scan_bodyframe_pub_en: false
+  scan_publish_en: true
+publish_freq: 10.0
+real_base_controller:
+  command_timeout: 0.3
+  feedback_publish_rate: 50.0
+  read_timeout: 0.02
+  send_rate: 50.0
+  write_timeout: 0.05
+real_base_tracker:
+  command_timeout: 0.3
+  control_rate: 50.0
+  final_alignment_k_yaw: 1.0
+  final_alignment_max_angular_speed: 0.45
+  final_alignment_position_tolerance: 0.1
+  goal_position_tolerance: 0.05
+  goal_speed_tolerance: 0.05
+  goal_yaw_tolerance: 0.1
+  odom_header_timeout: 0.25
+  odom_timeout: 0.25
+  tracker_max_angular_accel: 1.0
+  tracker_max_linear_accel: 0.35
+  tracker_max_v: 0.3
+  tracker_max_w: 0.8
+  tracking_fault_confirm_frames: 5
+  tracking_hard_stop_distance: 0.35
+  tracking_hard_stop_yaw: 1.2
+  tracking_recover_distance: 0.08
+  tracking_recover_frames: 5
+  tracking_recover_yaw: 0.25
+  tracking_stop_distance: 0.22
+  tracking_stop_yaw: 0.7
+  turn_alignment_exit_yaw: 0.07
+  turn_alignment_max_reference_speed: 0.08
+  turn_alignment_min_angular_speed: 0.12
+  turn_alignment_position_tolerance: 0.1
+remani_lidar_mount:
+  rpy_deg:
+  - 0.0
+  - 1.15
+  - 0.0
+remani_planner_node:
+  controller:
+    curvature_ff_full_speed: 0.1
+    curvature_ff_start_speed: 0.04
+    max_feedforward_omega: 0.6
+    odom_timeout: 0.25
+    terminal_yaw_min_speed: 0.01
+    terminal_yaw_sample_window: 1.0
+    virtual_time_min_reference_speed: 0.05
+    virtual_time_scale_fall_rate: 2.0
+    virtual_time_scale_rise_rate: 0.8
+    yaw_hold_speed: 0.04
+  dynamic_point_flow:
+    acceleration_bound: 0.0
+    active_clear_hold_time: 0.3
+    active_confirm_frames: 2
+    active_emergency_ttc: 0.45
+    active_immediate_ttc: 0.65
+    active_mode: true
+    active_replan: true
+    active_slowdown_ttc: 1.5
+    enable: true
+    fail_safe_on_unavailable: false
+    future_stamp_tolerance: 0.05
+    isolated_worker_enable: true
+    max_age: 0.4
+    max_point_speed: 2.0
+    max_points: 240
+    max_prediction_time: 1.5
+    min_confidence: 0.5
+    planning_overlay_enable: true
+    planning_overlay_extra_inflation: 0.03
+    planning_overlay_horizon: 1.5
+    planning_overlay_influence_distance: 0.75
+    planning_overlay_max_inflation: 0.3
+    planning_overlay_time_step: 0.1
+    planning_overlay_update_interval: 0.05
+    position_uncertainty: 0.0
+    require_world_frame: true
+    shadow_check_interval: 0.05
+    shadow_mode: false
+    topic: /dynamic_points
+    tracked_occupancy_recovery: true
+    velocity_uncertainty: 0.25
+  fsm:
+    actual_base_emergency_margin: 0.01
+    actual_state_collision_check_interval: 0.05
+    capture_startup_standby: false
+    controller_progress_timeout: 0.5
+    dynamic_astar_replan_wall_time: 0.6
+    dynamic_astar_search_time: 0.45
+    dynamic_local_replan_enable: true
+    dynamic_replan_handoff_time: 0.7
+    dynamic_replan_hold_arm: true
+    dynamic_replan_horizon: 2.0
+    emergency_time: 1
+    esdf_freshness_wait_timeout: 0.75
+    fail_safe: true
+    global_plan: true
+    global_plan_dynamic_check_interval: 0.1
+    global_plan_dynamic_check_time_step: 0.05
+    global_plan_dynamic_clear_hold_time: 0.8
+    global_plan_dynamic_confirm_frames: 2
+    global_plan_dynamic_confirm_timeout: 0.6
+    global_plan_dynamic_emergency_deceleration: 0.35
+    global_plan_dynamic_emergency_margin: 0.05
+    global_plan_dynamic_emergency_max_distance: 0.22
+    global_plan_dynamic_emergency_min_distance: 0.15
+    global_plan_dynamic_emergency_reaction_time: 0.15
+    global_plan_dynamic_far_sample_distance: 0.1
+    global_plan_dynamic_immediate_confirm_distance: 1.0
+    global_plan_dynamic_lookahead_distance: 2.0
+    global_plan_dynamic_lookahead_time: 1.5
+    global_plan_dynamic_replan_hold_time: 0.35
+    global_plan_dynamic_same_obstacle_radius: 0.45
+    global_plan_dynamic_slowdown_distance: 2.0
+    global_plan_dynamic_slowdown_max_speed: 0.2
+    global_plan_dynamic_slowdown_min_speed: 0.08
+    global_plan_max_failures: 5
+    global_plan_max_wall_time: 3.0
+    global_plan_static_check_time_step: 0.1
+    global_plan_trial_times: 5
+    goal_arm_tolerance: 0.12
+    goal_position_tolerance: 0.15
+    goal_yaw_alignment_timeout: 8.0
+    goal_yaw_tolerance: 0.15
+    init_gripper_close: false
+    init_state:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 29.85
+    - -60.098
+    - -0.002
+    - 54.276
+    - 0.003
+    init_yaw: 0.0
+    manual_restore_standby_after_goal: false
+    manual_restore_tolerance: 0.05
+    manual_target_end_arm_standby: false
+    manual_use_work_arm_waypoint: false
+    manual_work_arm_waypoint_id: 0
+    planning_horizon: 5.0
+    rear_goal_plan_cos: -0.2
+    rear_goal_plan_distance: 0.5
+    rear_goal_plan_max_failures: 3
+    rear_goal_plan_trial_times: 3
+    replan_feedback_arm_threshold: 0.1
+    replan_feedback_position_threshold: 0.08
+    replan_feedback_yaw_threshold: 0.15
+    replan_trajectory_time: 0.4
+    target_type: 1
+    thresh_no_replan_meter: 1.0
+    thresh_replan_time: 2.5
+    time_for_gripper: 0.05
+    waypoint0:
+    - 6.0
+    - -3.0
+    - 0.0
+    - -70.0
+    - 110.0
+    - 0.0
+    - -110.0
+    - 0.0
+    waypoint0_gripper_close: true
+    waypoint0_yaw: 0
+    waypoint1:
+    - 2.0
+    - 2.0
+    - 0.0
+    - -70.0
+    - 110.0
+    - 0.0
+    - -110.0
+    - 0.0
+    waypoint1_gripper_close: false
+    waypoint1_yaw: -90.0
+    waypoint_num: 2
+  grid_map:
+    async_esdf_enable: true
+    async_esdf_max_result_age: 0.75
+    cx: 321.04638671875
+    cy: 243.44969177246094
+    depth_filter_margin: 2
+    depth_filter_maxdist: 5.0
+    depth_filter_mindist: 0.2
+    depth_filter_tolerance: 0.15
+    dynamic_static_match_radius: 0.075
+    enable_performance_diagnostics: true
+    enable_visualization: false
+    esdf_distance_cap: 0.6
+    esdf_slice_height: 0.05
+    esdf_visualization_stride: 2
+    esdf_warn_ms: 50.0
+    frame_id: world
+    fuse_global_map: true
+    fx: 387.229248046875
+    fy: 387.229248046875
+    global_map_full_esdf: true
+    global_map_lidar_clear: false
+    global_map_lidar_clear_min_misses: 3
+    global_map_lidar_clear_radius: 0.0
+    global_map_obstacles_inflation: 0
+    ground_height: 0.0
+    incremental_esdf: true
+    k_depth_scaling_factor: 1000.0
+    lidar_offset_x: 0.29
+    lidar_offset_y: 0.0
+    lidar_offset_z: 0.0397
+    live_lidar_future_tolerance: 0.05
+    live_lidar_health_monitor_enable: true
+    live_lidar_message_max_age: 0.5
+    live_lidar_pending_max_age: 0.35
+    live_lidar_startup_grace: 5.0
+    live_lidar_timeout: 0.75
+    live_only_startup: true
+    local_bound_inflate: 0.0
+    local_esdf_follow_odom: true
+    local_map_margin: 15
+    local_update_range_x: 8
+    local_update_range_y: 8
+    local_update_range_z: 3.0
+    map_size_x: 15.0
+    map_size_y: 10.0
+    map_size_z: 3.0
+    max_ray_length: 4.5
+    min_ray_length: 0.1
+    obstacles_inflation: 0
+    occupancy_warn_ms: 50.0
+    p_hit: 0.65
+    p_max: 0.9
+    p_min: 0.12
+    p_miss: 0.35
+    p_occ: 0.8
+    parallel_threads: 3
+    parallel_voxel_threshold: 50000
+    performance_log_interval: 5.0
+    pose_type: 2
+    resolution: 0.05
+    self_filter_enable: false
+    self_filter_max_x: 0.45
+    self_filter_max_y: 0.55
+    self_filter_max_z: 0.9
+    self_filter_min_x: -0.8
+    self_filter_min_y: -0.85
+    self_filter_min_z: -0.2
+    show_esdf_time: false
+    show_occ_time: false
+    skip_pixel: 2
+    use_depth_filter: true
+    use_global_map: true
+    use_load_map: false
+    virtual_ceil_height: 4.0
+    visualization_interval: 0.2
+    visualization_truncate_height: 2.8
+    z_length: 0.0
+  manager:
+    control_points_distance: 0.4
+    feasibility_tolerance: 0.05
+    polyTraj_piece_length: 2.0
+  map:
+    map_type: 0
+  mm:
+    base_mani_fixed_joint_xyz_ypr:
+    - 0.005
+    - 0.0
+    - 0.68
+    - 0.0
+    - 0.0
+    - 0.0
+    fixed_collision_spheres:
+    - - -0.2212507501244545
+      - -0.20250076800584793
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.2212507501244545
+      - -0.06750019639730453
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.2212507501244545
+      - 0.06750037521123886
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.2212507501244545
+      - 0.20250094681978226
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.07375025004148483
+      - -0.20250076800584793
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.07375025004148483
+      - -0.06750019639730453
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.07375025004148483
+      - 0.06750037521123886
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - -0.07375025004148483
+      - 0.20250094681978226
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.07375025004148483
+      - -0.20250076800584793
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.07375025004148483
+      - -0.06750019639730453
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.07375025004148483
+      - 0.06750037521123886
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.07375025004148483
+      - 0.20250094681978226
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.2212507501244545
+      - -0.20250076800584793
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.2212507501244545
+      - -0.06750019639730453
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.2212507501244545
+      - 0.06750037521123886
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.2212507501244545
+      - 0.20250094681978226
+      - 0.09800009779632092
+      - 0.10528264240422765
+    - - 0.19000076
+      - -0.20556509
+      - 0.08499924
+      - 0.0854400374531753
+    - - 0.18999924
+      - 0.20556671
+      - 0.08500076000000001
+      - 0.0854400374531753
+    - - -0.18999924
+      - -0.20556649
+      - 0.08499924
+      - 0.0854400374531753
+    - - -0.19000076
+      - 0.20556531
+      - 0.08500076000000001
+      - 0.0854400374531753
+    - - -0.07050003111362457
+      - -0.06550160894289017
+      - 0.19887533315457406
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - -0.06550160894289017
+      - 0.3366253296565265
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - -0.06550160894289017
+      - 0.4743753261584788
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - -0.06550160894289017
+      - 0.6121253226604313
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - 0.06549946119890213
+      - 0.19887533315457406
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - 0.06549946119890213
+      - 0.3366253296565265
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - 0.06549946119890213
+      - 0.4743753261584788
+      - 0.11833993352063243
+    - - -0.07050003111362457
+      - 0.06549946119890213
+      - 0.6121253226604313
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - -0.06550160894289017
+      - 0.19887533315457406
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - -0.06550160894289017
+      - 0.3366253296565265
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - -0.06550160894289017
+      - 0.4743753261584788
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - -0.06550160894289017
+      - 0.6121253226604313
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - 0.06549946119890213
+      - 0.19887533315457406
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - 0.06549946119890213
+      - 0.3366253296565265
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - 0.06549946119890213
+      - 0.4743753261584788
+      - 0.11833993352063243
+    - - 0.07050003111362457
+      - 0.06549946119890213
+      - 0.6121253226604313
+      - 0.11833993352063243
+    - - -0.11326401680707932
+      - -0.10212635596090952
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -0.11326401680707932
+      - 1.9713247871405864e-05
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -0.11326401680707932
+      - 0.10216578245665232
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -7.450580596923828e-09
+      - -0.10212635596090952
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -7.450580596923828e-09
+      - 1.9713247871405864e-05
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -7.450580596923828e-09
+      - 0.10216578245665232
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - 0.11326400190591812
+      - -0.10212635596090952
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - 0.11326400190591812
+      - 1.9713247871405864e-05
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - 0.11326400190591812
+      - 0.10216578245665232
+      - 0.6835000000819564
+      - 0.07630132129507379
+    - - -0.0042500001192092894
+      - -1.5e-07
+      - 0.7310000014603139
+      - 0.07664569445009725
+    - - 0.28
+      - 0
+      - 0.15285
+      - 0.06283138149046223
+    fixed_collision_spheres_enable: true
+    manipulator_config:
+    - 0.123
+    - 0.28503
+    - -0.021984
+    - 0.25075
+    - 0.0
+    - 0.211
+    manipulator_dof: 6
+    manipulator_max_acc: 0.9
+    manipulator_max_pos:
+    - 2.618
+    - 3.14
+    - 0.0
+    - 1.832
+    - 1.22
+    - 0.35
+    manipulator_max_vel: 0.45
+    manipulator_min_pos:
+    - -2.618
+    - 0.0
+    - -2.697
+    - -1.832
+    - -1.22
+    - -0.35
+    manipulator_thickness: 0.034
+    mobile_base_check_radius: 0.08
+    mobile_base_dof: 2
+    mobile_base_height: 0.6
+    mobile_base_length: 0.5
+    mobile_base_max_wheel_alpha: 4.25
+    mobile_base_max_wheel_omega: 3.28
+    mobile_base_non_singul_vel: 0.05
+    mobile_base_wheel_base: 0.37
+    mobile_base_wheel_radius: 0.07
+    mobile_base_width: 0.5
+    use_fast_armer: false
+  mppi:
+    enable: true
+    use_detour_prefix: true
+  optimization:
+    constrain_points_perPiece: 16
+    dense_sample_resolution: 16
+    ground_safe_dis: 0.03
+    ground_safe_margin: 0.03
+    manipulator_hold_disable_path_deviation: 0.35
+    max_iterations: 300
+    max_wall_time: 1.5
+    mobile_base_opt_gear: true
+    safe_margin: 0.1
+    safe_margin_mani: 0.1
+    self_safe_margin: 0.1
+    weight_base_feasibility: 100.0
+    weight_manipulator_feasibility: 100.0
+    weight_manipulator_hold: 2.0
+    weight_manipulator_self: 1000.0
+    weight_obstacle: 50000.0
+    weight_time: 1.0
+  search:
+    allocate_num: 100000
+    allow_reverse: true
+    check_num: 16
+    curvatureDisCoe: 0.4
+    dist_resolution: 0.6
+    goal_rate: 0.4
+    lambda_heu: 5
+    manipulator_acceleration_utilization: 0.6
+    manipulator_time_safety_factor: 1.15
+    manipulator_velocity_utilization: 0.6
+    max_arc: 0.5
+    max_loop_num: 5000
+    max_mani_search_time: 0.12
+    max_sample_time: 0.2
+    max_seach_time: 0.9
+    min_turning_radius: 0.2
+    oneshot_check_len: 0.02
+    oneshot_range: 1.5
+    sample_time: 0.1
+    search_vis_max_points: 3000
+    search_vis_publish_interval: 50
+    search_vis_stride: 1
+    traj_back_penalty: 3.0
+    traj_forward_penalty: 1.0
+    traj_gear_switch_penalty: 10.0
+    traj_steer_change_penalty: 1.5
+    traj_steer_penalty: 4.0
+    try_astar_times: 10
+    visualize_search: false
+    yaw_resolution: 3.15
+  visualization:
+    enable_heavy: false
+remani_rviz:
+  real_predict_profile: "Panels:\n  - Class: rviz/Displays\n    Help Height: 0\n \
+    \   Name: Displays\n    Property Tree Widget:\n      Expanded:\n        - /\u52A8\
+    \u6001\u969C\u788D1\n      Splitter Ratio: 0.5498241782188416\n    Tree Height:\
+    \ 211\n  - Class: rviz/Selection\n    Name: Selection\n  - Class: rviz/Tool Properties\n\
+    \    Expanded:\n      - /2D Pose Estimate1\n      - /2D Nav Goal1\n      - /Publish\
+    \ Point1\n      - /3D Nav Goal1\n    Name: Tool Properties\n    Splitter Ratio:\
+    \ 0.5886790156364441\n  - Class: rviz/Time\n    Name: Time\n    SyncMode: 0\n\
+    \    SyncSource: PointCloud2\n  - Class: rviz/Views\n    Expanded:\n      - /Current\
+    \ View1\n    Name: Views\n    Splitter Ratio: 0.5\nPreferences:\n  PromptSaveOnExit:\
+    \ true\nToolbars:\n  toolButtonStyle: 2\nVisualization Manager:\n  Class: \"\"\
+    \n  Displays:\n    - Class: rviz/Group\n      Displays:\n        - Alpha: 1\n\
+    \          Autocompute Intensity Bounds: true\n          Autocompute Value Bounds:\n\
+    \            Max Value: 1\n            Min Value: 0\n            Value: true\n\
+    \          Axis: Z\n          Channel Name: intensity\n          Class: rviz/PointCloud2\n\
+    \          Color: 255; 140; 25\n          Color Transformer: FlatColor\n     \
+    \     Decay Time: 0\n          Enabled: true\n          Invert Rainbow: false\n\
+    \          Max Color: 255; 255; 255\n          Min Color: 0; 0; 0\n          Name:\
+    \ \u52A8\u6001\u969C\u788D\u5B9E\u6D4B\u70B9\uFF08\u6A59\u8272\uFF09\n       \
+    \   Position Transformer: XYZ\n          Queue Size: 1\n          Selectable:\
+    \ true\n          Size (Pixels): 5\n          Size (m): 0.035\n          Style:\
+    \ Spheres\n          Topic: /dynamic_points\n          Unreliable: false\n   \
+    \       Use Fixed Frame: true\n          Use rainbow: true\n          Value: true\n\
+    \        - Alpha: 1\n          Autocompute Intensity Bounds: false\n         \
+    \ Autocompute Value Bounds:\n            Max Value: 1.2\n            Min Value:\
+    \ 0\n            Value: false\n          Axis: Z\n          Channel Name: intensity\n\
+    \          Class: rviz/PointCloud2\n          Color: 255; 255; 255\n         \
+    \ Color Transformer: Intensity\n          Decay Time: 0\n          Enabled: false\n\
+    \          Invert Rainbow: false\n          Max Color: 255; 0; 0\n          Min\
+    \ Color: 0; 255; 0\n          Name: \u79FB\u52A8\u969C\u788D\u9884\u6D4B\u4F4D\
+    \u7F6E\uFF08\u989C\u8272\u8868\u793A\u65F6\u95F4\uFF09\n          Position Transformer:\
+    \ XYZ\n          Queue Size: 2\n          Selectable: true\n          Size (Pixels):\
+    \ 4\n          Size (m): 0.025\n          Style: Spheres\n          Topic: /remani_planner_node/grid_map/dynamic_prediction_nominal\n\
+    \          Unreliable: false\n          Use Fixed Frame: true\n          Use rainbow:\
+    \ true\n          Value: false\n        - Alpha: 1\n          Autocompute Intensity\
+    \ Bounds: true\n          Autocompute Value Bounds:\n            Max Value: 1\n\
+    \            Min Value: 0\n            Value: true\n          Axis: Z\n      \
+    \    Channel Name: intensity\n          Class: rviz/PointCloud2\n          Color:\
+    \ 255; 128; 0\n          Color Transformer: FlatColor\n          Decay Time: 0\n\
+    \          Enabled: false\n          Invert Rainbow: false\n          Max Color:\
+    \ 255; 255; 255\n          Min Color: 0; 0; 0\n          Name: 3 Swept Samples\
+    \ Used By Planner\n          Position Transformer: XYZ\n          Queue Size:\
+    \ 2\n          Selectable: true\n          Size (Pixels): 3\n          Size (m):\
+    \ 0.018\n          Style: Spheres\n          Topic: /remani_planner_node/grid_map/dynamic_point_swept\n\
+    \          Unreliable: false\n          Use Fixed Frame: true\n          Use rainbow:\
+    \ true\n          Value: false\n        - Class: rviz/MarkerArray\n          Enabled:\
+    \ false\n          Marker Topic: /remani_planner_node/grid_map/dynamic_prediction_markers\n\
+    \          Name: 4 Velocity + Uncertainty + Actual Envelope\n          Namespaces:\n\
+    \            actual_planning_envelope: true\n            prediction_audit: true\n\
+    \            time_varying_model_envelope: true\n            track_label: true\n\
+    \            track_velocity: true\n          Queue Size: 2\n          Value: false\n\
+    \      Enabled: true\n      Name: \u52A8\u6001\u969C\u788D\n      Value: true\n\
+    \    - Class: rviz/Marker\n      Enabled: true\n      Marker Topic: /remani_planner_node/global_traj\n\
+    \      Name: REMANI \u5168\u5C40\u8DEF\u7EBF\n      Namespaces:\n        mppi_selected_base:\
+    \ false\n        mppi_base_heading: false\n        mppi_arm: false\n        mppi_arm_endpoint:\
+    \ false\n      Queue Size: 100\n      Value: true\n    - Class: rviz/Path\n  \
+    \    Enabled: false\n      Topic: /mppi/predicted_base\n      Name: MPPI predicted\
+    \ base\n      Queue Size: 1\n      Buffer Length: 1\n      Color: 220; 40; 220\n\
+    \      Line Style: Lines\n      Line Width: 0.02\n      Pose Style: None\n   \
+    \   Value: false\n    - Class: rviz/Marker\n      Enabled: false\n      Marker\
+    \ Topic: /mppi/predicted_arm\n      Name: MPPI predicted arm\n      Namespaces:\n\
+    \        mppi_arm: true\n      Queue Size: 1\n      Value: false\n    - Class:\
+    \ rviz/MarkerArray\n      Enabled: true\n      Marker Topic: /mppi/search_markers\n\
+    \      Name: MPPI \u641C\u7D22\uFF08\u7EFF\u7EBF\u53EF\u884C\uFF0C\u7EA2\u7EBF\
+    \u672A\u901A\u8FC7\uFF09\n      Namespaces:\n        mppi_candidates_feasible:\
+    \ true\n        mppi_candidates_infeasible: true\n      Queue Size: 1\n      Value:\
+    \ true\n    - Class: rviz/MarkerArray\n      Enabled: true\n      Marker Topic:\
+    \ /mppi/prediction_markers\n      Name: MPPI \u5DF2\u9009\u8DEF\u7EBF\uFF08\u84DD\
+    \u7D2B\u5E95\u76D8\uFF0C\u7C89\u8272\u81C2\u672B\u7AEF\uFF09\n      Namespaces:\n\
+    \        {}\n      Queue Size: 1\n      Value: true\n    - Alpha: 0.5\n      Cell\
+    \ Size: 1\n      Class: rviz/Grid\n      Color: 160; 160; 164\n      Enabled:\
+    \ true\n      Line Style:\n        Line Width: 0.029999999329447746\n        Value:\
+    \ Lines\n      Name: Grid\n      Normal Cell Count: 0\n      Offset:\n       \
+    \ X: 0\n        Y: 0\n        Z: 0\n      Plane: XY\n      Plane Cell Count: 1000\n\
+    \      Reference Frame: <Fixed Frame>\n      Value: true\n    - Class: rviz/Group\n\
+    \      Displays:\n        - Class: rviz/MarkerArray\n          Enabled: true\n\
+    \          Marker Topic: /model_vis/vis_mm\n          Name: mm_vis\n         \
+    \ Namespaces:\n            {}\n          Queue Size: 100\n          Value: true\n\
+    \        - Class: rviz/Group\n          Displays:\n            - Class: rviz/MarkerArray\n\
+    \              Enabled: true\n              Marker Topic: /remani_planner_node/kinoastar/local_start_goal\n\
+    \              Name: start&goal (MarkerArray)\n              Namespaces:\n   \
+    \             {}\n              Queue Size: 100\n              Value: true\n \
+    \           - Class: rviz/MarkerArray\n              Enabled: true\n         \
+    \     Marker Topic: /remani_planner_node/front_end_mm_mesh_vis\n             \
+    \ Name: \"[Car&Mani] Front End Mesh\"\n              Namespaces:\n           \
+    \     {}\n              Queue Size: 100\n              Value: true\n         \
+    \   - Class: rviz/MarkerArray\n              Enabled: true\n              Marker\
+    \ Topic: never_show\n              Name: \"[Car&Mani] Back End Mesh\"\n      \
+    \        Namespaces:\n                {}\n              Queue Size: 100\n    \
+    \          Value: true\n            - Alpha: 1\n              Autocompute Intensity\
+    \ Bounds: true\n              Autocompute Value Bounds:\n                Max Value:\
+    \ 2.9000000953674316\n                Min Value: 0\n                Value: false\n\
+    \              Axis: Z\n              Channel Name: intensity\n              Class:\
+    \ rviz/PointCloud2\n              Color: 164; 0; 0\n              Color Transformer:\
+    \ AxisColor\n              Decay Time: 0\n              Enabled: false\n     \
+    \         Invert Rainbow: false\n              Max Color: 255; 255; 255\n    \
+    \          Min Color: 0; 0; 0\n              Name: \u5B8C\u6574\u96F7\u8FBE\u70B9\
+    \u4E91\n              Position Transformer: XYZ\n              Queue Size: 1\n\
+    \              Selectable: true\n              Size (Pixels): 1.2999999523162842\n\
+    \              Size (m): 0.02500000037252903\n              Style: Squares\n \
+    \             Topic: /velodyne_points\n              Unreliable: false\n     \
+    \         Use Fixed Frame: true\n              Use rainbow: true\n           \
+    \   Value: false\n          Enabled: true\n          Name: Planning\n      Enabled:\
+    \ true\n      Name: mm\n    - Alpha: 1\n      Class: rviz/RobotModel\n      Collision\
+    \ Enabled: false\n      Enabled: true\n      Links:\n        All Links Enabled:\
+    \ true\n        Expand Joint Details: false\n        Expand Link Details: false\n\
+    \        Expand Tree: false\n        Link Tree Style: Links in Alphabetic Order\n\
+    \        arm_base:\n          Alpha: 1\n          Show Axes: false\n         \
+    \ Show Trail: false\n          Value: true\n        arm_base_link:\n         \
+    \ Alpha: 1\n          Show Axes: false\n          Show Trail: false\n        \
+    \  Value: true\n        arm_support:\n          Alpha: 1\n          Show Axes:\
+    \ false\n          Show Trail: false\n          Value: true\n        base_link:\n\
+    \          Alpha: 1\n          Show Axes: false\n          Show Trail: false\n\
+    \          Value: true\n        bl_wheel:\n          Alpha: 1\n          Show\
+    \ Axes: false\n          Show Trail: false\n          Value: true\n        br_wheel:\n\
+    \          Alpha: 1\n          Show Axes: false\n          Show Trail: false\n\
+    \          Value: true\n        camera_base:\n          Alpha: 1\n          Show\
+    \ Axes: false\n          Show Trail: false\n          Value: true\n        camera_link:\n\
+    \          Alpha: 1\n          Show Axes: false\n          Show Trail: false\n\
+    \          Value: true\n        fl_wheel:\n          Alpha: 1\n          Show\
+    \ Axes: false\n          Show Trail: false\n          Value: true\n        fr_wheel:\n\
+    \          Alpha: 1\n          Show Axes: false\n          Show Trail: false\n\
+    \          Value: true\n        link1:\n          Alpha: 1\n          Show Axes:\
+    \ false\n          Show Trail: false\n          Value: true\n        link2:\n\
+    \          Alpha: 1\n          Show Axes: false\n          Show Trail: false\n\
+    \          Value: true\n        link3:\n          Alpha: 1\n          Show Axes:\
+    \ false\n          Show Trail: false\n          Value: true\n        link4:\n\
+    \          Alpha: 1\n          Show Axes: false\n          Show Trail: false\n\
+    \          Value: true\n        link5:\n          Alpha: 1\n          Show Axes:\
+    \ false\n          Show Trail: false\n          Value: true\n        link6:\n\
+    \          Alpha: 1\n          Show Axes: false\n          Show Trail: false\n\
+    \          Value: true\n        link7:\n          Alpha: 1\n          Show Axes:\
+    \ false\n          Show Trail: false\n          Value: true\n        link8:\n\
+    \          Alpha: 1\n          Show Axes: false\n          Show Trail: false\n\
+    \          Value: true\n        velodyne:\n          Alpha: 1\n          Show\
+    \ Axes: false\n          Show Trail: false\n          Value: true\n        velodyne_base_link:\n\
+    \          Alpha: 1\n          Show Axes: false\n          Show Trail: false\n\
+    \          Value: true\n      Name: RobotModel\n      Robot Description: robot_description\n\
+    \      TF Prefix: \"\"\n      Update Interval: 0\n      Value: true\n      Visual\
+    \ Enabled: true\n    - Class: rviz/Marker\n      Enabled: true\n      Marker Topic:\
+    \ /remani_planner_node/a_star_list\n      Name: Marker\n      Namespaces:\n  \
+    \      {}\n      Queue Size: 100\n      Value: true\n    - Class: rviz/Marker\n\
+    \      Enabled: true\n      Marker Topic: /remani_planner_node/kinoastar/search_nodes\n\
+    \      Name: Hybrid A* Search Nodes\n      Namespaces:\n        {}\n      Queue\
+    \ Size: 100\n      Value: true\n    - Alpha: 1\n      Autocompute Intensity Bounds:\
+    \ true\n      Autocompute Value Bounds:\n        Max Value: 10\n        Min Value:\
+    \ -10\n        Value: true\n      Axis: Z\n      Channel Name: intensity\n   \
+    \   Class: rviz/PointCloud2\n      Color: 255; 255; 255\n      Color Transformer:\
+    \ Intensity\n      Decay Time: 0\n      Enabled: false\n      Invert Rainbow:\
+    \ false\n      Max Color: 255; 255; 255\n      Min Color: 0; 0; 0\n      Name:\
+    \ Live World Points (disabled)\n      Position Transformer: XYZ\n      Queue Size:\
+    \ 1\n      Selectable: true\n      Size (Pixels): 3\n      Size (m): 0.009999999776482582\n\
+    \      Style: Flat Squares\n      Topic: /world_points\n      Unreliable: false\n\
+    \      Use Fixed Frame: true\n      Use rainbow: true\n      Value: false\n  \
+    \  - Class: rviz/Marker\n      Enabled: true\n      Marker Topic: /model_vis/vis_mm_check_ball\n\
+    \      Name: Marker\n      Namespaces:\n        \"\": true\n      Queue Size:\
+    \ 100\n      Value: true\n    - Class: rviz/MarkerArray\n      Enabled: true\n\
+    \      Marker Topic: /remani_planner_node/kinoastar/local_start_goal\n      Name:\
+    \ MarkerArray\n      Namespaces:\n        {}\n      Queue Size: 100\n      Value:\
+    \ true\n    - Class: rviz/Marker\n      Enabled: true\n      Marker Topic: /remani_planner_node/goal_point\n\
+    \      Name: Marker\n      Namespaces:\n        {}\n      Queue Size: 100\n  \
+    \    Value: true\n    - Class: rviz/Marker\n      Enabled: true\n      Marker\
+    \ Topic: /model_vis/mm_his_traj\n      Name: Marker\n      Namespaces:\n     \
+    \   \"\": true\n      Queue Size: 100\n      Value: true\n    - Class: rviz/MarkerArray\n\
+    \      Enabled: true\n      Marker Topic: /remani_planner_node/back_end_mm_mesh_vis\n\
+    \      Name: MarkerArray\n      Namespaces:\n        {}\n      Queue Size: 100\n\
+    \      Value: true\n    - Alpha: 1\n      Autocompute Intensity Bounds: true\n\
+    \      Autocompute Value Bounds:\n        Max Value: 10\n        Min Value: -10\n\
+    \        Value: true\n      Axis: Z\n      Channel Name: intensity\n      Class:\
+    \ rviz/PointCloud2\n      Color: 255; 255; 255\n      Color Transformer: Intensity\n\
+    \      Decay Time: 0\n      Enabled: false\n      Invert Rainbow: false\n    \
+    \  Max Color: 255; 255; 255\n      Min Color: 0; 0; 0\n      Name: ESDF Distance\
+    \ Slice\n      Position Transformer: XYZ\n      Queue Size: 10\n      Selectable:\
+    \ true\n      Size (Pixels): 3\n      Size (m): 0.009999999776482582\n      Style:\
+    \ Flat Squares\n      Topic: /remani_planner_node/grid_map/esdf\n      Unreliable:\
+    \ false\n      Use Fixed Frame: true\n      Use rainbow: true\n      Value: false\n\
+    \    - Alpha: 0.65\n      Autocompute Intensity Bounds: true\n      Autocompute\
+    \ Value Bounds:\n        Max Value: 1\n        Min Value: 0\n        Value: true\n\
+    \      Axis: Z\n      Channel Name: intensity\n      Class: rviz/PointCloud2\n\
+    \      Color: 255; 80; 40\n      Color Transformer: FlatColor\n      Decay Time:\
+    \ 0\n      Enabled: false\n      Invert Rainbow: false\n      Max Color: 255;\
+    \ 255; 255\n      Min Color: 0; 0; 0\n      Name: Inflated Occupancy (toggle for\
+    \ audit)\n      Position Transformer: XYZ\n      Queue Size: 2\n      Selectable:\
+    \ true\n      Size (Pixels): 3\n      Size (m): 0.045\n      Style: Boxes\n  \
+    \    Topic: /remani_planner_node/grid_map/occupancy_inflate\n      Unreliable:\
+    \ false\n      Use Fixed Frame: true\n      Use rainbow: false\n      Value: false\n\
+    \    - Alpha: 1\n      Autocompute Intensity Bounds: true\n      Autocompute Value\
+    \ Bounds:\n        Max Value: 10\n        Min Value: -10\n        Value: true\n\
+    \      Axis: Z\n      Channel Name: intensity\n      Class: rviz/PointCloud2\n\
+    \      Color: 255; 255; 255\n      Color Transformer: AxisColor\n      Decay Time:\
+    \ 0\n      Enabled: false\n      Invert Rainbow: false\n      Max Color: 255;\
+    \ 255; 255\n      Min Color: 0; 0; 0\n      Name: Global PCD Map\n      Position\
+    \ Transformer: XYZ\n      Queue Size: 10\n      Selectable: true\n      Size (Pixels):\
+    \ 3\n      Size (m): 0.009999999776482582\n      Style: Flat Squares\n      Topic:\
+    \ /map_generator/global_cloud_viz\n      Unreliable: false\n      Use Fixed Frame:\
+    \ true\n      Use rainbow: true\n      Value: false\n  Enabled: true\n  Global\
+    \ Options:\n    Background Color: 255; 255; 255\n    Default Light: true\n   \
+    \ Fixed Frame: world\n    Frame Rate: 30\n  Name: root\n  Tools:\n    - Class:\
+    \ rviz/Interact\n      Hide Inactive Objects: true\n    - Class: rviz/Select\n\
+    \    - Class: rviz/FocusCamera\n    - Class: rviz/Measure\n    - Class: rviz/SetInitialPose\n\
+    \      Theta std deviation: 0.2617993950843811\n      Topic: /initialpose\n  \
+    \    X std deviation: 0.5\n      Y std deviation: 0.5\n    - Class: rviz/SetGoal\n\
+    \      Topic: /move_base_simple/goal\n    - Class: rviz/PublishPoint\n      Single\
+    \ click: true\n      Topic: /clicked_point\n    - Class: rviz_plugins/Goal3DTool\n\
+    \      Topic: goal\n  Value: true\n  Views:\n    Current:\n      Class: rviz/Orbit\n\
+    \      Distance: 4.8\n      Enable Stereo Rendering:\n        Stereo Eye Separation:\
+    \ 0.05999999865889549\n        Stereo Focal Distance: 1\n        Swap Stereo Eyes:\
+    \ false\n        Value: false\n      Field of View: 0.7853981852531433\n     \
+    \ Focal Point:\n        X: 0.35\n        Y: 0\n        Z: 0.35\n      Focal Shape\
+    \ Fixed Size: false\n      Focal Shape Size: 0.05000000074505806\n      Invert\
+    \ Z Axis: false\n      Name: Current View\n      Near Clip Distance: 0.009999999776482582\n\
+    \      Pitch: 0.78\n      Target Frame: base_link\n      Yaw: 1.1\n    Saved:\n\
+    \      - Class: rviz/FPS\n        Enable Stereo Rendering:\n          Stereo Eye\
+    \ Separation: 0.05999999865889549\n          Stereo Focal Distance: 1\n      \
+    \    Swap Stereo Eyes: false\n          Value: false\n        Invert Z Axis: false\n\
+    \        Name: FPS\n        Near Clip Distance: 0.009999999776482582\n       \
+    \ Pitch: 0.4000000059604645\n        Position:\n          X: -11\n          Y:\
+    \ 0\n          Z: 8\n        Roll: 0\n        Target Frame: my_view\n        Yaw:\
+    \ 0\n      - Class: rviz/FPS\n        Enable Stereo Rendering:\n          Stereo\
+    \ Eye Separation: 0.05999999865889549\n          Stereo Focal Distance: 1\n  \
+    \        Swap Stereo Eyes: false\n          Value: false\n        Invert Z Axis:\
+    \ false\n        Name: FPS\n        Near Clip Distance: 0.009999999776482582\n\
+    \        Pitch: 0.5\n        Position:\n          X: -10\n          Y: 0\n   \
+    \       Z: 10\n        Roll: 0\n        Target Frame: my_view\n        Yaw: 0\n\
+    \      - Class: rviz/FPS\n        Enable Stereo Rendering:\n          Stereo Eye\
+    \ Separation: 0.05999999865889549\n          Stereo Focal Distance: 1\n      \
+    \    Swap Stereo Eyes: false\n          Value: false\n        Invert Z Axis: false\n\
+    \        Name: FPS\n        Near Clip Distance: 0.009999999776482582\n       \
+    \ Pitch: 0.6000000238418579\n        Position:\n          X: -10\n          Y:\
+    \ 0\n          Z: 10\n        Roll: 0\n        Target Frame: my_view\n       \
+    \ Yaw: 0\nWindow Geometry:\n  Displays:\n    collapsed: false\n  Height: 820\n\
+    \  Hide Left Dock: false\n  Hide Right Dock: true\n  QMainWindow State: 000000ff00000000fd00000003000000000000012c00000323fc0200000001fb000000100044006900730070006c0061007900730100000011000003230000001700ffffff000000010000000000000000fc0200000003fb0000000a005600690065007700730000000000ffffffff0000001700fffffffb0000001200530065006c0065006300740069006f006e0000000000ffffffff0000001700fffffffb0000001e0054006f006f006c002000500072006f00700065007200740069006500730000000000ffffffff0000001700ffffff000000030000000000000000fc0100000001fb0000000800540069006d00650000000000ffffffff0000003e00ffffff000003ce0000032300000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000\n\
+    \  Selection:\n    collapsed: false\n  Time:\n    collapsed: false\n  Tool Properties:\n\
+    \    collapsed: false\n  Views:\n    collapsed: false\n  Width: 1280\n  X: 0\n\
+    \  Y: 0\n"
+robot_description: "<robot name=\"robot\">\n\n  <link name=\"base_link\">\n    <visual>\n\
+  \      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <mesh filename=\"\
+  package://my_description/meshes/base_link.stl\" />\n      </geometry>\n    </visual>\n\
+  \    <collision>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n\
+  \        <mesh filename=\"package://my_description/meshes/base_link.stl\" />\n \
+  \     </geometry>\n    </collision>\n    <inertial>\n      <origin xyz=\"0 0 0\"\
+  \ rpy=\"0 0 0\" />\n      <mass value=\"7.0\" />\n      <inertia ixx=\"0.2\" ixy=\"\
+  0\" ixz=\"0\" iyy=\"0.25\" iyz=\"0\" izz=\"0.15\" />\n    </inertial>\n  </link>\n\
+  \n  <link name=\"fr_wheel\">\n    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0\
+  \ 0 0\" />\n      <geometry>\n        <mesh filename=\"package://my_description/meshes/fr_wheel.stl\"\
+  \ />\n      </geometry>\n    </visual>\n\n     <collision> \n       <origin xyz=\"\
+  0 0 0\" rpy=\"1.5708 0 0\" />\n        <geometry>\n          <cylinder radius=\"\
+  0.08\" length=\"0.06\" />\n        </geometry>\n        <surface>\n          <friction>\n\
+  \            <ode>\n              <mu>1.0</mu>\n              <mu2>0.03</mu2>\n\
+  \              <slip1>0.0</slip1>\n              <slip2>0.02</slip2>\n         \
+  \   </ode>\n          </friction>\n          <contact>\n            <ode>\n    \
+  \          <kp>100000.0</kp>\n              <kd>1.0</kd>\n            </ode>\n \
+  \         </contact>\n        </surface>\n      </collision> \n    <inertial>\n\
+  \      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <mass value=\"0.05\" />\n \
+  \     <inertia ixx=\"0.0005\" ixy=\"0\" ixz=\"0\" iyy=\"0.0005\" iyz=\"0\" izz=\"\
+  0.0008\" />\n    </inertial>\n  </link>\n\n  <link name=\"fl_wheel\">\n    <visual>\n\
+  \      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <mesh filename=\"\
+  package://my_description/meshes/fl_wheel.stl\" />\n      </geometry>\n    </visual>\n\
+  \n      <collision>\n        <origin xyz=\"0 0 0\" rpy=\"1.5708 0 0\" />\n     \
+  \   <geometry>\n          <cylinder radius=\"0.08\" length=\"0.06\" />\n       \
+  \ </geometry>\n        <surface>\n          <friction>\n            <ode>\n    \
+  \          <mu>0.9</mu>\n              <mu2>0.015</mu2>\n              <slip1>0.0</slip1>\n\
+  \              <slip2>0.05</slip2>\n            </ode>\n          </friction>\n\
+  \          <contact>\n            <ode>\n              <kp>80000.0</kp>\n      \
+  \        <kd>5.0</kd>\n            </ode>\n          </contact>\n        </surface>\n\
+  \      </collision>\n    <inertial>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n\
+  \      <mass value=\"0.05\" />\n      <inertia ixx=\"0.0005\" ixy=\"0\" ixz=\"0\"\
+  \ iyy=\"0.0005\" iyz=\"0\" izz=\"0.0008\" />\n    </inertial>\n  </link>\n\n  <link\
+  \ name=\"br_wheel\">\n    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n\
+  \      <geometry>\n        <mesh filename=\"package://my_description/meshes/br_wheel.stl\"\
+  \ />\n      </geometry>\n    </visual>\n\n      <collision>\n        <origin xyz=\"\
+  0 0 0\" rpy=\"1.5708 0 0\" />\n        <geometry>\n          <cylinder radius=\"\
+  0.08\" length=\"0.06\" />\n        </geometry>\n        <surface>\n          <friction>\n\
+  \            <ode>\n              <mu>0.9</mu>\n              <mu2>0.015</mu2>\n\
+  \              <slip1>0.0</slip1>\n              <slip2>0.05</slip2>\n         \
+  \   </ode>\n          </friction>\n          <contact>\n            <ode>\n    \
+  \          <kp>80000.0</kp>\n              <kd>5.0</kd>\n            </ode>\n  \
+  \        </contact>\n        </surface>\n      </collision>\n    <inertial>\n  \
+  \    <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <mass value=\"0.05\" />\n   \
+  \   <inertia ixx=\"0.0005\" ixy=\"0\" ixz=\"0\" iyy=\"0.0005\" iyz=\"0\" izz=\"\
+  0.0008\" />\n    </inertial>\n  </link>\n\n  <link name=\"bl_wheel\">\n    <visual>\n\
+  \      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <mesh filename=\"\
+  package://my_description/meshes/bl_wheel.stl\" />\n      </geometry>\n    </visual>\n\
+  \n      <collision>\n        <origin xyz=\"0 0 0\" rpy=\"1.5708 0 0\" />\n     \
+  \   <geometry>\n          <cylinder radius=\"0.08\" length=\"0.06\" />\n       \
+  \ </geometry>\n        <surface>\n          <friction>\n            <ode>\n    \
+  \          <mu>0.9</mu>\n              <mu2>0.015</mu2>\n              <slip1>0.0</slip1>\n\
+  \              <slip2>0.05</slip2>\n            </ode>\n          </friction>\n\
+  \          <contact>\n            <ode>\n              <kp>80000.0</kp>\n      \
+  \        <kd>5.0</kd>\n            </ode>\n          </contact>\n        </surface>\n\
+  \      </collision>\n    <inertial>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n\
+  \      <mass value=\"0.05\" />\n      <inertia ixx=\"0.0005\" ixy=\"0\" ixz=\"0\"\
+  \ iyy=\"0.0005\" iyz=\"0\" izz=\"0.0008\" />\n    </inertial>\n  </link>\n\n  <link\
+  \ name=\"arm_support\">\n    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\"\
+  \ />\n      <geometry>\n        <mesh filename=\"package://my_description/meshes/arm_support.stl\"\
+  \ />\n      </geometry>\n    </visual>\n    <collision>\n      <origin xyz=\"0 0\
+  \ 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <mesh filename=\"package://my_description/meshes/arm_support.stl\"\
+  \ />\n      </geometry>\n    </collision>\n    <inertial>\n      <origin xyz=\"\
+  0 0 0\" rpy=\"0 0 0\" />\n      <mass value=\"5.0\" />\n      <inertia ixx=\"0.05\"\
+  \ ixy=\"0\" ixz=\"0\" iyy=\"0.05\" iyz=\"0\" izz=\"0.05\" />\n    </inertial>\n\
+  \  </link>\n\n  <link name=\"arm_base_link\">\n    <visual>\n      <origin xyz=\"\
+  0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <mesh filename=\"package://my_description/meshes/arm_base_link.stl\"\
+  \ />\n      </geometry>\n    </visual>\n    <collision>\n      <origin xyz=\"0 0\
+  \ 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <mesh filename=\"package://my_description/meshes/arm_base_link.stl\"\
+  \ />\n      </geometry>\n    </collision>\n  </link>\n\n  <joint name=\"fr_wheel_joint\"\
+  \ type=\"continuous\">\n    <parent link=\"base_link\" />\n    <child link=\"fr_wheel\"\
+  \ />\n    <origin xyz=\"0.19000076 -0.20556509 -0.03000076\" rpy=\"0 0 0\" />\n\
+  \    <axis xyz=\"0 1 0\" />\n  <dynamics damping=\"0.05\" friction=\"0.0\" />\n\
+  \    <limit effort=\"100.0\" velocity=\"50.0\" />\n  </joint>\n\n  <joint name=\"\
+  fl_wheel_joint\" type=\"continuous\">\n    <parent link=\"base_link\" />\n    <child\
+  \ link=\"fl_wheel\" />\n    <origin xyz=\"0.18999924 0.20556671 -0.02999924\" rpy=\"\
+  0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n  <dynamics damping=\"0.05\" friction=\"\
+  0.0\" />\n    <limit effort=\"100.0\" velocity=\"50.0\" />\n  </joint>\n\n  <joint\
+  \ name=\"br_wheel_joint\" type=\"continuous\">\n    <parent link=\"base_link\" />\n\
+  \    <child link=\"br_wheel\" />\n    <origin xyz=\"-0.18999924 -0.20556649 -0.03000076\"\
+  \ rpy=\"0 0 0.00000367\" />\n    <axis xyz=\"0 1 0\" />\n  <dynamics damping=\"\
+  0.05\" friction=\"0.0\" />\n    <limit effort=\"100.0\" velocity=\"50.0\" />\n \
+  \ </joint>\n\n  <joint name=\"bl_wheel_joint\" type=\"continuous\">\n    <parent\
+  \ link=\"base_link\" />\n    <child link=\"bl_wheel\" />\n    <origin xyz=\"-0.19000076\
+  \ 0.20556531 -0.02999924\" rpy=\"0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n  <dynamics\
+  \ damping=\"0.05\" friction=\"0.0\" />\n    <limit effort=\"100.0\" velocity=\"\
+  50.0\" />\n  </joint>\n\n  <joint name=\"arm_support_joint\" type=\"fixed\">\n \
+  \   <parent link=\"base_link\" />\n    <child link=\"arm_support\" />\n    <origin\
+  \ xyz=\"0 -1.5e-7 0.04\" rpy=\"0 0 0\" />\n    <axis xyz=\"0 0 1\" />\n  </joint>\n\
+  \n  <joint name=\"arm_base_joint\" type=\"fixed\">\n    <parent link=\"arm_support\"\
+  \ />\n    <child link=\"arm_base_link\" />\n    <origin xyz=\"0 0 0.528\" rpy=\"\
+  0 0 0\" />\n  </joint>\n\n  <joint name=\"fixed_base_joint\" type=\"fixed\">\n \
+  \   <parent link=\"arm_base_link\" />\n    <child link=\"arm_base\" />\n    <origin\
+  \ xyz=\"0.005 0 0.005\" rpy=\"0 0 0\" />\n  </joint>\n\n  <link name=\"arm_base\"\
+  >\n    <inertial>\n      <origin xyz=\"-0.00979274765955341 1.82905827587138E-06\
+  \ 0.0410100126360189\" rpy=\"0 0 0\" />\n      <mass value=\"0.162548567403693\"\
+  \ />\n      <inertia ixx=\"0.000226596924525071\" ixy=\"-7.33972270153965E-08\"\
+  \ ixz=\"2.13249977802622E-06\" iyy=\"0.000269444772561524\" iyz=\"8.15169009611054E-09\"\
+  \ izz=\"0.000222318258878636\" />\n    </inertial>\n    <visual>\n      <origin\
+  \ xyz=\"0 0 0.0\" rpy=\"0 0 0\" />\n      <geometry>\n        <mesh filename=\"\
+  package://my_description/meshes/arm/dae/base_link.dae\" />\n      </geometry>\n\
+  \      <material name=\"\">\n        <color rgba=\"0.792156862745098 0.819607843137255\
+  \ 0.933333333333333 1\" />\n      </material>\n    </visual>\n    <collision>\n\
+  \      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <mesh filename=\"\
+  package://my_description/meshes/arm/dae/base_link.stl\" />\n      </geometry>\n\
+  \    </collision>\n  </link>\n\n  <link name=\"link1\">\n    <inertial>\n      <origin\
+  \ xyz=\"0.00131676031927024 0.000310288842008612 -0.00922874512303437\" rpy=\"0\
+  \ 0 0\" />\n      <mass value=\"0.0978679932242825\" />\n      <inertia ixx=\"7.76684558296782E-05\"\
+  \ ixy=\"1.09084650459924E-07\" ixz=\"-1.9748053243241E-06\" iyy=\"9.24967780161547E-05\"\
+  \ iyz=\"9.91284646834582E-07\" izz=\"8.24589062407807E-05\" />\n    </inertial>\n\
+  \    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n\
+  \        <mesh filename=\"package://my_description/meshes/arm/dae/link1.dae\" />\n\
+  \      </geometry>\n      <material name=\"\">\n        <color rgba=\"0.792156862745098\
+  \ 0.819607843137255 0.933333333333333 1\" />\n      </material>\n    </visual>\n\
+  \    <collision>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 1.5708\" />\n      <geometry>\n\
+  \        <mesh filename=\"package://my_description/meshes/arm/link1.STL\" />\n \
+  \     </geometry>\n    </collision>\n  </link>\n\n  <joint name=\"joint1\" type=\"\
+  revolute\">\n    <origin xyz=\"0 0 0.123\" rpy=\"0 0 -1.5708\" />\n    <parent link=\"\
+  arm_base\" />\n    <child link=\"link1\" />\n    <axis xyz=\"0 0 1\" />\n    <limit\
+  \ lower=\"-2.618\" upper=\"2.618\" effort=\"100\" velocity=\"3\" />\n  </joint>\n\
+  \n  <link name=\"link2\">\n    <inertial>\n      <origin xyz=\"0.148793602378802\
+  \ -0.00242026983944119 0.00175154638467948\" rpy=\"0 0 0\" />\n      <mass value=\"\
+  0.2908889386333388\" />\n      <inertia ixx=\"0.000148959640166183\" ixy=\"-7.37750384371657E-05\"\
+  \ ixz=\"-9.68688405196236E-07\" iyy=\"0.00172800946632652\" iyz=\"-1.09692225564224E-06\"\
+  \ izz=\"0.0017754628344594\" />\n    </inertial>\n    <visual>\n      <origin xyz=\"\
+  0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <mesh filename=\"package://my_description/meshes/arm/dae/link2.dae\"\
+  \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"0.792156862745098\
+  \ 0.819607843137255 0.933333333333333 1\" />\n      </material>\n    </visual>\n\
+  \    <collision>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0.1\" />\n      <geometry>\n\
+  \        <mesh filename=\"package://my_description/meshes/arm/link2.STL\" />\n \
+  \     </geometry>\n    </collision>\n  </link>\n\n  <joint name=\"joint2\" type=\"\
+  revolute\">\n    <origin xyz=\"0 0 0\" rpy=\"1.5708 -0.034907 -1.5708\" />\n   \
+  \ <parent link=\"link1\" />\n    <child link=\"link2\" />\n    <axis xyz=\"0 0 1\"\
+  \ />\n    <limit lower=\"-0.05\" upper=\"3.14\" effort=\"100\" velocity=\"3\" />\n\
+  \  </joint>\n\n  <link name=\"link3\">\n    <inertial>\n      <origin xyz=\"-0.0996835215213704\
+  \ 0.0349477226691318 0.000508025815507312\" rpy=\"0 0 0\" />\n      <mass value=\"\
+  0.290847697793211\" />\n      <inertia ixx=\"0.000107879011637167\" ixy=\"2.92669521203626E-05\"\
+  \ ixz=\"6.825922326238E-07\" iyy=\"0.000214751671792086\" iyz=\"-7.78469047878196E-07\"\
+  \ izz=\"0.000241923439340319\" />\n    </inertial>\n    <visual>\n      <origin\
+  \ xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <mesh filename=\"package://my_description/meshes/arm/dae/link3.dae\"\
+  \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"0.792156862745098\
+  \ 0.819607843137255 0.933333333333333 1\" />\n      </material>\n    </visual>\n\
+  \    <collision>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 -1.75\" />\n      <geometry>\n\
+  \        <mesh filename=\"package://my_description/meshes/arm/link3.STL\" />\n \
+  \     </geometry>\n    </collision>\n  </link>\n\n  <joint name=\"joint3\" type=\"\
+  revolute\">\n    <origin xyz=\"0.28358 0.028726 0\" rpy=\"0 0 0.06604341\" />\n\
+  \    <parent link=\"link2\" />\n    <child link=\"link3\" />\n    <axis xyz=\"0\
+  \ 0 1\" />\n    <limit lower=\"-2.697\" upper=\"0.05\" effort=\"100\" velocity=\"\
+  3\" />\n  </joint>\n\n  <link name=\"link4\">\n    <inertial>\n      <origin xyz=\"\
+  0.000276464622387979 -0.00102803669324875 -0.00472830700561663\" rpy=\"0 0 0\" />\n\
+  \      <mass value=\"0.127087348341362\" />\n      <inertia ixx=\"3.82011730423416E-05\"\
+  \ ixy=\"-4.92358350897513E-08\" ixz=\"4.89589432973119E-08\" iyy=\"4.87048555222578E-05\"\
+  \ iyz=\"6.70802942500512E-08\" izz=\"4.10592077565559E-05\" />\n    </inertial>\n\
+  \    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n\
+  \        <mesh filename=\"package://my_description/meshes/arm/dae/link4.dae\" />\n\
+  \      </geometry>\n      <material name=\"\">\n        <color rgba=\"0.792156862745098\
+  \ 0.819607843137255 0.933333333333333 1\" />\n      </material>\n    </visual>\n\
+  \    <collision>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n\
+  \        <mesh filename=\"package://my_description/meshes/arm/link4.STL\" />\n \
+  \     </geometry>\n    </collision>\n  </link>\n\n  <joint name=\"joint4\" type=\"\
+  revolute\">\n    <origin xyz=\"-0.24221 0.068514 0\" rpy=\"-1.5708 0 1.3826\" />\n\
+  \    <parent link=\"link3\" />\n    <child link=\"link4\" />\n    <axis xyz=\"0\
+  \ 0 1\" />\n    <limit lower=\"-1.832\" upper=\"1.832\" effort=\"100\" velocity=\"\
+  3\" />\n  </joint>\n\n  <link name=\"link5\">\n    <inertial>\n      <origin xyz=\"\
+  8.82262433516967E-05 0.0566829014808256 -0.00196119720482461\" rpy=\"0 0 0\" />\n\
+  \      <mass value=\"0.144711242639457\" />\n      <inertia ixx=\"4.39644313662493E-05\"\
+  \ ixy=\"-3.59259686444846E-08\" ixz=\"-1.89747741386183E-08\" iyy=\"5.63173920951307E-05\"\
+  \ iyz=\"-2.1540716689785E-07\" izz=\"4.88713664675268E-05\" />\n    </inertial>\n\
+  \    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n\
+  \        <mesh filename=\"package://my_description/meshes/arm/dae/link5.dae\" />\n\
+  \      </geometry>\n      <material name=\"\">\n        <color rgba=\"0.792156862745098\
+  \ 0.819607843137255 0.933333333333333 1\" />\n      </material>\n    </visual>\n\
+  \    <collision>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 -3.14\" />\n      <geometry>\n\
+  \        <mesh filename=\"package://my_description/meshes/arm/link5.STL\" />\n \
+  \     </geometry>\n    </collision>\n  </link>\n\n  <joint name=\"joint5\" type=\"\
+  revolute\">\n    <origin xyz=\"0 0 0\" rpy=\"1.5708 0 0\" />\n    <parent link=\"\
+  link4\" />\n    <child link=\"link5\" />\n    <axis xyz=\"0 0 1\" />\n    <limit\
+  \ lower=\"-1.25\" upper=\"1.25\" effort=\"100\" velocity=\"3\" />\n  </joint>\n\n\
+  \  <link name=\"link6\">\n    <inertial>\n      <origin xyz=\"0.00103120214523473\
+  \ 0.0121761387587524 0.0315480874960164\" rpy=\"0 0 0\" />\n      <mass value=\"\
+  0.195187143240719\" />\n      <inertia ixx=\"6.43790256535539E-05\" ixy=\"-1.2366166157046E-06\"\
+  \ ixz=\"1.97664606328472E-07\" iyy=\"0.000126146396374301\" iyz=\"2.41157078516408E-06\"\
+  \ izz=\"0.000154087076816444\" />\n    </inertial>\n    <visual>\n      <origin\
+  \ xyz=\"-0.002 -0.008 0\" rpy=\"-1.57 0 0\" />\n      <geometry>\n        <mesh\
+  \ filename=\"package://my_description/meshes/arm/dae/camera_v3.dae\" />\n      </geometry>\n\
+  \      <material name=\"\">\n        <color rgba=\"0.792156862745098 0.819607843137255\
+  \ 0.933333333333333 1\" />\n      </material>\n    </visual>\n    <collision>\n\
+  \      <origin xyz=\"-0.002 -0.008 0\" rpy=\"-1.57 0 0\" />\n      <geometry>\n\
+  \        <mesh filename=\"package://my_description/meshes/arm/dae/camera_v3.dae\"\
+  \ />\n      </geometry>\n    </collision>\n  </link>\n\n  <joint name=\"joint6\"\
+  \ type=\"revolute\">\n    <origin xyz=\"0 0.091 0.0014165\" rpy=\"-1.5708 -1.5708\
+  \ 0\" />\n    <parent link=\"link5\" />\n    <child link=\"link6\" />\n    <axis\
+  \ xyz=\"0 0 1\" />\n    <limit lower=\"-3.14\" upper=\"3.14\" effort=\"100\" velocity=\"\
+  3\" />\n  </joint>\n\n  <link name=\"camera_base\">\n    <inertial>\n      <origin\
+  \ xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <mass value=\"0.05\" />\n      <inertia\
+  \ ixx=\"1e-6\" ixy=\"0\" ixz=\"0\" iyy=\"1e-6\" iyz=\"0\" izz=\"1e-6\" />\n    </inertial>\n\
+  \    <visual>\n      <geometry>\n        <cylinder radius=\"0.01\" length=\"0.008\"\
+  \ />\n      </geometry>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <material\
+  \ name=\"yellow\">\n        <color rgba=\"0.8 0.3 0.1 0.0\" />\n      </material>\n\
+  \    </visual>\n    <collision>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n\
+  \      <geometry>\n        <cylinder radius=\"0.01\" length=\"0.008\" />\n     \
+  \ </geometry>\n    </collision>\n    <gazebo reference=\"camera_base\">\n      <visual\
+  \ visible=\"false\" /> <collision visible=\"false\" />\n    </gazebo>\n  </link>\n\
+  \n  <joint name=\"camera_base2link6\" type=\"fixed\">\n    <parent link=\"link6\"\
+  \ />\n    <child link=\"camera_base\" />\n    <origin xyz=\"0.0 0.075 0.03\" rpy=\"\
+  -1.5708 -1.5708 0 \" />\n  </joint>\n\n  <link name=\"camera_link\">\n    <inertial>\n\
+  \      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <mass value=\"0.03\" />\n \
+  \     <inertia ixx=\"5e-7\" ixy=\"0\" ixz=\"0\" iyy=\"5e-7\" iyz=\"0\" izz=\"5e-7\"\
+  \ />\n    </inertial>\n    <visual>\n      <geometry>\n        <cylinder radius=\"\
+  0.01\" length=\"0.008\" />\n      </geometry>\n      <origin xyz=\"0 0 0\" rpy=\"\
+  0 0 0\" />\n      <material name=\"yellow\">\n        <color rgba=\"0.8 0.3 0.1\
+  \ 0.0\" />\n      </material>\n    </visual>\n    <collision>\n      <origin xyz=\"\
+  0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <cylinder radius=\"0.01\" length=\"\
+  0.008\" />\n      </geometry>\n    </collision>\n    <gazebo reference=\"camera_link\"\
+  >\n      <visual visible=\"false\" /> <collision visible=\"false\" />\n    </gazebo>\n\
+  \  </link>\n\n  <joint name=\"camera_link2camera_base\" type=\"fixed\">\n    <parent\
+  \ link=\"camera_base\" />\n    <child link=\"camera_link\" />\n    <origin xyz=\"\
+  0.0 0.03 0\" rpy=\"0.0 0.45 0 \" />\n  </joint>\n\n  <link name=\"link7\">\n   \
+  \ <inertial>\n      <origin xyz=\"-0.000277778383727112 -0.0467673043650824 -0.00921029491873201\"\
+  \ rpy=\"0 0 0\" />\n      <mass value=\"0.02648229234527\" />\n      <inertia ixx=\"\
+  9.99787479924589E-06\" ixy=\"-1.57548495096104E-07\" ixz=\"-2.71342775003487E-08\"\
+  \ iyy=\"6.1795212293655E-06\" iyz=\"-1.58939803580081E-06\" izz=\"1.42102717246564E-05\"\
+  \ />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n\
+  \      <geometry>\n        <mesh filename=\"package://my_description/meshes/arm/dae/link7.dae\"\
+  \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"0.792156862745098\
+  \ 0.819607843137255 0.933333333333333 1\" />\n      </material>\n    </visual>\n\
+  \    <collision>\n      <origin xyz=\"-0.001 0 0.0003\" rpy=\"0 3.14 0\" />\n  \
+  \    <geometry>\n        <mesh filename=\"package://my_description/meshes/arm/link7.STL\"\
+  \ />\n      </geometry>\n    </collision>\n  </link>\n\n  <joint name=\"joint7\"\
+  \ type=\"prismatic\">\n    <origin xyz=\"0 0 0.13503\" rpy=\"1.5708 0 1.5708\" />\n\
+  \    <parent link=\"link6\" />\n    <child link=\"link7\" />\n    <axis xyz=\"0\
+  \ 0 -1\" />\n    <limit lower=\"-0.01\" upper=\"0.05\" effort=\"10\" velocity=\"\
+  1\" />\n  </joint>\n\n  <link name=\"link8\">\n    <inertial>\n      <origin xyz=\"\
+  0.000277816920932317 0.0467673824063769 -0.00921030054508036\" rpy=\"0 0 0\" />\n\
+  \      <mass value=\"0.0264822021416248\" />\n      <inertia ixx=\"9.99779119357223E-06\"\
+  \ ixy=\"-1.57542283433504E-07\" ixz=\"2.71367446701359E-08\" iyy=\"6.17952441557932E-06\"\
+  \ iyz=\"1.58939319453383E-06\" izz=\"1.4210192754512E-05\" />\n    </inertial>\n\
+  \    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n\
+  \        <mesh filename=\"package://my_description/meshes/arm/dae/link8.dae\" />\n\
+  \      </geometry>\n      <material name=\"\">\n        <color rgba=\"0.792156862745098\
+  \ 0.819607843137255 0.933333333333333 1\" />\n      </material>\n    </visual>\n\
+  \    <collision>\n      <origin xyz=\"-0.001 0 0.0003\" rpy=\"3.14 0 0\" />\n  \
+  \    <geometry>\n        <mesh filename=\"package://my_description/meshes/arm/link8.STL\"\
+  \ />\n      </geometry>\n    </collision>\n  </link>\n\n  <joint name=\"joint8\"\
+  \ type=\"prismatic\">\n    <origin xyz=\"0 0 0.13503\" rpy=\"-1.5708 0 1.5708\"\
+  \ />\n    <parent link=\"link6\" />\n    <child link=\"link8\" />\n    <axis xyz=\"\
+  0 0 1\" />\n    <limit lower=\"-0.05\" upper=\"0.01\" effort=\"10\" velocity=\"\
+  1\" />\n  </joint>\n\n  <transmission name=\"tran_fr_wheel\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"fr_wheel_joint\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor_fr_wheel\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \n  <transmission name=\"tran_fl_wheel\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"fl_wheel_joint\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor_fl_wheel\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \n  <transmission name=\"tran_br_wheel\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"br_wheel_joint\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor_br_wheel\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \n  <transmission name=\"tran_bl_wheel\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"bl_wheel_joint\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor_bl_wheel\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \n  <transmission name=\"tran1\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"joint1\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor1\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \  <transmission name=\"tran2\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"joint2\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor2\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \  <transmission name=\"tran3\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"joint3\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor3\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \  <transmission name=\"tran4\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"joint4\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor4\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \  <transmission name=\"tran5\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"joint5\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor5\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \  <transmission name=\"tran6\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"joint6\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor6\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \  <transmission name=\"tran7\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"joint7\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor7\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \  <transmission name=\"tran8\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"joint8\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"motor8\">\n      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \n  <gazebo reference=\"joint1\">\n    <joint_properties damping=\"0.8\" friction=\"\
+  0.2\" />\n  </gazebo>\n  <gazebo reference=\"joint2\">\n    <joint_properties damping=\"\
+  0.6\" friction=\"0.15\" />\n  </gazebo>\n  <gazebo reference=\"joint3\">\n    <joint_properties\
+  \ damping=\"0.6\" friction=\"0.15\" />\n  </gazebo>\n  <gazebo reference=\"joint4\"\
+  >\n    <joint_properties damping=\"0.4\" friction=\"0.1\" />\n  </gazebo>\n  <gazebo\
+  \ reference=\"joint5\">\n    <joint_properties damping=\"0.4\" friction=\"0.1\"\
+  \ />\n  </gazebo>\n  <gazebo reference=\"joint6\">\n    <joint_properties damping=\"\
+  0.3\" friction=\"0.08\" />\n  </gazebo>\n  <gazebo reference=\"joint7\">\n    <joint_properties\
+  \ damping=\"0.2\" friction=\"0.05\" />\n  </gazebo>\n  <gazebo reference=\"joint8\"\
+  >\n    <joint_properties damping=\"0.2\" friction=\"0.05\" />\n  </gazebo>\n\n \
+  \ <gazebo reference=\"fr_wheel\">\n    <mu1>1.5</mu1>\n    <mu2>1.5</mu2>\n    <kp>10000000.0</kp>\n\
+  \    <kd>1.0</kd>\n    <minDepth>0.001</minDepth>\n  </gazebo>\n  \n  <gazebo reference=\"\
+  fl_wheel\">\n    <mu1>1.5</mu1>\n    <mu2>1.5</mu2>\n    <kp>10000000.0</kp>\n \
+  \   <kd>1.0</kd>\n    <minDepth>0.001</minDepth>\n  </gazebo>\n  \n  <gazebo reference=\"\
+  br_wheel\">\n    <mu1>1.5</mu1>\n    <mu2>1.5</mu2>\n    <kp>10000000.0</kp>\n \
+  \   <kd>1.0</kd>\n    <minDepth>0.001</minDepth>\n  </gazebo>\n  \n  <gazebo reference=\"\
+  bl_wheel\">\n    <mu1>1.5</mu1>\n    <mu2>1.5</mu2>\n    <kp>10000000.0</kp>\n \
+  \   <kd>1.0</kd>\n    <minDepth>0.001</minDepth>\n  </gazebo>\n\n  \n  <gazebo reference=\"\
+  base_link\">\n    <mu1>0.0</mu1>\n    <mu2>0.01</mu2>\n  </gazebo>\n  <gazebo reference=\"\
+  arm_support\">\n    <mu1>0.0</mu1>\n    <mu2>0.01</mu2>\n  </gazebo>\n\n  \n  <gazebo\
+  \ reference=\"fr_wheel_joint\">\n    <joint_properties damping=\"0.0\" friction=\"\
+  0.0\" />\n  </gazebo>\n  <gazebo reference=\"fl_wheel_joint\">\n    <joint_properties\
+  \ damping=\"0.0\" friction=\"0.0\" />\n  </gazebo>\n  <gazebo reference=\"br_wheel_joint\"\
+  >\n    <joint_properties damping=\"0.0\" friction=\"0.0\" />\n  </gazebo>\n  <gazebo\
+  \ reference=\"bl_wheel_joint\">\n    <joint_properties damping=\"0.0\" friction=\"\
+  0.0\" />\n  </gazebo>\n\n  <gazebo>\n    <plugin name=\"gazebo_ros_control\" filename=\"\
+  libgazebo_ros_control.so\">\n      <robotNamespace>/gazebo</robotNamespace>\n  \
+  \    <legacyModeNS>true</legacyModeNS>\n    </plugin>\n  </gazebo>\n\n  <!-- Added\
+  \ Velodyne VLP-16 3D LIDAR snippet -->\n  <joint name=\"velodyne_base_mount_joint\"\
+  \ type=\"fixed\">\n    <origin rpy=\"0 0 0\" xyz=\"0.28 0 0.002\"/>\n    <parent\
+  \ link=\"base_link\"/>\n    <child link=\"velodyne_base_link\"/>\n  </joint>\n \
+  \ <link name=\"velodyne_base_link\">\n    <inertial>\n      <mass value=\"0.83\"\
+  />\n      <origin xyz=\"0 0 0.03585\"/>\n      <inertia ixx=\"0.000908059\" ixy=\"\
+  0\" ixz=\"0\" iyy=\"0.000908059\" iyz=\"0\" izz=\"0.001104962\"/>\n    </inertial>\n\
+  \    <visual>\n      <geometry>\n        <mesh filename=\"package://velodyne_description/meshes/VLP16_base_1.dae\"\
+  />\n      </geometry>\n    </visual>\n    <visual>\n      <geometry>\n        <mesh\
+  \ filename=\"package://velodyne_description/meshes/VLP16_base_2.dae\"/>\n      </geometry>\n\
+  \    </visual>\n    <collision>\n      <origin rpy=\"0 0 0\" xyz=\"0 0 0.03585\"\
+  />\n      <geometry>\n        <cylinder length=\"0.0717\" radius=\"0.0516\"/>\n\
+  \      </geometry>\n    </collision>\n  </link>\n  <joint name=\"velodyne_base_scan_joint\"\
+  \ type=\"fixed\">\n    <origin rpy=\"0 0 0\" xyz=\"0 0 0.0377\"/>\n    <parent link=\"\
+  velodyne_base_link\"/>\n    <child link=\"velodyne\"/>\n  </joint>\n  <link name=\"\
+  velodyne\">\n    <inertial>\n      <mass value=\"0.01\"/>\n      <origin xyz=\"\
+  0.1 0 0\"/>\n      <inertia ixx=\"1e-7\" ixy=\"0\" ixz=\"0\" iyy=\"1e-7\" iyz=\"\
+  0\" izz=\"1e-7\"/>\n    </inertial>\n    <visual>\n      <origin xyz=\"0 0 -0.0377\"\
+  />\n      <geometry>\n        <mesh filename=\"package://velodyne_description/meshes/VLP16_scan.dae\"\
+  />\n      </geometry>\n    </visual>\n  </link>\n  <gazebo reference=\"velodyne\"\
+  >\n    <sensor name=\"velodyne-VLP16\" type=\"ray\">\n      <pose>0 0 0 0 0 0</pose>\n\
+  \      <visualize>false</visualize>\n      <update_rate>10</update_rate>\n     \
+  \ <ray>\n        <scan>\n          <horizontal>\n            <samples>440</samples>\n\
+  \            <resolution>1</resolution>\n            <!-- \u9650\u5236\u96F7\u8FBE\
+  \u4EC5\u626B\u63CF\u8F66\u5934\u524D\u65B9\u7EA6240\u5EA6\u533A\u57DF (\u6392\u9664\
+  \u6B63\u540E\u65B9\u8F66\u4F53) -->\n            <min_angle>-2.094395</min_angle>\n\
+  \            <max_angle>2.094395</max_angle>\n          </horizontal>\n        \
+  \  <vertical>\n            <samples>8</samples>\n            <resolution>1</resolution>\n\
+  \            <!-- \u9650\u5236\u96F7\u8FBE\u4E0D\u5411\u4E0B\u626B\u63CF\uFF0C\u4ECE\
+  \u800C\u76F4\u63A5\u5728\u4F20\u611F\u5668\u5C42\u9762\u8FC7\u6EE4\u5730\u9762 -->\n\
+  \            <min_angle>0.0</min_angle>\n            <max_angle> 0.261799</max_angle>\n\
+  \          </vertical>\n        </scan>\n        <range>\n          <min>0.4</min>\n\
+  \          <max>131.0</max>\n          <resolution>0.001</resolution>\n        </range>\n\
+  \        <noise>\n          <type>gaussian</type>\n          <mean>0.0</mean>\n\
+  \          <stddev>0.008</stddev>\n        </noise>\n      </ray>\n      <plugin\
+  \ filename=\"libgazebo_ros_velodyne_laser.so\" name=\"gazebo_ros_laser_controller\"\
+  >\n        <topicName>/velodyne_points</topicName>\n        <frameName>velodyne</frameName>\n\
+  \        <organize_cloud>False</organize_cloud>\n        <min_range>0.9</min_range>\n\
+  \        <max_range>130.0</max_range>\n        <gaussianNoise>0.008</gaussianNoise>\n\
+  \      </plugin>\n    </sensor>\n  </gazebo>\n\n</robot>\n\n"
+robot_self_filter:
+  filter_self: true
+  front_mount_echo_frame: livox_frame
+  joint_feedback_max_age: 0.2
+  mapping_near_return_evidence: true
+  mapping_sparse: false
+  target_frame: livox_frame
+rosdistro: 'noetic
+
+  '
+roslaunch:
+  uris:
+    host_master__32799: http://master:32799/
+    host_master__33935: http://master:33935/
+    host_master__37421: http://master:37421/
+    host_master__37953: http://master:37953/
+    host_master__39973: http://master:39973/
+    host_master__44949: http://master:44949/
+    host_slave2__34333: http://slave2:34333/
+    host_slave2__34397: http://slave2:34397/
+    host_slave2__34421: http://slave2:34421/
+    host_slave2__34761: http://slave2:34761/
+    host_slave2__35745: http://slave2:35745/
+    host_slave2__37913: http://slave2:37913/
+    host_slave2__40089: http://slave2:40089/
+    host_slave2__41061: http://slave2:41061/
+    host_slave2__41551: http://slave2:41551/
+    host_slave2__43849: http://slave2:43849/
+    host_slave2__45635: http://slave2:45635/
+    host_slave2__45959: http://slave2:45959/
+rosversion: '1.17.4
+
+  '
+run_id: 1b34715e-eae9-11f1-b4f5-151617b077b7
+runtime_pos_log_enable: false
+use_sim_time: false
+user_config_path: /home/h/ws_livox/src/livox_ros_driver2/config/MID360_config.json
+whole_body_mppi:
+  arm_acceleration:
+  - 0.35
+  - 0.35
+  - 0.35
+  - 0.35
+  - 0.35
+  - 0.35
+  arm_velocity:
+  - 0.15
+  - 0.15
+  - 0.15
+  - 0.15
+  - 0.15
+  - 0.15
+  base_limits:
+    accel: 0.25
+    angular_accel: 0.8
+    track: 0.37
+    vmax: 0.25
+    wheel_a: 0.2975
+    wheel_v: 0.25
+    wmax: 0.35
+  bounded_obstacle_stop_retry_s: 0.6
+  continue_observed_detour: true
+  deadline_s: 0.14
+  execute: true
+  export_candidate_search: true
+  hold_obstacle_endpoint_in_preview: true
+  horizon: 20
+  joint_feedback_max_age: 0.2
+  native_arm_startup: true
+  postures:
+  - - 0.0
+    - 2.4434609528
+    - -1.0471975512
+    - 0.0
+    - 0.2617993878
+    - 0.0
+  random_samples: 4
+  rate_hz: 6.666666666666667
+  selected_prediction_each_cycle: true
+xfer_format: 1

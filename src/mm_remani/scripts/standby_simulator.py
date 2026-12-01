@@ -15,6 +15,7 @@ for _variable in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'):
 import numpy as np
 import rospy
 import tf2_ros
+from tf.transformations import quaternion_from_euler, quaternion_matrix
 from geometry_msgs.msg import TransformStamped, Twist
 from nav_msgs.msg import Odometry
 from rosgraph_msgs.msg import Clock
@@ -22,6 +23,7 @@ from sensor_msgs import point_cloud2
 from sensor_msgs.msg import JointState, PointCloud2
 from std_msgs.msg import Bool, Header
 
+from dynamic_rviz_scene import world_points_in_lidar
 from mppi.active_arm_model import PiperArmModel
 
 
@@ -36,6 +38,11 @@ SENSOR_MODELS = ('ideal', 'mid360')
 def actor_at(elapsed, scene):
     if scene == 'empty' or elapsed < 2.:
         return None
+    if scene == 'rviz_crossing':
+        # Repeated full-height crossing for the interactive viewer only.
+        phase = (elapsed-2.) % 20.
+        y = 1.5-.3*phase if phase < 10. else -1.5+.3*(phase-10.)
+        return np.array([1.35, y, .20, .15, 1.60])
     x = .45 if scene.startswith('navigation_') else .16
     initial_y = .95 if scene == 'navigation_arm_enter_blind' else .65
     return np.array([x, initial_y-.08*(elapsed-2.), .13, 1.05, 1.30])
@@ -100,12 +107,12 @@ def cylinder_occludes(points, origin, actor):
     return radial_hit & z_hit & (leave >= entry) & (leave > 0.) & (entry < 1.-tolerance)
 
 
-def sensor_cloud(static_points, actor, state, lidar_offset, base_z, sensor_model):
+def sensor_cloud(static_points, actor, state, lidar_offset, base_z, sensor_model, base_from_lidar=None):
     """Sampled geometric visibility, not a complete MID360 sensor simulator.
 
     mid360 applies a 360 degree azimuth / [-7, 52] degree elevation envelope,
-    0.1 m minimum range and finite-cylinder occlusion. The base is planar and
-    the original lidar mounting has zero roll/pitch/yaw. Robot occlusion,
+    0.1 m minimum range and finite-cylinder occlusion in the mounted LiDAR's
+    field of view. The base moves in the horizontal plane. Robot occlusion,
     non-repeating scan pattern, return noise and reflectivity are not modeled.
     The separately published complete static map is a known prior.
     """
@@ -113,11 +120,7 @@ def sensor_cloud(static_points, actor, state, lidar_offset, base_z, sensor_model
         raise ValueError('unknown sensor model')
     obstacle = obstacle_points(actor)
     points = np.concatenate([static_points, obstacle])
-    c, s = math.cos(state[2]), math.sin(state[2])
-    inverse_rotation = np.array([[c, s, 0.], [-s, c, 0.], [0., 0., 1.]])
-    base = np.array([state[0], state[1], base_z])
-    origin = base+inverse_rotation.T @ lidar_offset
-    local = (points-base) @ inverse_rotation.T-lidar_offset
+    local, origin = world_points_in_lidar(points, state, lidar_offset, base_z, base_from_lidar)
     ranges = np.linalg.norm(local, axis=1)
     elevation = np.rad2deg(np.arctan2(local[:, 2], np.hypot(local[:, 0], local[:, 1])))
     fov = np.ones(len(points), dtype=bool)
@@ -149,7 +152,7 @@ def sensor_cloud(static_points, actor, state, lidar_offset, base_z, sensor_model
 
 class Plant:
     """A bounded lagged plant, deliberately independent of the MPPI rollout."""
-    def __init__(self, model, limits, arm_velocity, arm_acceleration):
+    def __init__(self, model, limits, arm_velocity, arm_acceleration, initial_q=None):
         self.model, self.limits = model, limits
         self.vmax = np.asarray(arm_velocity, dtype=float)
         self.amax = np.asarray(arm_acceleration, dtype=float)
@@ -161,8 +164,11 @@ class Plant:
         for key in ('vmax', 'wmax', 'accel', 'angular_accel', 'track', 'wheel_v', 'wheel_a'):
             if not math.isfinite(limits[key]) or limits[key] <= 0:
                 raise ValueError('invalid base limit '+key)
-        self.state = np.r_[np.zeros(5), Q_START.copy(), np.zeros(6)]
-        if not model.check(Q_START)['valid']:
+        initial_q = np.asarray(Q_START if initial_q is None else initial_q, dtype=float)
+        if initial_q.shape != (6,) or not np.isfinite(initial_q).all():
+            raise ValueError('initial arm posture must contain six finite radians')
+        self.state = np.r_[np.zeros(5), initial_q, np.zeros(6)]
+        if not model.check(initial_q)['valid']:
             raise ValueError('initial posture rejected by current model')
 
     def step(self, base_target, joint_target, dt=STEP):
@@ -207,9 +213,15 @@ class StandbySimulator:
             raise ValueError('invalid sensor model or base height')
         self.factor = float(rospy.get_param('~realtime_factor', 1.))
         self.duration = float(rospy.get_param('~duration', 24.))
+        self.interactive = bool(rospy.get_param('~interactive', False))
+        self.record_enabled = bool(rospy.get_param('~record_enabled', True))
+        self.unlimited = self.interactive and self.duration == 0.
+        self.arena = np.asarray(rospy.get_param('~arena_half_extents', [1.2, 1.4]), dtype=float)
         self.ready_timeout = float(rospy.get_param('~ready_timeout_wall_s', 120.))
-        if (self.scene not in ('empty', 'arm_crossing', 'navigation_arm_crossing', 'navigation_arm_enter_blind')
-                or self.factor not in (.5, 1.) or not 0 < self.duration <= 120):
+        if (self.scene not in ('empty', 'arm_crossing', 'navigation_arm_crossing', 'navigation_arm_enter_blind', 'rviz_crossing')
+                or self.factor not in (.5, 1.) or not (self.unlimited or 0 < self.duration <= 120)
+                or self.arena.shape != (2,) or not np.isfinite(self.arena).all()
+                or np.any(self.arena < 1.) or np.any(self.arena > 4.)):
             raise ValueError('invalid scene, duration or realtime_factor')
         self.goal = np.asarray(rospy.get_param('~goal', []), dtype=float)
         if self.goal.shape not in ((0,), (3,)) or not np.isfinite(self.goal).all():
@@ -218,11 +230,13 @@ class StandbySimulator:
         self.model = PiperArmModel.from_parameters(rospy.get_param('/remani_planner_node'))
         self.model.lower[5] = max(self.model.lower[5], -.35); self.model.upper[5] = min(self.model.upper[5], .35)
         self.plant = Plant(self.model, rospy.get_param('~base_limits'),
-                           rospy.get_param('~arm_velocity'), rospy.get_param('~arm_acceleration'))
+                           rospy.get_param('~arm_velocity'), rospy.get_param('~arm_acceleration'),
+                           initial_q=rospy.get_param('~initial_arm', Q_START.tolist()))
+        self.initial_arm = self.plant.state[5:11].copy()
         self.lock = threading.Lock(); self.t = 0.; self.start_time = None; self.start_requested = False
         # Save actual measured states; never attach an old stamp to the current state.
         self.measurements = deque(maxlen=1+int(round(MEASUREMENT_DELAY/STEP)))
-        self.base_target = np.zeros(2); self.joint_target = Q_START.copy()
+        self.base_target = np.zeros(2); self.joint_target = self.initial_arm.copy()
         self.base_stamp = self.joint_stamp = -1e9
         self.command_counts = dict(base=0, arm=0, rejected=0)
         self.clock = rospy.Publisher('/clock', Clock, queue_size=2)
@@ -237,20 +251,34 @@ class StandbySimulator:
         rospy.Subscriber('/sim/cmd_vel', Twist, self.on_base, queue_size=1)
         rospy.Subscriber('/sim/joint_ctrl_single', JointState, self.on_arm, queue_size=1)
         rospy.Subscriber('/sim/start', Bool, self.on_start, queue_size=1)
-        offset = np.asarray(rospy.get_param('~lidar_offset', [.28, 0., .002]), dtype=float)
-        if offset.shape != (3,) or not np.isfinite(offset).all(): raise ValueError('invalid lidar offset')
-        self.lidar_offset = offset
+        offset = rospy.get_param('~lidar_offset', None)
+        if offset is None:
+            offset = [rospy.get_param('/remani_planner_node/grid_map/lidar_offset_' + axis) for axis in 'xyz']
+        self.lidar_offset = np.asarray(offset, dtype=float)
+        # Old recorded trials supplied no mounting angles and assumed a level LiDAR.
+        self.lidar_rpy_deg = np.asarray(rospy.get_param('/remani_lidar_mount/rpy_deg', [0., 0., 0.]), dtype=float)
+        for value in (self.lidar_offset, self.lidar_rpy_deg):
+            if value.shape != (3,) or not np.isfinite(value).all():
+                raise ValueError('expected three finite lidar offsets and mount angles')
+        mount_quaternion = quaternion_from_euler(*np.deg2rad(self.lidar_rpy_deg))
+        self.base_from_lidar = quaternion_matrix(mount_quaternion)[:3, :3]
         transforms = []
-        for parent, child, xyz in [('world', 'odom', [0., 0., 0.]), ('base_link', 'livox_frame', offset)]:
-            transform = TransformStamped(); transform.header.frame_id = parent; transform.child_frame_id = child
-            transform.transform.translation.x, transform.transform.translation.y, transform.transform.translation.z = xyz
-            transform.transform.rotation.w = 1.; transforms.append(transform)
+        for parent, child, xyz, quaternion in (
+                ('world', 'odom', [0., 0., 0.], [0., 0., 0., 1.]),
+                ('base_link', 'livox_frame', self.lidar_offset, mount_quaternion)):
+            transform = TransformStamped()
+            transform.header.frame_id, transform.child_frame_id = parent, child
+            translation, rotation = transform.transform.translation, transform.transform.rotation
+            translation.x, translation.y, translation.z = xyz
+            rotation.x, rotation.y, rotation.z, rotation.w = quaternion
+            transforms.append(transform)
         self.static_tf.sendTransform(transforms)
         # Known complete static-map prior, not a claim of current sensor visibility.
         # Live wall returns below are visibility-filtered; truth uses full walls.
-        self.static_points = np.array([(x, y, z) for x in np.arange(-1.2, 1.201, .08)
-            for y in (-1.4, 1.4) for z in np.arange(.1, 1.61, .12)]+
-            [(x, y, z) for x in (-1.2, 1.2) for y in np.arange(-1.4, 1.401, .08)
+        hx, hy = self.arena
+        self.static_points = np.array([(x, y, z) for x in np.arange(-hx, hx+.001, .08)
+            for y in (-hy, hy) for z in np.arange(.1, 1.61, .12)]+
+            [(x, y, z) for x in (-hx, hx) for y in np.arange(-hy, hy+.001, .08)
              for z in np.arange(.1, 1.61, .12)], dtype=np.float32)
         self.streams = [(self.out/(name+'.csv')).open('w', buffering=1)
                         for name in ('state', 'obstacles', 'sensor_visibility')]
@@ -307,7 +335,7 @@ class StandbySimulator:
 
     def audit(self, elapsed, actor, ddq):
         z = self.plant.state; spheres = self.model.body_spheres(z[5:11], z[:3])
-        wall_gap = float(np.min(np.minimum(1.2-np.abs(spheres[:, 0]), 1.4-np.abs(spheres[:, 1]))-spheres[:, 3]))
+        wall_gap = float(np.min(np.minimum(self.arena[0]-np.abs(spheres[:, 0]), self.arena[1]-np.abs(spheres[:, 1]))-spheres[:, 3]))
         external = min(wall_gap, cylinder_gap(spheres, actor)); check = self.model.check(z[5:11], z[11:17], ddq)
         configuration = min(check['min_self_gap'], check['min_base_arm_gap'], check['min_ground_gap'])
         self.minimum_external = min(self.minimum_external, external); self.minimum_configuration = min(self.minimum_configuration, configuration)
@@ -329,7 +357,7 @@ class StandbySimulator:
         self.base_path += float(np.linalg.norm(z[:2]-self.last_record[:2]))
         delta_yaw = math.atan2(math.sin(z[2]-self.last_record[2]), math.cos(z[2]-self.last_record[2]))
         self.yaw_path += abs(delta_yaw); self.max_yaw = max(self.max_yaw, abs(z[2]))
-        self.max_arm = max(self.max_arm, float(np.max(np.abs(z[5:11]-Q_START))))
+        self.max_arm = max(self.max_arm, float(np.max(np.abs(z[5:11]-self.initial_arm))))
         self.last_record = z.copy(); self.samples += 1
 
     def run(self):
@@ -357,20 +385,22 @@ class StandbySimulator:
                             Header(stamp=measured_stamp, frame_id='world'), self.static_points))
                         self.static_sent = True
                     local, visibility = sensor_cloud(self.static_points, measured_actor, measured_z,
-                        self.lidar_offset, self.base_z, self.sensor_model)
+                        self.lidar_offset, self.base_z, self.sensor_model, self.base_from_lidar)
                     visibility.update(t=None if self.start_time is None else measured_t-self.start_time,
                         publish_t=None if self.start_time is None else self.t-self.start_time,
                         stamp_ros_s=1000.+measured_t)
-                    if self.visibility_csv is None:
+                    if self.record_enabled and self.visibility_csv is None:
                         self.visibility_csv = csv.DictWriter(self.streams[2], fieldnames=list(visibility))
                         self.visibility_csv.writeheader()
-                    self.visibility_csv.writerow(visibility)
+                    if self.record_enabled:
+                        self.visibility_csv.writerow(visibility)
                     self.cloud.publish(point_cloud2.create_cloud_xyz32(Header(stamp=measured_stamp, frame_id='livox_frame'), local))
                 external, configuration, failure = self.audit(elapsed, actor, ddq)
-                if self.start_time is not None and (tick % 4 == 0 or failure or elapsed >= self.duration):
+                if self.record_enabled and self.start_time is not None and (tick % 4 == 0 or failure or
+                        (not self.unlimited and elapsed >= self.duration)):
                     self.record(elapsed, actor, external, configuration, command)
                 if failure: reason = failure; break
-                if self.start_time is not None and elapsed >= self.duration: reason = 'completed'; break
+                if self.start_time is not None and not self.unlimited and elapsed >= self.duration: reason = 'completed'; break
                 if self.start_time is None and time.monotonic()-wall_start > self.ready_timeout:
                     reason = 'readiness_timeout'; break
                 time.sleep(max(0., wall_start+self.t/self.factor-time.monotonic()))
@@ -388,7 +418,7 @@ class StandbySimulator:
                 integration_step_s=STEP, measurement_delay_s=MEASUREMENT_DELAY,
                 command_watchdog_s=COMMAND_WATCHDOG,
                 sensor_model=self.sensor_model, base_link_ground_z_m=self.base_z,
-                base_to_lidar_xyz_m=self.lidar_offset.tolist(),
+                base_to_lidar_xyz_m=self.lidar_offset.tolist(), base_to_lidar_rpy_deg=self.lidar_rpy_deg.tolist(),
                 lidar_ground_z_m=self.base_z+float(self.lidar_offset[2]),
                 static_map_is_complete_known_prior=True,
                 sensing_scope='sampled surfaces; mid360 adds geometric FOV/minimum range and finite-cylinder occlusion; '
@@ -399,7 +429,7 @@ class StandbySimulator:
                 max_base_displacement_m=self.max_base_displacement, base_path_length_m=self.base_path,
                 max_base_yaw_change_rad=self.max_yaw, base_cumulative_turn_rad=self.yaw_path,
                 final_base_error_m=float(np.linalg.norm(z[:2])), max_arm_change_deg=math.degrees(self.max_arm),
-                final_arm_error_deg=float(np.rad2deg(np.max(np.abs(z[5:11]-Q_START)))), final_state=z.tolist(),
+                final_arm_error_deg=float(np.rad2deg(np.max(np.abs(z[5:11]-self.initial_arm)))), final_state=z.tolist(),
                 scope='independent 5ms numerical plant; sphere/cylinder truth and current local model; no mesh or hardware certification')
             if len(self.goal):
                 result.update(navigation_goal=self.goal.tolist(),

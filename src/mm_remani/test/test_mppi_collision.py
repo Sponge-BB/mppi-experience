@@ -79,7 +79,7 @@ class CollisionTests(unittest.TestCase):
     def test_same_goal_real_failures_still_request_navigation_recovery(self):
         for reason in ('no_feasible_candidate', 'command_hold_or_braking_rejected_by_latest_state_or_map',
                        'arm_target_exceeds_current_feedback_lead', 'invalid_selected_arm_target',
-                       'native_progress_stale', 'native_progress_stale_during_plan',
+                       'invalid_native_progress', 'native_progress_reversed',
                        'arm_stop_latched', 'feedback_invalidated_during_plan',
                        'joint_feedback_outside_limits', 'native_world_odom_alignment_changed',
                        'unexpected_error'):
@@ -95,6 +95,8 @@ class CollisionTests(unittest.TestCase):
 
     def test_transient_rejections_stop_without_setting_or_clearing_an_existing_fault(self):
         reasons = ('planning_deadline_exceeded', 'delivery_deadline_exceeded',
+                   'native_progress_stale', 'native_progress_stale_during_plan',
+                   'native_progress_stale_before_delivery',
                    'collision_snapshot_unavailable', 'collision_snapshot_expired_during_plan',
                    'state_feedback_stale', 'feedback_expired_during_plan',
                    'inputs_expired_before_delivery', 'waiting_explicit_arm_enable_or_normal_status')
@@ -213,10 +215,11 @@ class CollisionTests(unittest.TestCase):
             checked_first_step(self.kernel, self.state.copy(), np.zeros(8), snapshot, 100.)
         self.assertGreaterEqual(snapshot.times.max(), 100.30-1e-9)
 
-    def test_real_launch_nominal_pose_has_eight_dimensional_candidates(self):
+    def test_real_launch_recovery_retains_eight_dimensional_candidates(self):
         model, kernel, q, state = self.model, self.kernel, self.q, self.state.copy()
         self.assertEqual(len(model.fixed_spheres), 47)
         reference = np.zeros((2, 4))
+        reference[:, 0] = .03  # Require recovery; settled clear holds need no search.
         snapshot = Snapshot.decode(wire(shape=(20, 20, 20), resolution=.2,
                                         origin=(-2., -2., -.2), value=5.))
         result, info = kernel.plan(state, reference, q, snapshot, 100.)

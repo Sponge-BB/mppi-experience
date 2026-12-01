@@ -1,0 +1,513 @@
+{
+  "definitions": {
+    "time": "Seconds from auto_goal. First observed scene goal confirmation, first physical violation, or timeout ends the window.",
+    "safety": "Signed sphere-to-solid-box surface gap. Environment also includes walls. Negative for physical overlap.",
+    "sampling": "state and obstacle CSV samples, plus exact first violation gaps if available; no interpolation of unlogged motion.",
+    "lateral": "Perpendicular distance from initial base-to-goal line; yaw unwrapped relative to initial heading.",
+    "stop": "Duration between adjacent samples with |v|<0.025 m/s AND |w|<0.05 rad/s. Totals exclude post-arrival. Also reports overlap with actor presence.",
+    "reverse": "Integral of max(-measured longitudinal v,0) over samples before goal/violation/cutoff, metres.",
+    "execution": "Counts are samples on recorded topics; MPPI counts and reported cycle p95 cover logged obstacle presence. Publisher counts cover goal through cutoff.",
+    "after_exit": "First logged sample after the last actor disappears. Excess = driven distance minus reduction of Euclidean distance to goal. Valid for monitored partial paths and arrivals. Null if final departure is not observed before cutoff (all three actors required in sequence).",
+    "reference": "Paths plotted from native_trajectory ADD polynomial messages. Distance to reference is from measured base position to nearest sampled (approximately 0.04 s apart) XY point until next reference or cutoff, without time/phase alignment. execution_reference is a publication monitor of /planning/trajectory; its times are distinct published routes. Controller acknowledgement is recorded separately in the RViz replay using controller_progress."
+  },
+  "trials": [
+    {
+      "label": "原生 REMANI",
+      "run_directory": "/home/h/remani_ws/outputs/dynamic_compare_20261125/baseline/current-native/headon",
+      "scene": "straight_oncoming_pass",
+      "group": "native",
+      "recorded_result_reason": "completed",
+      "outcome": "到达",
+      "goal_pose": [
+        3.0,
+        0.0,
+        0.0
+      ],
+      "first_scene_goal_confirmed_after_goal_s": 17.565000001000044,
+      "first_planner_finish_after_goal_s": 16.81000000100005,
+      "window_end_after_goal_s": 17.565000001000044,
+      "first_violation_after_goal_s": null,
+      "first_violation_reason": null,
+      "first_violation_actor_gaps_m": null,
+      "goal_error_at_window_end_m": 0.010734610733171834,
+      "before_goal_or_cutoff_path_m": 3.010734610733172,
+      "initial_goal_distance_m": 3.0,
+      "reverse_distance_m": 0.0,
+      "last_actor_gone_after_goal_s": null,
+      "path_after_last_actor_gone_m": null,
+      "goal_distance_when_last_actor_gone_m": null,
+      "extra_path_after_last_actor_gone_m": null,
+      "actors": {
+        "1": {
+          "first_after_goal_s": 3.9650000010000213,
+          "last_after_goal_s": 17.565000001000023,
+          "first_center_m": [
+            2.9752729243466067,
+            0.515,
+            0.78
+          ],
+          "last_center_m": [
+            0.7992729243466066,
+            0.515,
+            0.78
+          ],
+          "size_m": [
+            0.32,
+            0.32,
+            1.56
+          ],
+          "initial_velocity_mps": [
+            -0.16,
+            0.0,
+            0.0
+          ],
+          "observed_horizontal_path_m": 2.176,
+          "min_base_gap_m": 0.047216410775990106,
+          "min_arm_gap_m": 0.26180089992238587
+        },
+        "2": {
+          "first_after_goal_s": 3.9650000010000213,
+          "last_after_goal_s": 17.565000001000023,
+          "first_center_m": [
+            3.615272924346607,
+            1.12,
+            0.78
+          ],
+          "last_center_m": [
+            1.4392729243466067,
+            1.12,
+            0.78
+          ],
+          "size_m": [
+            0.32,
+            0.32,
+            1.56
+          ],
+          "initial_velocity_mps": [
+            -0.16,
+            0.0,
+            0.0
+          ],
+          "observed_horizontal_path_m": 2.176,
+          "min_base_gap_m": 0.6522164107759901,
+          "min_arm_gap_m": 0.8761440807092229
+        }
+      },
+      "extra_path_over_initial_distance_m": 0.010734610733171834,
+      "max_abs_lateral_m": 0.0,
+      "max_abs_yaw_change_deg": 0.0,
+      "min_base_actor_gap_m": 0.047216410775990106,
+      "min_arm_actor_gap_m": 0.26180089992238587,
+      "min_robot_actor_gap_m": 0.047216410775990106,
+      "min_robot_actor_gap_after_goal_s": 9.515000001000022,
+      "min_robot_environment_gap_m": 0.047216410775990106,
+      "obstacle_appearance_after_goal_s": 3.9650000010000213,
+      "first_visible_actor_points_after_goal_s": 4.045000001000062,
+      "obstacle_sample_ranges_after_goal_s": [
+        [
+          3.9650000010000213,
+          17.565000001000023
+        ]
+      ],
+      "command_publisher_sample_counts": {
+        "issued_base": {
+          "/native_execution": 160
+        },
+        "issued_arm": {
+          "/native_execution": 110
+        }
+      },
+      "mppi_state_sample_counts_before_goal_or_cutoff": {},
+      "mppi_delivered_crossing_selections_before_goal_or_cutoff": {},
+      "mppi_encounter_state_sample_counts": {},
+      "mppi_encounter_delivered_mode_sample_counts": {},
+      "mppi_encounter_reported_cycle_ms_p95": null,
+      "near_stop_after_appearance_total_s": 0.6000000000000014,
+      "longest_near_stop_after_appearance_s": 0.6000000000000014,
+      "near_stop_while_actor_present_total_s": 0.6000000000000014,
+      "near_stop_ranges_after_goal_s": [
+        [
+          16.96500000100002,
+          17.565000001000023
+        ]
+      ],
+      "max_joint_change_from_obstacle_appearance_deg": 12.835455309517238,
+      "min_measured_v_after_appearance_mps": 0.00010328812413675737,
+      "reference_publications": [
+        {
+          "after_goal_s": 0.3250000010000349,
+          "pieces": 1,
+          "length_m": 3.0000000000000333,
+          "lateral_min_m": 0.0,
+          "lateral_max_m": 0.0,
+          "median_measured_distance_to_sampled_reference_m": 0.0016933022728341934,
+          "p95_measured_distance_to_sampled_reference_m": 0.00444579622754815
+        }
+      ],
+      "execution_reference_published_times_after_goal_s": [
+        0.3250000010000349
+      ]
+    },
+    {
+      "label": "当前 MPPI",
+      "run_directory": "/home/h/remani_ws/outputs/dynamic_compare_20261125/rviz_runs/current/headon",
+      "scene": "straight_oncoming_pass",
+      "group": "mppi_arm",
+      "recorded_result_reason": "completed",
+      "outcome": "到达",
+      "goal_pose": [
+        3.0,
+        0.0,
+        0.0
+      ],
+      "first_scene_goal_confirmed_after_goal_s": 18.12500000099999,
+      "first_planner_finish_after_goal_s": 17.470000000000027,
+      "window_end_after_goal_s": 18.12500000099999,
+      "first_violation_after_goal_s": null,
+      "first_violation_reason": null,
+      "first_violation_actor_gaps_m": null,
+      "goal_error_at_window_end_m": 0.02115605955701265,
+      "before_goal_or_cutoff_path_m": 3.021829679804341,
+      "initial_goal_distance_m": 3.0,
+      "reverse_distance_m": 0.0,
+      "last_actor_gone_after_goal_s": null,
+      "path_after_last_actor_gone_m": null,
+      "goal_distance_when_last_actor_gone_m": null,
+      "extra_path_after_last_actor_gone_m": null,
+      "actors": {
+        "1": {
+          "first_after_goal_s": 4.025000001000035,
+          "last_after_goal_s": 18.125000001000032,
+          "first_center_m": [
+            2.9759743651685993,
+            0.515,
+            0.78
+          ],
+          "last_center_m": [
+            0.719974365168599,
+            0.515,
+            0.78
+          ],
+          "size_m": [
+            0.32,
+            0.32,
+            1.56
+          ],
+          "initial_velocity_mps": [
+            -0.16,
+            0.0,
+            0.0
+          ],
+          "observed_horizontal_path_m": 2.2560000000000002,
+          "min_base_gap_m": 0.04121233331418435,
+          "min_arm_gap_m": 0.3035963754676442
+        },
+        "2": {
+          "first_after_goal_s": 4.025000001000035,
+          "last_after_goal_s": 18.125000001000032,
+          "first_center_m": [
+            3.6159743651685994,
+            1.12,
+            0.78
+          ],
+          "last_center_m": [
+            1.3599743651685992,
+            1.12,
+            0.78
+          ],
+          "size_m": [
+            0.32,
+            0.32,
+            1.56
+          ],
+          "initial_velocity_mps": [
+            -0.16,
+            0.0,
+            0.0
+          ],
+          "observed_horizontal_path_m": 2.2560000000000002,
+          "min_base_gap_m": 0.6523320333446415,
+          "min_arm_gap_m": 0.9122860500735792
+        }
+      },
+      "extra_path_over_initial_distance_m": 0.02182967980434114,
+      "max_abs_lateral_m": 0.016631691780397535,
+      "max_abs_yaw_change_deg": 2.777429077987031,
+      "min_base_actor_gap_m": 0.04121233331418435,
+      "min_arm_actor_gap_m": 0.3035963754676442,
+      "min_robot_actor_gap_m": 0.04121233331418435,
+      "min_robot_actor_gap_after_goal_s": 11.825000001000035,
+      "min_robot_environment_gap_m": 0.04121233331418435,
+      "obstacle_appearance_after_goal_s": 4.02500000100008,
+      "first_visible_actor_points_after_goal_s": 4.105000001000008,
+      "obstacle_sample_ranges_after_goal_s": [
+        [
+          4.025000001000035,
+          18.125000001000032
+        ]
+      ],
+      "command_publisher_sample_counts": {
+        "issued_base": {
+          "/whole_body_mppi": 119
+        },
+        "issued_arm": {
+          "/whole_body_mppi": 116
+        }
+      },
+      "mppi_state_sample_counts_before_goal_or_cutoff": {
+        "command_delivered": 117,
+        "reference_changed_during_plan": 3
+      },
+      "mppi_delivered_crossing_selections_before_goal_or_cutoff": {},
+      "mppi_encounter_state_sample_counts": {
+        "command_delivered": 92,
+        "reference_changed_during_plan": 2
+      },
+      "mppi_encounter_delivered_mode_sample_counts": {
+        "nominal": 46,
+        "arm_only": 41,
+        "whole_body_fallback": 1,
+        "standby_extension": 2,
+        "standby_hold": 2
+      },
+      "mppi_encounter_reported_cycle_ms_p95": 73.63999999999999,
+      "near_stop_after_appearance_total_s": 0.44999999999999574,
+      "longest_near_stop_after_appearance_s": 0.44999999999999574,
+      "near_stop_while_actor_present_total_s": 0.44999999999999574,
+      "near_stop_ranges_after_goal_s": [
+        [
+          17.675000001000036,
+          18.125000001000032
+        ]
+      ],
+      "max_joint_change_from_obstacle_appearance_deg": 5.563923751034161,
+      "min_measured_v_after_appearance_mps": 0.00042742043518793313,
+      "reference_publications": [
+        {
+          "after_goal_s": 0.32000000100003945,
+          "pieces": 1,
+          "length_m": 3.0000000000000124,
+          "lateral_min_m": 0.0,
+          "lateral_max_m": 0.0,
+          "median_measured_distance_to_sampled_reference_m": 0.001341631463566459,
+          "p95_measured_distance_to_sampled_reference_m": 0.003998344149012117
+        },
+        {
+          "after_goal_s": 6.915000001000067,
+          "pieces": 1,
+          "length_m": 1.7279336234331573,
+          "lateral_min_m": -0.014042398595833238,
+          "lateral_max_m": 0.002354810310759599,
+          "median_measured_distance_to_sampled_reference_m": 0.002504455667189285,
+          "p95_measured_distance_to_sampled_reference_m": 0.02115073149237571
+        }
+      ],
+      "execution_reference_published_times_after_goal_s": [
+        0.32000000100003945,
+        6.920000001000062
+      ]
+    },
+    {
+      "label": "候选 v3",
+      "run_directory": "/home/h/remani_ws/outputs/dynamic_compare_20261125/runs/headon-v3-r1",
+      "scene": "straight_oncoming_pass",
+      "group": "mppi_arm",
+      "recorded_result_reason": "completed",
+      "outcome": "到达",
+      "goal_pose": [
+        3.0,
+        0.0,
+        0.0
+      ],
+      "first_scene_goal_confirmed_after_goal_s": 29.590000000000032,
+      "first_planner_finish_after_goal_s": 28.870000000000005,
+      "window_end_after_goal_s": 29.590000000000032,
+      "first_violation_after_goal_s": null,
+      "first_violation_reason": null,
+      "first_violation_actor_gaps_m": null,
+      "goal_error_at_window_end_m": 0.014292830873196568,
+      "before_goal_or_cutoff_path_m": 3.0143093751274623,
+      "initial_goal_distance_m": 3.0,
+      "reverse_distance_m": 0.0,
+      "last_actor_gone_after_goal_s": null,
+      "path_after_last_actor_gone_m": null,
+      "goal_distance_when_last_actor_gone_m": null,
+      "extra_path_after_last_actor_gone_m": null,
+      "actors": {
+        "1": {
+          "first_after_goal_s": 4.0899999999999865,
+          "last_after_goal_s": 29.58999999999999,
+          "first_center_m": [
+            2.9770302495050274,
+            0.515,
+            0.78
+          ],
+          "last_center_m": [
+            -1.1029697504949736,
+            0.515,
+            0.78
+          ],
+          "size_m": [
+            0.32,
+            0.32,
+            1.56
+          ],
+          "initial_velocity_mps": [
+            -0.16,
+            0.0,
+            0.0
+          ],
+          "observed_horizontal_path_m": 4.080000000000001,
+          "min_base_gap_m": 0.04657397693319017,
+          "min_arm_gap_m": 0.3201693945665848
+        },
+        "2": {
+          "first_after_goal_s": 4.0899999999999865,
+          "last_after_goal_s": 29.58999999999999,
+          "first_center_m": [
+            3.6170302495050275,
+            1.12,
+            0.78
+          ],
+          "last_center_m": [
+            -0.46296975049497346,
+            1.12,
+            0.78
+          ],
+          "size_m": [
+            0.32,
+            0.32,
+            1.56
+          ],
+          "initial_velocity_mps": [
+            -0.16,
+            0.0,
+            0.0
+          ],
+          "observed_horizontal_path_m": 4.080000000000001,
+          "min_base_gap_m": 0.6515739769331902,
+          "min_arm_gap_m": 0.9251693945665848
+        }
+      },
+      "extra_path_over_initial_distance_m": 0.014309375127462332,
+      "max_abs_lateral_m": 0.002791526627919866,
+      "max_abs_yaw_change_deg": 1.4199064481687638,
+      "min_base_actor_gap_m": 0.04657397693319017,
+      "min_arm_actor_gap_m": 0.3201693945665848,
+      "min_robot_actor_gap_m": 0.04657397693319017,
+      "min_robot_actor_gap_after_goal_s": 13.039999999999987,
+      "min_robot_environment_gap_m": 0.04657397693319017,
+      "obstacle_appearance_after_goal_s": 4.090000000000032,
+      "first_visible_actor_points_after_goal_s": 4.169999999999959,
+      "obstacle_sample_ranges_after_goal_s": [
+        [
+          4.0899999999999865,
+          29.58999999999999
+        ]
+      ],
+      "command_publisher_sample_counts": {
+        "issued_base": {
+          "/whole_body_mppi": 196
+        },
+        "issued_arm": {
+          "/whole_body_mppi": 132
+        }
+      },
+      "mppi_state_sample_counts_before_goal_or_cutoff": {
+        "command_delivered": 129,
+        "reference_changed_during_plan": 4,
+        "no_feasible_candidate": 14,
+        "native_reference_cancelled": 44,
+        "braking_for_new_obstacle_scan": 3,
+        "obstacle_forecast_too_short_for_braking": 3
+      },
+      "mppi_delivered_crossing_selections_before_goal_or_cutoff": {},
+      "mppi_encounter_state_sample_counts": {
+        "command_delivered": 102,
+        "reference_changed_during_plan": 4,
+        "no_feasible_candidate": 14,
+        "native_reference_cancelled": 44,
+        "braking_for_new_obstacle_scan": 3,
+        "obstacle_forecast_too_short_for_braking": 3
+      },
+      "mppi_encounter_delivered_mode_sample_counts": {
+        "nominal": 74,
+        "arm_only": 20,
+        "whole_body_fallback": 2,
+        "reference_wait_hold": 1,
+        "standby_extension": 2,
+        "standby_hold": 3
+      },
+      "mppi_encounter_reported_cycle_ms_p95": 62.25599999999998,
+      "near_stop_after_appearance_total_s": 9.600000000000001,
+      "longest_near_stop_after_appearance_s": 9.05,
+      "near_stop_while_actor_present_total_s": 9.600000000000001,
+      "near_stop_ranges_after_goal_s": [
+        [
+          10.139999999999986,
+          19.189999999999987
+        ],
+        [
+          29.03999999999999,
+          29.58999999999999
+        ]
+      ],
+      "max_joint_change_from_obstacle_appearance_deg": 0.5603752810402849,
+      "min_measured_v_after_appearance_mps": 3.400563101612644e-35,
+      "reference_publications": [
+        {
+          "after_goal_s": 0.40999999899997874,
+          "pieces": 1,
+          "length_m": 3.000000000000021,
+          "lateral_min_m": 0.0,
+          "lateral_max_m": 0.0,
+          "median_measured_distance_to_sampled_reference_m": 0.0014977294443520377,
+          "p95_measured_distance_to_sampled_reference_m": 0.004172200711655971
+        },
+        {
+          "after_goal_s": 7.220000000000027,
+          "pieces": 1,
+          "length_m": 1.7305640715364563,
+          "lateral_min_m": -0.012741030033494936,
+          "lateral_max_m": 7.220273598245483e-06,
+          "median_measured_distance_to_sampled_reference_m": 0.0020372050459143308,
+          "p95_measured_distance_to_sampled_reference_m": 0.004460129440905071
+        },
+        {
+          "after_goal_s": 16.49000000000001,
+          "pieces": 1,
+          "length_m": 1.2387060589931715,
+          "lateral_min_m": -0.0022682497201416216,
+          "lateral_max_m": 4.119968255444917e-18,
+          "median_measured_distance_to_sampled_reference_m": 1.0842021724855044e-17,
+          "p95_measured_distance_to_sampled_reference_m": 1.0842021724855044e-17
+        },
+        {
+          "after_goal_s": 17.019999998999992,
+          "pieces": 1,
+          "length_m": 1.2387057930353211,
+          "lateral_min_m": -0.0022024500827098727,
+          "lateral_max_m": -1.951563910473908e-18,
+          "median_measured_distance_to_sampled_reference_m": 0.0,
+          "p95_measured_distance_to_sampled_reference_m": 0.0008131935563430747
+        },
+        {
+          "after_goal_s": 19.434999998999956,
+          "pieces": 1,
+          "length_m": 1.1934998010854974,
+          "lateral_min_m": -0.002395989988253815,
+          "lateral_max_m": 7.37257477290143e-18,
+          "median_measured_distance_to_sampled_reference_m": 0.0012722802750577454,
+          "p95_measured_distance_to_sampled_reference_m": 0.014279694855405851
+        }
+      ],
+      "execution_reference_published_times_after_goal_s": [
+        0.40999999899997874,
+        7.225000000000023,
+        16.49000000000001,
+        17.019999998999992,
+        19.43999999899995
+      ]
+    }
+  ]
+}

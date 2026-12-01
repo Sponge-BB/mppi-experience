@@ -171,8 +171,8 @@ int KinoAstar::KinoAstarSearchAndGetSimplePath(const Eigen::VectorXd &start_pos,
   sdf_map_->resetAstarBuffer();
   bool sample_succ;
   
-  if(has_path_){
-    getKinoNode();
+  if(has_path_) getKinoNode();
+  if(has_path_ && !flat_trajs_.empty()){
     double basetime = 0.0;
     int piece_singul_num = flat_trajs_.size();
     std::vector<Eigen::VectorXd> pieceTimes;
@@ -264,6 +264,20 @@ int KinoAstar::KinoAstarSearchAndGetSimplePath(const Eigen::VectorXd &start_pos,
         yaw_list_container, t_list_container);
   }
 
+  if (!sample_succ || singul_container.empty())
+    return KinoAstar::NO_PATH;
+  // The optimizer keeps the starting velocity for a moving base. Pairing it
+  // with the opposite gear would rotate the requested body heading by pi.
+  if (start_singul != 0 && singul_container.front() != start_singul) {
+    ROS_WARN_THROTTLE(0.5, "[KinoAstar] Reject discontinuous start gear (moving=%d first=%d).",
+                      start_singul, singul_container.front());
+    simple_path_container.clear();
+    yaw_list_container.clear();
+    singul_container.clear();
+    t_list_container.clear();
+    return KinoAstar::START_GEAR_CONFLICT;
+  }
+
   double path_length = 0.0, length_temp;
   bool achieve_hori = false;
   for(unsigned int trajid = 0; trajid < simple_path_container.size(); ++trajid){
@@ -287,12 +301,7 @@ int KinoAstar::KinoAstarSearchAndGetSimplePath(const Eigen::VectorXd &start_pos,
     }
     if(achieve_hori) break;
   }
-  if(sample_succ){
-    if(achieve_hori) return KinoAstar::REACH_HORIZON;
-    else return KinoAstar::REACH_END;
-  }else{
-    return KinoAstar::NO_PATH;
-  }
+  return achieve_hori ? KinoAstar::REACH_HORIZON : KinoAstar::REACH_END;
 }
 
 void KinoAstar::visPath(std::vector<std::vector<Eigen::Vector3d>> path, bool pt){
@@ -823,7 +832,11 @@ void KinoAstar::stateTransit(const Eigen::Vector3d &state0, const Eigen::Vector2
 
 void KinoAstar::getKinoNode(){
   getSampleTrajs();
-  if(has_path_) getTrajsWithTime();
+  if(has_path_ && sample_trajs_.size() >= 2) getTrajsWithTime();
+  if (flat_trajs_.empty()) {
+    has_path_ = false;
+    ROS_WARN_THROTTLE(1., "[KinoAstar] No timed base segment; try the existing whole-body fallback.");
+  }
 }
 
 void KinoAstar::simplifyRoute(const std::vector<Eigen::Vector3d> &node_path, 

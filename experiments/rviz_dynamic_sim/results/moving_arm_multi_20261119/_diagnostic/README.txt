@@ -1,0 +1,1 @@
+冻结语义核对用。本次中间实现仍转发后台 REMANI 的撤销，故不计入正式对照。源文件 SHA256 0aadf89d58537e63fa757af2cd54ced4abbec31c46dfc4ff4b9b6bd40b1c6661

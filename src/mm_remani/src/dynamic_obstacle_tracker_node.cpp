@@ -36,12 +36,6 @@ namespace mm_remani
 namespace
 {
 
-struct ClusterDetection
-{
-  DynamicDetection tracking_detection;
-  std::vector<Eigen::Vector3f> points;
-};
-
 std::string qualificationSummary(
     const std::vector<MotionQualificationDiagnostic> &diagnostics)
 {
@@ -134,6 +128,7 @@ public:
   {
     private_nh_.param("input_topic", input_topic_,
                       std::string("/velodyne_points"));
+    private_nh_.param("group_pedestrian_motion", group_pedestrian_motion_, false);
     private_nh_.param("static_map_topic", static_map_topic_,
                       std::string("/map_generator/global_cloud"));
     private_nh_.param("output_topic", output_topic_,
@@ -162,6 +157,8 @@ public:
     private_nh_.param("surface_diagnostics", surface_diagnostics_, false);
     private_nh_.param("maximum_residual_points",
                       maximum_residual_points_, 4000);
+    private_nh_.param("residual_overflow_history_s",
+                      residual_overflow_history_s_, 0.0);
     private_nh_.param("maximum_output_points",
                       maximum_output_points_, 240);
     private_nh_.param("motion_center_trim_fraction",
@@ -181,7 +178,7 @@ public:
         "motion_center_minimum_stable_core_points",
         stable_motion_center_parameters_.minimum_stable_core_points, 8);
 
-    DynamicObstacleTrackerCore::Parameters tracker_parameters;
+    auto &tracker_parameters = tracker_parameters_;
     tracker_parameters.collect_surface_diagnostics = surface_diagnostics_;
     private_nh_.param("association_gate",
                       tracker_parameters.association_gate, 0.75);
@@ -271,6 +268,8 @@ public:
                       128);
     private_nh_.param("maximum_missed_frames",
                       tracker_parameters.max_missed_frames, 3);
+    residual_overflow_history_s_ = std::max(
+        0.0, std::min(residual_overflow_history_s_, tracker_parameters.max_dt));
     tracker_.reset(new DynamicObstacleTrackerCore(tracker_parameters));
 
     DynamicPerceptionHealthGate::Parameters health_parameters;
@@ -308,6 +307,8 @@ public:
 
     dynamic_points_pub_ = nh_.advertise<sensor_msgs::PointCloud2>(
         output_topic_, 1);
+    map_surfaces_pub_ = nh_.advertise<sensor_msgs::PointCloud2>(
+        output_topic_ + "/map_observed_surfaces", 1);
     track_count_pub_ = private_nh_.advertise<std_msgs::Int32>(
         "confirmed_track_count", 1);
     motion_qualified_track_count_pub_ =
@@ -454,6 +455,7 @@ private:
     static_cloud_ = filtered;
     static_tree_->setInputCloud(static_cloud_);
     static_map_ready_ = true;
+    skipped_dense_scan_ = false;
     tracker_->reset();
     health_gate_->reset();
     std_msgs::Bool health_message;
@@ -564,15 +566,23 @@ private:
         residual->push_back(candidate);
     }
 
+    const double last_update = tracker_->lastStamp();
+    const double gap = message->header.stamp.toSec() - last_update;
+    const bool can_bridge = !static_map_ready_ && !require_static_map_ &&
+        health_gate_->healthy() && last_update >= 0.0 &&
+        gap > 0.0 && gap <= residual_overflow_history_s_;
     if (residual->size() >
         static_cast<std::size_t>(maximum_residual_points_))
     {
-      // This is a hard registration/filtering failure, not evidence for many
-      // independent moving objects.  Forget identities learned in the bad
-      // frame and close the output immediately.  A subsequent recovery must
-      // pass the full stable-frame warm-up again.
-      tracker_->reset(false);
-      health_gate_->invalidate();
+      // A dense scan is never a fresh motion observation. In live-only
+      // tracking, retain recent history briefly for the next real match.
+      // An overloaded registered-map residual still invalidates immediately.
+      skipped_dense_scan_ = can_bridge;
+      if (!can_bridge)
+      {
+        tracker_->reset(false);
+        health_gate_->invalidate();
+      }
       std_msgs::Bool health_message;
       health_message.data = false;
       perception_healthy_pub_.publish(health_message);
@@ -585,10 +595,19 @@ private:
       residual_count_pub_.publish(residual_count_message);
       ROS_ERROR_THROTTLE(
           1.0,
-          "[DynamicTracker] Reject residual cloud with %zu points (limit=%d). Static-map alignment/filtering is unsafe; do not label the scene dynamic.",
-          residual->size(), maximum_residual_points_);
+          "[DynamicTracker] Reject residual cloud with %zu points (limit=%d). No motion observation; %s.",
+          residual->size(), maximum_residual_points_,
+          can_bridge ? "recent history retained" : "fresh warm-up required");
       return;
     }
+    if (skipped_dense_scan_ && !can_bridge)
+    {
+      // Even when no callbacks arrived during the gap, a late good scan
+      // must start a new warm-up rather than reuse an old identity.
+      tracker_->reset(false);
+      health_gate_->invalidate();
+    }
+    skipped_dense_scan_ = false;
 
     std::vector<ClusterDetection> clusters;
     if (!residual->empty())
@@ -639,18 +658,26 @@ private:
                 &cluster.tracking_detection.motion_surface);
         cluster.tracking_detection.extent = maximum - minimum;
         cluster.tracking_detection.point_count = indices.indices.size();
+        cluster.lowest_z = minimum.z();
+        cluster.highest_z = maximum.z();
         clusters.push_back(std::move(cluster));
       }
     }
 
+    if (group_pedestrian_motion_)
+      groupPedestrianSurfaces(clusters, stable_motion_center_parameters_);
     std::vector<DynamicDetection> detections;
     detections.reserve(clusters.size());
     for (const ClusterDetection &cluster : clusters)
       detections.push_back(cluster.tracking_detection);
 
     std::vector<MotionQualificationDiagnostic> qualification_diagnostics;
-    const std::vector<TrackedDetection> tracked = tracker_->update(
+    std::vector<TrackedDetection> tracked = tracker_->update(
         detections, message->header.stamp.toSec(), &qualification_diagnostics);
+    if (group_pedestrian_motion_)
+      pedestrian_motion_.update(clusters, tracked, message->header.stamp.toSec(),
+          tracker_parameters_.max_dt, tracker_parameters_.minimum_motion_duration,
+          tracker_parameters_.velocity_deadband, tracker_parameters_.max_speed);
 
     if (surface_diagnostics_)
       for (const auto &evidence : qualification_diagnostics)
@@ -716,7 +743,11 @@ private:
     }
 
     if (publish_allowed)
-      publishDynamicPoints(message->header.stamp, clusters, tracked);
+    {
+      publishDynamicPoints(message->header.stamp, clusters, tracked, false);
+      if (map_surfaces_pub_.getNumSubscribers())
+        publishDynamicPoints(message->header.stamp, clusters, tracked, true);
+    }
 
     std_msgs::Int32 track_count_message;
     track_count_message.data = confirmed_count;
@@ -787,7 +818,8 @@ private:
   void publishDynamicPoints(
       const ros::Time &stamp,
       const std::vector<ClusterDetection> &clusters,
-      const std::vector<TrackedDetection> &tracked)
+      const std::vector<TrackedDetection> &tracked,
+      bool map_surfaces)
   {
     struct OutputPoint
     {
@@ -800,40 +832,44 @@ private:
     std::size_t total_dynamic_points = 0;
     for (const TrackedDetection &track : tracked)
     {
-      if ((track.motion_qualified || track.ever_motion_qualified) &&
+      if ((map_surfaces || track.motion_qualified || track.ever_motion_qualified) &&
           track.detection_index < clusters.size())
         total_dynamic_points +=
             clusters[track.detection_index].points.size();
     }
+    // The mapping ledger must match every raw hit in a cell. Omit all
+    // associations on overload rather than silently dropping some owners.
+    const std::size_t cap = map_surfaces ? std::min(4000, maximum_residual_points_) : maximum_output_points_;
+    const bool complete = !map_surfaces || total_dynamic_points <= cap;
     const std::size_t stride = std::max<std::size_t>(
-        1, (total_dynamic_points +
-            static_cast<std::size_t>(maximum_output_points_) - 1) /
-               static_cast<std::size_t>(maximum_output_points_));
+        1, (total_dynamic_points + cap - 1) / cap);
 
     std::vector<OutputPoint> output;
-    output.reserve(std::min(
-        total_dynamic_points,
-        static_cast<std::size_t>(maximum_output_points_)));
+    output.reserve(complete ? std::min(total_dynamic_points, cap) : 0);
     std::size_t flattened_index = 0;
     for (const TrackedDetection &track : tracked)
     {
       // Core returns only tracks matched to this frame's real detections.
       // A classification change must not erase an observed object's geometry;
       // a missing detection still emits no points and cannot refresh its age.
-      if ((!track.motion_qualified && !track.ever_motion_qualified) ||
+      if (!complete) break;
+      if ((!map_surfaces && !track.motion_qualified && !track.ever_motion_qualified) ||
           track.detection_index >= clusters.size())
         continue;
-      const Eigen::Vector3f velocity = track.velocity.cast<float>();
+      Eigen::Vector3f velocity = track.velocity.cast<float>();
+      if (map_surfaces && !track.motion_qualified)
+        velocity.setZero();
       for (const Eigen::Vector3f &point :
            clusters[track.detection_index].points)
       {
         if (flattened_index++ % stride != 0)
           continue;
-        if (output.size() >=
-            static_cast<std::size_t>(maximum_output_points_))
+        if (output.size() >= cap)
           break;
         output.push_back(OutputPoint{
-            point, velocity, static_cast<float>(track.confidence),
+            // On the map-only topic the label certifies the observed cluster
+            // membership. Only a motion-qualified track carries velocity.
+            point, velocity, map_surfaces ? 1.f : static_cast<float>(track.confidence),
             track.track_id});
       }
     }
@@ -872,7 +908,7 @@ private:
       writeValue(message.data, offset + 24, output[index].confidence);
       writeValue(message.data, offset + 28, output[index].track_id);
     }
-    dynamic_points_pub_.publish(message);
+    (map_surfaces ? map_surfaces_pub_ : dynamic_points_pub_).publish(message);
   }
 
   ros::NodeHandle nh_;
@@ -882,6 +918,7 @@ private:
   ros::Subscriber static_map_sub_;
   ros::Subscriber cloud_sub_;
   ros::Publisher dynamic_points_pub_;
+  ros::Publisher map_surfaces_pub_;
   ros::Publisher track_count_pub_;
   ros::Publisher motion_qualified_track_count_pub_;
   ros::Publisher stationary_confirmed_track_count_pub_;
@@ -918,9 +955,14 @@ private:
   int maximum_cluster_points_ = 1200;
   double maximum_cluster_extent_ = 2.20;
   int maximum_residual_points_ = 4000;
+  double residual_overflow_history_s_ = 0.0;
+  bool skipped_dense_scan_ = false;
   int maximum_output_points_ = 240;
   int maximum_healthy_motion_tracks_ = 3;
   StableMotionCenterParameters stable_motion_center_parameters_;
+  bool group_pedestrian_motion_ = false;
+  DynamicObstacleTrackerCore::Parameters tracker_parameters_;
+  PedestrianMotionTracker pedestrian_motion_;
 
   pcl::PointCloud<pcl::PointXYZ>::Ptr static_cloud_;
   pcl::KdTreeFLANN<pcl::PointXYZ>::Ptr static_tree_;

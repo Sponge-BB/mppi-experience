@@ -1,0 +1,51 @@
+{
+  "source_trial": "../multi_crossing/mppi_arm",
+  "source_files": [
+    "state.csv",
+    "obstacle_appearance.json",
+    "result.json",
+    "parameters.yaml"
+  ],
+  "method": "Start at the actual measured state at box appearance; send zero base velocity and hold the measured joint angles. Integrate the original bounded plant, move each measured box at its scenario velocity, and audit all physical spheres.",
+  "integration_s": 0.005,
+  "measured_state_offset_s": 0.0,
+  "initial_state": [
+    0.48027276890280485,
+    0.0,
+    0.0,
+    0.23701426407189982,
+    0.0,
+    0.0,
+    0.5209807817203074,
+    -1.049560221715788,
+    -3.490658503988556e-05,
+    0.9471281823945255,
+    5.235987755982989e-05,
+    0.0,
+    0.0,
+    -0.0004022927788030526,
+    5.794689617558761e-19,
+    -0.00010283027062409231,
+    0.0
+  ],
+  "base_travel_m": 0.11407726520812372,
+  "clearance_window_s": [
+    0.0,
+    7.0
+  ],
+  "contact_search_s": [
+    0.0,
+    10.0
+  ],
+  "min_whole_body_gap_by_box_m": {
+    "1": 0.2830913533014141,
+    "2": 0.2930913533014139,
+    "3": 1.282638630562503
+  },
+  "first_contact_by_box_s": {
+    "1": 8.575000000000001,
+    "2": null,
+    "3": null
+  },
+  "interpretation": "Immediate yielding clears the lateral crossing in this 7 s window. Remaining stopped then causes contact with the opposing box. This open-loop check does not establish goal-reaching feasibility."
+}

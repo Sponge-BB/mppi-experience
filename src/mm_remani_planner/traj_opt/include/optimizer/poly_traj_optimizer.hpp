@@ -107,6 +107,9 @@ namespace remani_planner
       STOP_FOR_ERROR,
       STOP_FOR_TIMEOUT
     } force_stop_type_;
+    Eigen::VectorXd last_accepted_x_;  // Empty until a successful line search in this solve.
+    bool used_timeout_iterate_ = false;
+    static double evaluateVariables(void *instance, const Eigen::VectorXd &x, Eigen::VectorXd &g);
 
     /* optimization parameters */
     double wei_obs_;                         // obstacle weight
@@ -255,10 +258,11 @@ namespace remani_planner
     bool feasibilityGradCostJoint(const Eigen::VectorXd &pos, const Eigen::VectorXd &vel, const Eigen::VectorXd &acc, 
                                   Eigen::VectorXd &gradp, Eigen::VectorXd &gradv, Eigen::VectorXd &grada,
                                   double &cost_joint_feasible);
-    bool IsTrajSafe(const SingulTrajData &traj_data);
     bool IsNotFeasibie(const SingulTrajData &traj_data, double t);
 
   public:
+    bool IsTrajSafe(const SingulTrajData &traj_data);
+    bool usedTimeoutIterate() const { return used_timeout_iterate_; }
     typedef unique_ptr<PolyTrajOptimizer> Ptr;
 
   };

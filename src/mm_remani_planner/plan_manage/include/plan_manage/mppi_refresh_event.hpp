@@ -8,13 +8,14 @@
 namespace mppi_refresh {
 struct Event {
   std::array<double, 10> data{};
+  bool armHold() const { return data[0] == 2.; }
   double goal() const { return data[2]; }
   double reference() const { return data[3]; }
   double episode() const { return data[9]; }
 };
 inline bool parse(const std::vector<double>& values, Event& output) {
   output = Event();
-  if (values.size() != 10 || values[0] != 1.) return false;
+  if (values.size() != 10 || (values[0] != 1. && values[0] != 2.)) return false;
   for (double value : values) if (!std::isfinite(value)) return false;
   for (std::size_t i=1; i<7; ++i) if (values[i] <= 0.) return false;
   if ((values[8] != 0. && values[8] != 1.) ||

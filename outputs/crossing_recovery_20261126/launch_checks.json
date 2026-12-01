@@ -1,0 +1,96 @@
+{
+  "method": "ROS Noetic XmlLoader with actual includes and resolved parameters; no ROS nodes launched.",
+  "predict": [
+    {
+      "args": [],
+      "mapping": "/velodyne_points",
+      "tracker": "/velodyne_points",
+      "mapping_sparse": false,
+      "recovery_rosparam": true,
+      "active": true
+    },
+    {
+      "args": [
+        "tracked_occupancy_recovery:=true"
+      ],
+      "mapping": "/velodyne_points",
+      "tracker": "/velodyne_points",
+      "mapping_sparse": false,
+      "recovery_rosparam": true,
+      "active": true
+    },
+    {
+      "args": [
+        "tracked_occupancy_recovery:=false"
+      ],
+      "mapping": "/velodyne_points_mapping",
+      "tracker": "/velodyne_points",
+      "mapping_sparse": true,
+      "recovery_rosparam": false,
+      "active": true
+    }
+  ],
+  "original_real_with_active_tracking": [
+    {
+      "args": [
+        "hardware_enabled:=false",
+        "enable_dynamic_avoidance:=true"
+      ],
+      "mapping": "/velodyne_points_mapping",
+      "tracker": "/velodyne_points",
+      "mapping_sparse": true,
+      "recovery_rosparam": null,
+      "active": true
+    },
+    {
+      "args": [
+        "hardware_enabled:=false",
+        "enable_dynamic_avoidance:=true",
+        "use_mppi:=false"
+      ],
+      "mapping": "/velodyne_points",
+      "tracker": "/velodyne_points",
+      "mapping_sparse": false,
+      "recovery_rosparam": null,
+      "active": true
+    },
+    {
+      "args": [
+        "hardware_enabled:=false",
+        "enable_dynamic_avoidance:=true",
+        "enable_mapping_cloud_sparse:=false"
+      ],
+      "mapping": "/velodyne_points",
+      "tracker": "/velodyne_points",
+      "mapping_sparse": false,
+      "recovery_rosparam": null,
+      "active": true
+    },
+    {
+      "args": [
+        "hardware_enabled:=false",
+        "enable_dynamic_avoidance:=true",
+        "use_mppi:=false",
+        "enable_mapping_cloud_sparse:=true"
+      ],
+      "mapping": "/velodyne_points_mapping",
+      "tracker": "/velodyne_points",
+      "mapping_sparse": true,
+      "recovery_rosparam": null,
+      "active": true
+    }
+  ],
+  "ordinary_real_recovery_default": "not set in launch; GridMap C++ default is false",
+  "original_sparse_cloud_unit_tests": {
+    "passed": 13,
+    "failures": 0,
+    "errors": 0
+  },
+  "original_sparse_launch_fixture": {
+    "unchanged_subtest_errors": 4,
+    "exception": "KeyError: '/dynamic_obstacle_tracker/input_topic'",
+    "reason": "The fixture leaves both avoidance and shadow tracking disabled, then unconditionally looks up a parameter private to the disabled tracker.",
+    "original_real_launch_sha256_equal_to_prechange": "3a6e6e079dfbfe4878a9c9dbf6f66c6291149ab09bca738ce905e1860734036d",
+    "original_test_sha256_equal_to_prechange": "336180cde8e15454ba5df97da9fbcbef297760ff6f5bbc3bb4d5393abfabd976"
+  }
+}

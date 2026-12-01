@@ -1,0 +1,68 @@
+{
+  "time": "2026-11-25T09:45:47.423312+08:00",
+  "requested_topics": [
+    "/odom",
+    "/tf",
+    "/tf_static",
+    "/cloud_registered",
+    "/livox/lidar_no_ground",
+    "/velodyne_points",
+    "/velodyne_points_mapping",
+    "/livox/lidar",
+    "/mppi/collision_snapshot",
+    "/dynamic_points"
+  ],
+  "publishers": {
+    "/odom": [
+      "/fastlio_to_odom"
+    ],
+    "/tf": [
+      "/robot_state_publisher",
+      "/fastlio_to_odom",
+      "/laserMapping"
+    ],
+    "/tf_static": [
+      "/world_to_map_broadcaster",
+      "/static_fr_wheel",
+      "/static_fl_wheel",
+      "/static_br_wheel",
+      "/static_bl_wheel",
+      "/camera_init_to_odom",
+      "/robot_state_publisher",
+      "/fastlio_to_odom",
+      "/map_to_camera_init"
+    ],
+    "/cloud_registered": [
+      "/laserMapping"
+    ],
+    "/livox/lidar_no_ground": [
+      "/pcl_manager_filter"
+    ],
+    "/velodyne_points": [
+      "/robot_self_filter"
+    ],
+    "/velodyne_points_mapping": [
+      "/robot_self_filter"
+    ],
+    "/livox/lidar": [
+      "/livox_lidar_publisher2"
+    ],
+    "/mppi/collision_snapshot": [
+      "/remani_planner_node"
+    ],
+    "/dynamic_points": [
+      "/dynamic_obstacle_tracker"
+    ]
+  },
+  "master": "http://192.168.137.107:11311",
+  "map_topics": {
+    "/remani_planner_node/grid_map/occupancy": [
+      "/remani_planner_node"
+    ],
+    "/remani_planner_node/grid_map/occupancy_inflate": [
+      "/remani_planner_node"
+    ]
+  },
+  "returncode": 0,
+  "file": "/home/h/remani_ws/experiments/online_remani_validation/results/real_predict_20261125-093415/contact_location/live/094547.bag"
+}

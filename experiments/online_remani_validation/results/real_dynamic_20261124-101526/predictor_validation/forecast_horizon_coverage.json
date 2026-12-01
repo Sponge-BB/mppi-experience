@@ -1,0 +1,2216 @@
+{
+  "source": "Current exp0_real.launch expanded offline with enable_dynamic_avoidance:=true via roslaunch.XmlLoader. Source H and forecast before command overrides.",
+  "loaded": {
+    "H": 20,
+    "rate": 6.666666666666667,
+    "forecast": 2.0,
+    "age": 0.4,
+    "max_base_v": 0.25,
+    "resume_distance": 0.05,
+    "require_static_map": false
+  },
+  "candidate_order": [
+    "straight",
+    "left usual",
+    "right usual",
+    "left slow",
+    "right slow",
+    "yield"
+  ],
+  "coverage_notes": "Production WholeBodyMPPI evaluate/legacy dynamics and Snapshot query, one non-empty distant moving group, unit-test ClearRobot geometry to isolate time support. Initial and commanded speed 0.25m/s, 6 arm velocities 0.15 rad/s, braking to rest. Extra grid scans full bounds of base and yaw velocities (with both wheels respecting 0.25m/s), maximum arm speed, production advance; diagnostics below.",
+  "arc_notes": "Production 47 fixed spheres + whole Piper geometry and candidate evaluation, arm Q_NOMINAL. Synthetic real-sized latest occupied hint, a single moving point at z=.16, clear ESDF; not a fit to human shape or measured actuator, does not certify driving or universal avoidance. Poses are rollout ends, not braking tail ends.",
+  "results": [
+    {
+      "H": 20,
+      "step_s": 0.15,
+      "source_age_s": 0.35,
+      "forecast_s": 2.0,
+      "maximum_straight_line_speed_case": {
+        "accepted": false,
+        "min_gap_m": -1000.06,
+        "brake_tail_s": 1.0999999999999999,
+        "rollout_plus_braking_s": 4.1,
+        "forecast_age_last_sample_s": 4.45,
+        "first_rejected_query_at_s": 1.7
+      },
+      "arc_cases": {
+        "0_off_axis": {
+          "family": null,
+          "qualifying_arc_selected": false,
+          "base_start_v": 0,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "end_xy_m": [
+            [
+              0.5899,
+              0.0
+            ],
+            [
+              0.3153,
+              0.1769
+            ],
+            [
+              0.3504,
+              -0.1786
+            ],
+            [
+              0.191,
+              0.1117
+            ],
+            [
+              0.2212,
+              -0.1227
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.3302,
+            0.4438,
+            0.3985,
+            0.5154,
+            0.12
+          ]
+        },
+        "0_straight_ahead": {
+          "family": null,
+          "qualifying_arc_selected": false,
+          "base_start_v": 0,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "end_xy_m": [
+            [
+              0.5899,
+              0.0
+            ],
+            [
+              0.4167,
+              0.2041
+            ],
+            [
+              0.4167,
+              -0.2041
+            ],
+            [
+              0.2543,
+              0.13
+            ],
+            [
+              0.2543,
+              -0.13
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.6187,
+            0.6187,
+            0.6595,
+            0.6595,
+            0.0
+          ]
+        },
+        "0.15_off_axis": {
+          "family": null,
+          "qualifying_arc_selected": false,
+          "base_start_v": 0.15,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "end_xy_m": [
+            [
+              0.5997,
+              0.0
+            ],
+            [
+              0.3047,
+              0.1615
+            ],
+            [
+              0.3415,
+              -0.1723
+            ],
+            [
+              0.1981,
+              0.0919
+            ],
+            [
+              0.2219,
+              -0.1043
+            ],
+            [
+              0.0461,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.3328,
+            0.4459,
+            0.3751,
+            0.5037,
+            0.12
+          ]
+        },
+        "0.15_straight_ahead": {
+          "family": null,
+          "qualifying_arc_selected": false,
+          "base_start_v": 0.15,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "end_xy_m": [
+            [
+              0.5997,
+              0.0
+            ],
+            [
+              0.4152,
+              0.2107
+            ],
+            [
+              0.4152,
+              -0.2107
+            ],
+            [
+              0.2532,
+              0.116
+            ],
+            [
+              0.2532,
+              -0.116
+            ],
+            [
+              0.0461,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.6318,
+            0.6318,
+            0.6576,
+            0.6576,
+            0.0
+          ]
+        }
+      },
+      "bounded_vw_grid": {
+        "count": 233,
+        "max_braking_s": 1.0999999999999999,
+        "out_of_forecast": 233,
+        "max_sample_age_s": 4.45
+      }
+    },
+    {
+      "H": 20,
+      "step_s": 0.15,
+      "source_age_s": 0.4,
+      "forecast_s": 2.0,
+      "maximum_straight_line_speed_case": {
+        "accepted": false,
+        "min_gap_m": -1000.06,
+        "brake_tail_s": 1.0999999999999999,
+        "rollout_plus_braking_s": 4.1,
+        "forecast_age_last_sample_s": 4.5,
+        "first_rejected_query_at_s": 1.65
+      },
+      "arc_cases": {
+        "0_off_axis": {
+          "family": null,
+          "qualifying_arc_selected": false,
+          "base_start_v": 0,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "end_xy_m": [
+            [
+              0.5899,
+              0.0
+            ],
+            [
+              0.3153,
+              0.1769
+            ],
+            [
+              0.3504,
+              -0.1786
+            ],
+            [
+              0.191,
+              0.1117
+            ],
+            [
+              0.2212,
+              -0.1227
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.3302,
+            0.4438,
+            0.3985,
+            0.5154,
+            0.12
+          ]
+        },
+        "0_straight_ahead": {
+          "family": null,
+          "qualifying_arc_selected": false,
+          "base_start_v": 0,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "end_xy_m": [
+            [
+              0.5899,
+              0.0
+            ],
+            [
+              0.4167,
+              0.2041
+            ],
+            [
+              0.4167,
+              -0.2041
+            ],
+            [
+              0.2543,
+              0.13
+            ],
+            [
+              0.2543,
+              -0.13
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.6187,
+            0.6187,
+            0.6595,
+            0.6595,
+            0.0
+          ]
+        },
+        "0.15_off_axis": {
+          "family": null,
+          "qualifying_arc_selected": false,
+          "base_start_v": 0.15,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "end_xy_m": [
+            [
+              0.5997,
+              0.0
+            ],
+            [
+              0.3047,
+              0.1615
+            ],
+            [
+              0.3415,
+              -0.1723
+            ],
+            [
+              0.1981,
+              0.0919
+            ],
+            [
+              0.2219,
+              -0.1043
+            ],
+            [
+              0.0461,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.3328,
+            0.4459,
+            0.3751,
+            0.5037,
+            0.12
+          ]
+        },
+        "0.15_straight_ahead": {
+          "family": null,
+          "qualifying_arc_selected": false,
+          "base_start_v": 0.15,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "end_xy_m": [
+            [
+              0.5997,
+              0.0
+            ],
+            [
+              0.4152,
+              0.2107
+            ],
+            [
+              0.4152,
+              -0.2107
+            ],
+            [
+              0.2532,
+              0.116
+            ],
+            [
+              0.2532,
+              -0.116
+            ],
+            [
+              0.0461,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683,
+            -1000.1683
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.6318,
+            0.6318,
+            0.6576,
+            0.6576,
+            0.0
+          ]
+        }
+      },
+      "bounded_vw_grid": {
+        "count": 233,
+        "max_braking_s": 1.0999999999999999,
+        "out_of_forecast": 233,
+        "max_sample_age_s": 4.5
+      }
+    },
+    {
+      "H": 4,
+      "step_s": 0.15,
+      "source_age_s": 0.35,
+      "forecast_s": 2.0,
+      "maximum_straight_line_speed_case": {
+        "accepted": false,
+        "min_gap_m": -1000.06,
+        "brake_tail_s": 1.0999999999999999,
+        "rollout_plus_braking_s": 1.7,
+        "forecast_age_last_sample_s": 2.05,
+        "first_rejected_query_at_s": 1.7
+      },
+      "arc_cases": {
+        "0_off_axis": {
+          "family": "right",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.045,
+              0.0
+            ],
+            [
+              0.0319,
+              0.0019
+            ],
+            [
+              0.0357,
+              -0.0018
+            ],
+            [
+              0.0207,
+              0.0014
+            ],
+            [
+              0.0271,
+              -0.0018
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.0434,
+            0.183,
+            0.0322,
+            0.2035,
+            0.12
+          ]
+        },
+        "0_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.045,
+              0.0
+            ],
+            [
+              0.0378,
+              0.0017
+            ],
+            [
+              0.0378,
+              -0.0017
+            ],
+            [
+              0.0305,
+              0.0019
+            ],
+            [
+              0.0305,
+              -0.0019
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.0872,
+            0.0872,
+            0.1228,
+            0.1228,
+            0.0
+          ]
+        },
+        "0.15_off_axis": {
+          "family": "right",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.1155,
+              0.0
+            ],
+            [
+              0.0654,
+              0.0026
+            ],
+            [
+              0.0764,
+              -0.0033
+            ],
+            [
+              0.0575,
+              0.0016
+            ],
+            [
+              0.0606,
+              -0.0019
+            ],
+            [
+              0.0453,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.0373,
+            0.2007,
+            0.0498,
+            0.1944,
+            0.12
+          ]
+        },
+        "0.15_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.1155,
+              0.0
+            ],
+            [
+              0.0867,
+              0.004
+            ],
+            [
+              0.0867,
+              -0.004
+            ],
+            [
+              0.0641,
+              0.0024
+            ],
+            [
+              0.0641,
+              -0.0024
+            ],
+            [
+              0.0453,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.1291,
+            0.1291,
+            0.1269,
+            0.1269,
+            0.0
+          ]
+        }
+      },
+      "bounded_vw_grid": {
+        "count": 233,
+        "max_braking_s": 1.0999999999999999,
+        "out_of_forecast": 2,
+        "max_sample_age_s": 2.05
+      }
+    },
+    {
+      "H": 4,
+      "step_s": 0.15,
+      "source_age_s": 0.4,
+      "forecast_s": 2.0,
+      "maximum_straight_line_speed_case": {
+        "accepted": false,
+        "min_gap_m": -1000.06,
+        "brake_tail_s": 1.0999999999999999,
+        "rollout_plus_braking_s": 1.7,
+        "forecast_age_last_sample_s": 2.1,
+        "first_rejected_query_at_s": 1.65
+      },
+      "arc_cases": {
+        "0_off_axis": {
+          "family": "right",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.045,
+              0.0
+            ],
+            [
+              0.0319,
+              0.0019
+            ],
+            [
+              0.0357,
+              -0.0018
+            ],
+            [
+              0.0207,
+              0.0014
+            ],
+            [
+              0.0271,
+              -0.0018
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.0434,
+            0.183,
+            0.0322,
+            0.2035,
+            0.12
+          ]
+        },
+        "0_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.045,
+              0.0
+            ],
+            [
+              0.0378,
+              0.0017
+            ],
+            [
+              0.0378,
+              -0.0017
+            ],
+            [
+              0.0305,
+              0.0019
+            ],
+            [
+              0.0305,
+              -0.0019
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.0872,
+            0.0872,
+            0.1228,
+            0.1228,
+            0.0
+          ]
+        },
+        "0.15_off_axis": {
+          "family": "right",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.1155,
+              0.0
+            ],
+            [
+              0.0654,
+              0.0026
+            ],
+            [
+              0.0764,
+              -0.0033
+            ],
+            [
+              0.0575,
+              0.0016
+            ],
+            [
+              0.0606,
+              -0.0019
+            ],
+            [
+              0.0453,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.0373,
+            0.2007,
+            0.0498,
+            0.1944,
+            0.12
+          ]
+        },
+        "0.15_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.1155,
+              0.0
+            ],
+            [
+              0.0867,
+              0.004
+            ],
+            [
+              0.0867,
+              -0.004
+            ],
+            [
+              0.0641,
+              0.0024
+            ],
+            [
+              0.0641,
+              -0.0024
+            ],
+            [
+              0.0453,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.1291,
+            0.1291,
+            0.1269,
+            0.1269,
+            0.0
+          ]
+        }
+      },
+      "bounded_vw_grid": {
+        "count": 233,
+        "max_braking_s": 1.0999999999999999,
+        "out_of_forecast": 2,
+        "max_sample_age_s": 2.1
+      }
+    },
+    {
+      "H": 3,
+      "step_s": 0.15,
+      "source_age_s": 0.35,
+      "forecast_s": 2.0,
+      "maximum_straight_line_speed_case": {
+        "accepted": true,
+        "min_gap_m": 0.5399999999999998,
+        "brake_tail_s": 1.0999999999999999,
+        "rollout_plus_braking_s": 1.5499999999999998,
+        "forecast_age_last_sample_s": 1.9,
+        "first_rejected_query_at_s": null
+      },
+      "arc_cases": {
+        "0_off_axis": {
+          "family": null,
+          "qualifying_arc_selected": false,
+          "base_start_v": 0,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.0253,
+              0.0
+            ],
+            [
+              0.0177,
+              0.0006
+            ],
+            [
+              0.0198,
+              -0.0006
+            ],
+            [
+              0.0118,
+              0.0005
+            ],
+            [
+              0.0155,
+              -0.0006
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.0746,
+            0.1572,
+            0.0662,
+            0.1713,
+            0.12
+          ]
+        },
+        "0_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.0253,
+              0.0
+            ],
+            [
+              0.021,
+              0.0005
+            ],
+            [
+              0.021,
+              -0.0005
+            ],
+            [
+              0.0171,
+              0.0006
+            ],
+            [
+              0.0171,
+              -0.0006
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.051,
+            0.051,
+            0.0733,
+            0.0733,
+            0.0
+          ]
+        },
+        "0.15_off_axis": {
+          "family": "right",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.0849,
+              0.0
+            ],
+            [
+              0.0524,
+              0.0012
+            ],
+            [
+              0.0592,
+              -0.0015
+            ],
+            [
+              0.0489,
+              0.0008
+            ],
+            [
+              0.0502,
+              -0.001
+            ],
+            [
+              0.0422,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.0692,
+            0.1705,
+            0.0796,
+            0.1644,
+            0.12
+          ]
+        },
+        "0.15_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.0849,
+              0.0
+            ],
+            [
+              0.0653,
+              0.0017
+            ],
+            [
+              0.0653,
+              -0.0017
+            ],
+            [
+              0.0518,
+              0.0011
+            ],
+            [
+              0.0518,
+              -0.0011
+            ],
+            [
+              0.0422,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.0801,
+            0.0801,
+            0.0772,
+            0.0772,
+            0.0
+          ]
+        }
+      },
+      "bounded_vw_grid": {
+        "count": 233,
+        "max_braking_s": 1.0999999999999999,
+        "out_of_forecast": 0,
+        "max_sample_age_s": 1.9
+      }
+    },
+    {
+      "H": 3,
+      "step_s": 0.15,
+      "source_age_s": 0.4,
+      "forecast_s": 2.0,
+      "maximum_straight_line_speed_case": {
+        "accepted": true,
+        "min_gap_m": 0.5399999999999998,
+        "brake_tail_s": 1.0999999999999999,
+        "rollout_plus_braking_s": 1.5499999999999998,
+        "forecast_age_last_sample_s": 1.95,
+        "first_rejected_query_at_s": null
+      },
+      "arc_cases": {
+        "0_off_axis": {
+          "family": null,
+          "qualifying_arc_selected": false,
+          "base_start_v": 0,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.0253,
+              0.0
+            ],
+            [
+              0.0177,
+              0.0006
+            ],
+            [
+              0.0198,
+              -0.0006
+            ],
+            [
+              0.0118,
+              0.0005
+            ],
+            [
+              0.0155,
+              -0.0006
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.0746,
+            0.1572,
+            0.0662,
+            0.1713,
+            0.12
+          ]
+        },
+        "0_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.0253,
+              0.0
+            ],
+            [
+              0.021,
+              0.0005
+            ],
+            [
+              0.021,
+              -0.0005
+            ],
+            [
+              0.0171,
+              0.0006
+            ],
+            [
+              0.0171,
+              -0.0006
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.051,
+            0.051,
+            0.0733,
+            0.0733,
+            0.0
+          ]
+        },
+        "0.15_off_axis": {
+          "family": "right",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.0849,
+              0.0
+            ],
+            [
+              0.0524,
+              0.0012
+            ],
+            [
+              0.0592,
+              -0.0015
+            ],
+            [
+              0.0489,
+              0.0008
+            ],
+            [
+              0.0502,
+              -0.001
+            ],
+            [
+              0.0422,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.0692,
+            0.1705,
+            0.0796,
+            0.1644,
+            0.12
+          ]
+        },
+        "0.15_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.0849,
+              0.0
+            ],
+            [
+              0.0653,
+              0.0017
+            ],
+            [
+              0.0653,
+              -0.0017
+            ],
+            [
+              0.0518,
+              0.0011
+            ],
+            [
+              0.0518,
+              -0.0011
+            ],
+            [
+              0.0422,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.0801,
+            0.0801,
+            0.0772,
+            0.0772,
+            0.0
+          ]
+        }
+      },
+      "bounded_vw_grid": {
+        "count": 233,
+        "max_braking_s": 1.0999999999999999,
+        "out_of_forecast": 0,
+        "max_sample_age_s": 1.95
+      }
+    },
+    {
+      "H": 20,
+      "step_s": 0.15,
+      "source_age_s": 0.35,
+      "forecast_s": 4.6,
+      "maximum_straight_line_speed_case": {
+        "accepted": true,
+        "min_gap_m": 0.5399999999999998,
+        "brake_tail_s": 1.0999999999999999,
+        "rollout_plus_braking_s": 4.1,
+        "forecast_age_last_sample_s": 4.45,
+        "first_rejected_query_at_s": null
+      },
+      "arc_cases": {
+        "0_off_axis": {
+          "family": "right",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.5899,
+              0.0
+            ],
+            [
+              0.3153,
+              0.1769
+            ],
+            [
+              0.3504,
+              -0.1786
+            ],
+            [
+              0.191,
+              0.1117
+            ],
+            [
+              0.2212,
+              -0.1227
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.3302,
+            0.4438,
+            0.3985,
+            0.5154,
+            0.12
+          ]
+        },
+        "0_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.5899,
+              0.0
+            ],
+            [
+              0.4167,
+              0.2041
+            ],
+            [
+              0.4167,
+              -0.2041
+            ],
+            [
+              0.2543,
+              0.13
+            ],
+            [
+              0.2543,
+              -0.13
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.6187,
+            0.6187,
+            0.6595,
+            0.6595,
+            0.0
+          ]
+        },
+        "0.15_off_axis": {
+          "family": "right",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.5997,
+              0.0
+            ],
+            [
+              0.3047,
+              0.1615
+            ],
+            [
+              0.3415,
+              -0.1723
+            ],
+            [
+              0.1981,
+              0.0919
+            ],
+            [
+              0.2219,
+              -0.1043
+            ],
+            [
+              0.0461,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.3328,
+            0.4459,
+            0.3751,
+            0.5037,
+            0.12
+          ]
+        },
+        "0.15_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.5997,
+              0.0
+            ],
+            [
+              0.4152,
+              0.2107
+            ],
+            [
+              0.4152,
+              -0.2107
+            ],
+            [
+              0.2532,
+              0.116
+            ],
+            [
+              0.2532,
+              -0.116
+            ],
+            [
+              0.0461,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.6318,
+            0.6318,
+            0.6576,
+            0.6576,
+            0.0
+          ]
+        }
+      },
+      "bounded_vw_grid": {
+        "count": 233,
+        "max_braking_s": 1.0999999999999999,
+        "out_of_forecast": 0,
+        "max_sample_age_s": 4.45
+      }
+    },
+    {
+      "H": 20,
+      "step_s": 0.15,
+      "source_age_s": 0.4,
+      "forecast_s": 4.6,
+      "maximum_straight_line_speed_case": {
+        "accepted": true,
+        "min_gap_m": 0.5399999999999998,
+        "brake_tail_s": 1.0999999999999999,
+        "rollout_plus_braking_s": 4.1,
+        "forecast_age_last_sample_s": 4.5,
+        "first_rejected_query_at_s": null
+      },
+      "arc_cases": {
+        "0_off_axis": {
+          "family": "right",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.5899,
+              0.0
+            ],
+            [
+              0.3153,
+              0.1769
+            ],
+            [
+              0.3504,
+              -0.1786
+            ],
+            [
+              0.191,
+              0.1117
+            ],
+            [
+              0.2212,
+              -0.1227
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.3302,
+            0.4438,
+            0.3985,
+            0.5154,
+            0.12
+          ]
+        },
+        "0_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.5899,
+              0.0
+            ],
+            [
+              0.4167,
+              0.2041
+            ],
+            [
+              0.4167,
+              -0.2041
+            ],
+            [
+              0.2543,
+              0.13
+            ],
+            [
+              0.2543,
+              -0.13
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.6187,
+            0.6187,
+            0.6595,
+            0.6595,
+            0.0
+          ]
+        },
+        "0.15_off_axis": {
+          "family": "right",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            0.68,
+            0.12
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.25
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.5997,
+              0.0
+            ],
+            [
+              0.3047,
+              0.1615
+            ],
+            [
+              0.3415,
+              -0.1723
+            ],
+            [
+              0.1981,
+              0.0919
+            ],
+            [
+              0.2219,
+              -0.1043
+            ],
+            [
+              0.0461,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.12,
+            0.3328,
+            0.4459,
+            0.3751,
+            0.5037,
+            0.12
+          ]
+        },
+        "0.15_straight_ahead": {
+          "family": "left",
+          "qualifying_arc_selected": true,
+          "base_start_v": 0.15,
+          "range_hint": [
+            1.05,
+            0.0
+          ],
+          "velocity_xy": [
+            0.0,
+            -0.1
+          ],
+          "valid": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "end_xy_m": [
+            [
+              0.5997,
+              0.0
+            ],
+            [
+              0.4152,
+              0.2107
+            ],
+            [
+              0.4152,
+              -0.2107
+            ],
+            [
+              0.2532,
+              0.116
+            ],
+            [
+              0.2532,
+              -0.116
+            ],
+            [
+              0.0461,
+              0.0
+            ]
+          ],
+          "min_external_or_self_gap_m": [
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003,
+            0.003
+          ],
+          "ballistic_miss_m": [
+            0.0,
+            0.6318,
+            0.6318,
+            0.6576,
+            0.6576,
+            0.0
+          ]
+        }
+      },
+      "bounded_vw_grid": {
+        "count": 233,
+        "max_braking_s": 1.0999999999999999,
+        "out_of_forecast": 0,
+        "max_sample_age_s": 4.5
+      }
+    }
+  ]
+}

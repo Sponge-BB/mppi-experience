@@ -2,6 +2,7 @@
 """REMANI reference -> whole-body MPPI -> existing ROS actuator topics."""
 import os
 from contextlib import contextmanager
+from dataclasses import dataclass, replace
 for _key in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'):
     os.environ[_key] = '1'
 import json
@@ -20,18 +21,19 @@ from rospy.numpy_msg import numpy_msg
 import rospkg
 import tf2_ros
 from tf2_geometry_msgs import do_transform_pose
-from geometry_msgs.msg import PoseStamped, Twist, Vector3Stamped
+from geometry_msgs.msg import PointStamped, PoseStamped, Twist, Vector3Stamped
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Bool, Empty, Float64, Float64MultiArray, String
 from quadrotor_msgs.msg import PolynomialTraj
 from piper_msgs.msg import PiperExecutionState
 from active_arm_model import PiperArmModel
-from active_arm_mppi import Snapshot, wrap
+from active_arm_mppi import Snapshot, WholeBodyMPPI, wrap
 from standby_whole_body_mppi import StandbyWholeBodyMPPI
 from native_reference_adapter import NativeReferenceAdapter
 from prediction_visualization import encode_prediction
-from mppi_refresh_event import AvoidanceEpisode, encode_event
+from mppi_detour_prefix import encode_prefix
+from mppi_refresh_event import ArmHoldEpisode, AvoidanceEpisode, encode_event
 
 JOINTS = tuple('joint'+str(i) for i in range(1, 7))
 # Discard an obsolete plan locally while a valid reference transition settles.
@@ -43,6 +45,7 @@ REFERENCE_TRANSITION_REJECTIONS = (
     'waiting_native_progress_during_plan', 'waiting_native_progress_before_delivery',
     'native_reference_quiet_interval', 'native_reference_quiet_interval_before_delivery',
     'native_reference_not_started', 'native_reference_not_started_before_delivery',
+    'waiting_detour_handoff_before_delivery',
     'native_reference_cancelled', 'native_reference_cancelled_before_delivery',
     'native_gear_changed_during_plan', 'native_gear_changed_before_delivery',
     'native_reference_expired', 'native_reference_expired_during_plan',
@@ -59,7 +62,10 @@ LOCAL_RETRY_REJECTIONS = frozenset((
     'collision_snapshot_unavailable', 'collision_snapshot_expired_during_plan',
     'collision_snapshot_decode_failed',
     'state_feedback_stale', 'feedback_expired_during_plan',
+    'native_progress_stale', 'native_progress_stale_during_plan',
+    'native_progress_stale_before_delivery',
     'inputs_expired_before_delivery',
+    'obstacle_forecast_too_short_for_braking',
     'waiting_explicit_arm_enable_or_normal_status',
 ))
 
@@ -69,12 +75,16 @@ LOCAL_RETRY_REJECTIONS = frozenset((
 REFERENCE_WAIT_HOLD_REASONS = frozenset((
     'waiting_native_reference_after_goal', 'waiting_native_progress',
     'native_reference_quiet_interval', 'native_reference_not_started',
-    'native_reference_expired',
+    'native_reference_expired', 'waiting_detour_handoff',
 ))
 
 
 def fresh(stamp, now, age=.15):
     return math.isfinite(stamp) and stamp > 0 and -.005 <= now-stamp <= age
+
+
+def joint_fresh(node, stamp, now):
+    return fresh(stamp, now, getattr(node, 'joint_feedback_max_age', .15))
 
 
 def checked_input_evidence(node, stage, now):
@@ -88,7 +98,7 @@ def checked_input_evidence(node, stage, now):
         stamp = getattr(node, key+'_stamp', 0.)
         record[key+'_stamp'] = float(stamp)
         record[key+'_age_ms'] = round((now-stamp)*1000., 3)
-        record[key+'_fresh'] = fresh(stamp, now)
+        record[key+'_fresh'] = joint_fresh(node, stamp, now) if key == 'joint' else fresh(stamp, now)
         trace = getattr(node, key+'_input_trace', None)
         if trace is not None:
             record[key+'_callback'] = dict(trace)
@@ -129,12 +139,40 @@ def failure_recording_context(state, snapshot, info, plan_time):
     if isinstance(header, np.ndarray) and header.shape == (32,):
         result['snapshot_header'] = header.tolist()
     for key, value in info.items():
-        if (key.startswith(('structured_', 'random_', 'native_')) or key in
-                ('mode', 'feasible', 'candidates', 'min_gap', 'external_min_gap',
+        if (key.startswith(('structured_', 'random_', 'native_', 'observed_detour_')) or key in
+                ('mode', 'feasible', 'candidates', 'min_gap', 'external_min_gap', 'base_obstruction_search',
+                 'unconfirmed_approach_slowdown',
                  'reference_source', 'reference_revision', 'reference_status',
                  'selected_family', 'selection')):
             result[key] = value
     return result
+
+
+@dataclass
+class ObstacleStopRetry:
+    goal: float
+    reference_start: float
+    deadline: float  # monotonic; failed solves alone never renew it
+    scan_stamp: float
+    initial_deadline: float = 0.
+    verified_scan: float = 0.
+    passed_track: int = 0
+    handoff_track: int = 0
+    handoff_episode: float = 0.
+    handoff_until: float = 0.
+
+
+def external_only_rejection(info):
+    """Only delay route withdrawal for ordinary externally blocked proposals."""
+    outside = info.get('structured_external_gaps', ())
+    bounds = info.get('structured_bounds_valid', ())
+    stopped = info.get('structured_braking_stopped', ())
+    internal = info.get('structured_configuration_gaps', ())
+    return (info.get('feasible') == 0 and info.get('reference_status') == 'native_reference_ready'
+            and len(outside) > 0 and len(outside) == len(bounds) == len(stopped) == len(internal)
+            and all(bounds) and all(stopped)
+            and all(math.isfinite(x) and x >= 0. for x in internal)
+            and all(math.isfinite(x) and x < 0. for x in outside))
 
 
 def validate_simulation_environment(use_sim_time, master_uri, base_topic, arm_topic):
@@ -157,7 +195,8 @@ def base_command(control, limits):
     return v/scale, w/scale
 
 
-def checked_first_step(kernel, state, control, snapshot, now):
+def checked_first_step(kernel, state, control, snapshot, now, base_hit=None, *, forecast_timing=None,
+                       minimum_external_gap=0.):
     """Check the delivered action, its driver hold and braking on the new map.
 
     Base receives velocity; Piper receives the first joint position target.
@@ -165,13 +204,13 @@ def checked_first_step(kernel, state, control, snapshot, now):
     watchdog braking. The legacy mode checks velocity and position envelopes.
     These are model predictions; hardware response still needs measurement.
     """
-    half = kernel.dt/2
+    sample_dt = kernel.collision_dt
     if kernel.arm_position_servo:
         target = kernel.position_target(state, control)
         states = kernel.position_lease_brake_states(state, control, lease=.30)
-        times = now+np.arange(len(states))*half
+        times = now+np.arange(len(states))*sample_dt
         # The ROS sink consumes a position goal, not the predicted first pose.
-        end = states[2].copy()
+        end = states[kernel.collision_substeps].copy()
         end[5:11] = target
     else:
         # MOVEJ consumes a position intent, not the inertial predicted pose.
@@ -179,7 +218,7 @@ def checked_first_step(kernel, state, control, snapshot, now):
         lead = np.clip(np.clip(control[2:], -kernel.vmax, kernel.vmax)*kernel.dt, -.03, .03)
         target = np.clip(state[5:11]+lead, kernel.qmin, kernel.qmax)
         velocity_states = kernel.lease_brake_states(state, control[None], lease=.30)
-        end = velocity_states[2].copy()
+        end = velocity_states[kernel.collision_substeps].copy()
         end[5:11] = target
         # Check the start, midpoint and delivered target at every base/time
         # sample: fixed_vel does not establish when MOVEJ reaches the target.
@@ -189,13 +228,29 @@ def checked_first_step(kernel, state, control, snapshot, now):
             (state[5:11]+target)/2, target))[:, None, :]
         position_states[:, :, 11:17] = 0.
         states = np.concatenate((velocity_states, position_states.reshape((-1, 17))))
-        times = now + np.tile(np.arange(len(velocity_states))*half, 4)
+        times = now + np.tile(np.arange(len(velocity_states))*sample_dt, 4)
+    if forecast_timing is not None:
+        # The horizon starts at the scan. Keep enough time even if the geometry
+        # check consumes the last few milliseconds before actual publication.
+        stop_duration = float(times.max()-now)
+        latest_delivery = snapshot.header[18] + snapshot.header[16] - stop_duration
+        forecast_timing['lease_and_brake_s'] = stop_duration
+        forecast_timing['forecast_latest_delivery'] = latest_delivery
+        if now > latest_delivery:
+            raise ValueError('obstacle_forecast_too_short_for_braking')
     spheres = kernel.spheres(states)
     gaps, _ = snapshot.query(spheres, times)
+    if base_hit is not None:
+        # The direct occupancy hit can precede the latest ESDF commit. Do not
+        # drive the leased/braking footprint through this known occupied cell.
+        fixed = spheres[:, :len(kernel.model.fixed_spheres)]
+        r = fixed[:,:,3] + snapshot.header[11]
+        if np.any(np.sum((fixed[:,:,:2]-base_hit)**2,axis=2) <= r*r):
+            raise ValueError('command_hold_or_braking_rejected_by_latest_state_or_map')
     # Self/ground geometry depends only on q; repeated held poses need one
     # check. External obstacles above still use every base/time sample.
     unique_q = np.unique(states[:, 5:11], axis=0)
-    if (np.any(gaps < 0) or np.any(kernel.model.configuration_gaps_batch(unique_q) < 0)
+    if (np.any(gaps < minimum_external_gap) or np.any(kernel.model.configuration_gaps_batch(unique_q) < 0)
             or np.any(states[:, 5:11] < kernel.qmin) or np.any(states[:, 5:11] > kernel.qmax)):
         raise ValueError('command_hold_or_braking_rejected_by_latest_state_or_map')
     return end
@@ -243,6 +298,11 @@ def startup_plan(kernel, state, target, snapshot, now, preflight=False):
 
 
 class WholeBodyNode:
+    selected_prediction_each_cycle = False
+    hold_obstacle_endpoint_in_preview = False
+    bounded_obstacle_stop_retry_s = 0.
+    obstacle_stop_retry = None
+
     def __init__(self):
         self.lock = threading.RLock()
         self.execute = rospy.get_param('~execute', False)
@@ -255,6 +315,9 @@ class WholeBodyNode:
         self.seed = int(rospy.get_param('~seed', 11))
         self.rate = float(rospy.get_param('~rate_hz', 10.))
         self.deadline = float(rospy.get_param('~deadline_s', .095))
+        self.joint_feedback_max_age = float(rospy.get_param('~joint_feedback_max_age', .15))
+        if not math.isfinite(self.joint_feedback_max_age) or not 0. < self.joint_feedback_max_age < .30:
+            raise ValueError('joint_feedback_max_age must be positive and below the 300ms driver stop')
         self.limits = rospy.get_param('~base_limits')
         self.arm_velocity = np.asarray(rospy.get_param('~arm_velocity', [.15]*6))
         self.arm_acceleration = np.asarray(rospy.get_param('~arm_acceleration', [.35]*6))
@@ -284,7 +347,9 @@ class WholeBodyNode:
             '/mm_controller_node/controller/base_tracking_slow_distance', .08)))
         base_resume_distance = max(0., min(base_slow_distance, float(rospy.get_param(
             '/mm_controller_node/controller/base_tracking_resume_distance', .05))))
+        self.continue_observed_detour = rospy.get_param('~continue_observed_detour', False)
         self.reference = NativeReferenceAdapter(self.kernel, clock=rospy.get_time,
+            continue_observed_detour=self.continue_observed_detour,
             resume_distance=base_resume_distance, yaw_hold_speed=max(0., float(rospy.get_param(
                 '/mm_controller_node/controller/yaw_hold_speed', .04))))
         # Reuse the original FSM arrival envelope and tracker alignment gain.
@@ -331,6 +396,11 @@ class WholeBodyNode:
         self.sent_navigation_goal = None
         self.safety_speed_limit = None
         self.input_errors = {}; self.last_visual = 0.
+        self.selected_prediction_each_cycle = rospy.get_param('~selected_prediction_each_cycle', False)
+        self.hold_obstacle_endpoint_in_preview = rospy.get_param('~hold_obstacle_endpoint_in_preview', False)
+        self.bounded_obstacle_stop_retry_s = float(rospy.get_param('~bounded_obstacle_stop_retry_s', 0.))
+        if not 0. <= self.bounded_obstacle_stop_retry_s <= 1.:
+            raise ValueError('invalid_bounded_obstacle_stop_retry_s')
         self.visual_hz = float(rospy.get_param('~prediction_visualization_hz', 2.))
         if not math.isfinite(self.visual_hz) or not 0. <= self.visual_hz <= 5.:
             raise ValueError('invalid prediction visualization rate')
@@ -347,7 +417,21 @@ class WholeBodyNode:
         self.snapshot_resync_pub = rospy.Publisher('/mppi/collision_snapshot_resync',
                                                   Empty, queue_size=1)
         self.rollout_pub = rospy.Publisher('/mppi/prediction_rollouts', Float64MultiArray, queue_size=1)
+        self.search_pub = (rospy.Publisher('/mppi/search_rollouts', Float64MultiArray, queue_size=1)
+                           if rospy.get_param('~export_candidate_search', False) else None)
+        self.last_search_visual = -math.inf
         self.refresh_episode = AvoidanceEpisode()
+        slow_yaw = max(.01, float(rospy.get_param(
+            '/mm_controller_node/controller/base_tracking_slow_yaw', .25)))
+        self.arm_hold_base_resume_yaw = max(0., min(slow_yaw, float(rospy.get_param(
+            '/mm_controller_node/controller/base_tracking_resume_yaw', .15))))
+        slow_error = max(.01, float(rospy.get_param(
+            '/mm_controller_node/controller/arm_tracking_slow_error', .10)))
+        self.arm_hold_episode = ArmHoldEpisode(max(0., min(slow_error, float(rospy.get_param(
+            '/mm_controller_node/controller/arm_tracking_resume_error', .06)))))
+        self.detour_prefix_pub = (rospy.Publisher('/planning/mppi_detour_prefix', Float64MultiArray, queue_size=1)
+            if self.execute and rospy.get_param('/remani_planner_node/mppi/use_detour_prefix', False) else None)
+        self.detour_prefix_live = False
         self.refresh_pub = (rospy.Publisher('/planning/mppi_refresh_request',
             Float64MultiArray, queue_size=1) if self.execute else None)
         rospy.Subscriber('/odom', Odometry, self.on_odom, queue_size=1)
@@ -361,6 +445,9 @@ class WholeBodyNode:
         rospy.Subscriber('/move_base_simple/goal', PoseStamped, self.on_goal, queue_size=1)
         rospy.Subscriber('/planning/finish', Bool, self.on_finish, queue_size=1)
         rospy.Subscriber('/planning/safety_speed_limit', Float64, self.on_speed_limit, queue_size=1)
+        if not self.simulation or self.continue_observed_detour:
+            rospy.Subscriber('/planning/mppi_base_obstruction', PointStamped,
+                lambda m: self.reference.feed_base_obstruction(m, rospy.get_time()), queue_size=1)
         rospy.Subscriber('/piper_execution_state', PiperExecutionState,
                          self.on_execution_state, queue_size=1)
         rospy.on_shutdown(self.stop_base)
@@ -411,12 +498,12 @@ class WholeBodyNode:
             if np.any(q < self.model.lower) or np.any(q > self.model.upper):
                 raise ValueError('joint_feedback_outside_limits')
             now = rospy.get_time()
-            if math.isfinite(stamp) and stamp > 0 and now-stamp > .15:
+            if math.isfinite(stamp) and stamp > 0 and now-stamp > getattr(self, 'joint_feedback_max_age', .15):
                 # A queued valid packet cannot invalidate newer accepted state.
                 # Retain its real source stamp: capture/delivery still pause as
-                # soon as the last accepted feedback itself exceeds 150 ms.
+                # soon as the last accepted feedback exceeds its age limit.
                 return
-            if not fresh(stamp, now):
+            if not joint_fresh(self, stamp, now):
                 raise ValueError('joint_feedback_invalid_or_stale')
             lock_began = time.monotonic()
             with self.lock:
@@ -503,12 +590,13 @@ class WholeBodyNode:
     def on_execution_state(self, msg):
         """Use the driver's source expiry; a queued packet gains no new lease."""
         stamp, until = msg.header.stamp.to_sec(), msg.valid_until.to_sec()
+        max_age = getattr(self, 'joint_feedback_max_age', .15)
         with self.lock:
             # Disabled motors may still provide fresh normal feedback for a
             # one-shot startup enable. This never grants command authority.
             now = rospy.get_time()
-            if (msg.stop_latched or not msg.feedback_valid or not fresh(stamp, now)
-                    or not math.isfinite(until) or not max(stamp, now) < until <= stamp+.15+1e-6):
+            if (msg.stop_latched or not msg.feedback_valid or not joint_fresh(self, stamp, now)
+                    or not math.isfinite(until) or not max(stamp, now) < until <= stamp+max_age+1e-6):
                 self.enable_feedback_until = 0.
                 if math.isfinite(stamp):
                     self.enable_feedback_stamp = max(getattr(self, 'enable_feedback_stamp', 0.), stamp)
@@ -528,8 +616,8 @@ class WholeBodyNode:
                 self.stop_base()
                 return
             now = rospy.get_time()
-            if not (fresh(stamp, now) and math.isfinite(until)
-                    and max(stamp, now) < until <= stamp+.15+1e-6):
+            if not (joint_fresh(self, stamp, now) and math.isfinite(until)
+                    and max(stamp, now) < until <= stamp+max_age+1e-6):
                 if self.execution_enabled: self.execution_revision += 1
                 if math.isfinite(stamp): self.execution_stamp = max(self.execution_stamp, stamp)
                 self.execution_enabled = False
@@ -549,7 +637,7 @@ class WholeBodyNode:
 
     def execution_ready(self, now):
         return (not self.execution_latched and self.execution_enabled and
-                fresh(self.execution_stamp, now) and now < self.execution_valid_until)
+                joint_fresh(self, self.execution_stamp, now) and now < self.execution_valid_until)
 
     def native_startup_gate(self, now):
         """The driver owns native startup; this node only checks its handoff.
@@ -561,7 +649,7 @@ class WholeBodyNode:
         with self.reference.lock, self.lock:
             if not self.execution_ready(now):
                 raise ValueError('waiting_native_arm_startup')
-            if self.joints is None or not fresh(self.joint_stamp, now):
+            if self.joints is None or not joint_fresh(self, self.joint_stamp, now):
                 raise ValueError('native_startup_joint_feedback_unavailable')
             if self.execution_command_active and not self.native_handoff_sent:
                 raise ValueError('native_startup_driver_already_claimed')
@@ -579,12 +667,36 @@ class WholeBodyNode:
     def on_speed_limit(self, msg):
         # Preserve real_base_tracker's latched limit: negative/nonfinite clears,
         # positive caps translation, and zero stops translation and rotation.
-        with self.lock:
+        with self.reference.lock, self.lock:
             self.safety_speed_limit = (float(msg.data) if math.isfinite(msg.data) and msg.data >= 0.
                                        else None)
+            self.reference.base_speed_limit = self.safety_speed_limit
+
+    def publish_base(self, command):
+        # The next local rollout starts from the command that actually reached the
+        # output, including safety stops and any speed cap applied at delivery.
+        with self.lock:
+            self.base_pub.publish(command)
+            if getattr(self, 'continue_observed_detour', False):
+                self.reference.navigation.last_published_base = (
+                    rospy.get_time(), (command.linear.x, command.angular.z))
+
+    def publish_detour_prefix(self, *args):
+        publisher = getattr(self, 'detour_prefix_pub', None)
+        if publisher is None:
+            return
+        try:
+            wire = encode_prefix(*args) if args else []
+            if wire or self.detour_prefix_live:
+                publisher.publish(Float64MultiArray(data=wire))
+                self.detour_prefix_live = bool(wire)
+        except (TypeError, ValueError, ArithmeticError, rospy.ROSException) as exc:
+            rospy.logwarn_throttle(5., 'MPPI detour prefix unavailable: %s', exc)
 
     def stop_base(self):
-        if self.base_pub is not None: self.base_pub.publish(Twist())
+        if self.base_pub is not None:
+            self.publish_base(Twist())
+            self.publish_detour_prefix()
         # No stale arm publication: on a planner pause, Piper retains its last
         # bounded position target while continuing hardware feedback checks.
 
@@ -593,6 +705,8 @@ class WholeBodyNode:
         episode = getattr(self, 'refresh_episode', None)
         if episode is not None:
             episode.clear_count = 0  # A failed cycle is not evidence of clearance.
+        if hasattr(self, 'arm_hold_episode'):
+            self.arm_hold_episode.reset()
         if not getattr(self, 'startup_complete', True):
             self.startup_settled_since = None
         # The native tracker fault requests a new navigation trajectory before
@@ -624,13 +738,15 @@ class WholeBodyNode:
         # Keep the first rejection in the node log. Otherwise a later driver
         # stop replaces /mppi/status and hides why command delivery ceased.
         if reason != getattr(self, '_last_rejection_reason', None):
-            rospy.logwarn('MPPI command rejected: %s (cycle=%.2f ms; snapshot=%s)',
-                          reason, record['cycle_ms'], record.get('snapshot', {}))
+            side = (diagnostics or {}).get('selected_family')
+            rospy.logwarn('MPPI command rejected: %s (cycle=%.2f ms; snapshot=%s%s)',
+                          reason, record['cycle_ms'], record.get('snapshot', {}),
+                          '; base detour='+side if side in ('left', 'right') else '')
             self._last_rejection_reason = reason
         if diagnostics: record['candidate_diagnostics'] = diagnostics
         self.info_pub.publish(String(data=json.dumps(record)))
 
-    def publish_refresh(self, info, checked_at, startup):
+    def publish_refresh(self, info, checked_at, startup, latest, target, checked_stop_episode=None):
         """Called after both commands were published, under their original locks."""
         if getattr(self, 'refresh_pub', None) is None:
             return
@@ -640,15 +756,51 @@ class WholeBodyNode:
                         and self.reference.goal_stamp is not None
                         and not info.get('reference_wait_hold')
                         and not info.get('terminal_pose_alignment'))
+            # An accepted arm-only rollout tracks the current base reference.
+            # Count episodes needing base assistance, so a later escalation
+            # can request a new route. REMANI still checks its own trajectory.
+            mode = info.get('mode')
+            needs_base = info.get('intervention') and mode == 'whole_body_fallback'
             episode = self.refresh_episode.observe(self.reference.goal_stamp,
-                eligible, info.get('intervention'), checked_at)
+                eligible and mode in ('nominal', 'arm_only', 'whole_body_fallback'),
+                needs_base, checked_at)
+            if checked_stop_episode is not None:
+                # One new request for this checked stop, independent of an earlier
+                # driving intervention that the slow planner may already have consumed.
+                if not eligible or mode != 'obstacle_retry_brake' or self.refresh_pub.get_num_connections() == 0:
+                    return False
+                episode = checked_stop_episode
+            arm_hold = False
+            detector = self.arm_hold_episode
+            if (eligible and mode == 'arm_only' and info.get('intervention')
+                    and self.safety_speed_limit is None and latest is not None
+                    and latest.get('reference_status') == 'native_reference_ready'
+                    and latest.get('native_phase_source') == 'native_progress'
+                    and latest.get('native_time_scale') == 0.
+                    and latest.get('pending_start_stamp') is None):
+                base_ref = latest['native_base_samples'][0]
+                base_gap = np.linalg.norm(base_ref[:2]-self.base[:2])
+                yaw_gap = abs((base_ref[2]-self.base[2]+np.pi) % (2.*np.pi)-np.pi)
+                if base_gap > self.reference.resume_distance or yaw_gap > self.arm_hold_base_resume_yaw:
+                    detector.reset()
+                    return
+                reference_q = latest['native_arm_reference'][0]
+                identity = (self.reference.goal_stamp, self.reference.native.start,
+                            latest['native_phase'])
+                episode = detector.observe(identity, checked_at,
+                    np.max(np.abs(reference_q-self.joints[:6])),
+                    np.max(np.abs(reference_q-target)))
+                arm_hold = episode is not None
+            else:
+                detector.reset()
             if episode is None:
                 return
             h = self.snapshot.header
             packet = Float64MultiArray(data=encode_event(checked_at,
                 self.reference.goal_stamp, self.reference.native.start,
-                self.base_stamp, self.joint_stamp, h[3], h[18], h[28] != 0, episode))
+                self.base_stamp, self.joint_stamp, h[3], h[18], h[28] != 0, episode, arm_hold))
             self.refresh_pub.publish(packet)
+            return True
         except Exception as exc:
             rospy.logwarn_throttle(1., 'MPPI refresh request unavailable: %s', exc)
 
@@ -662,13 +814,147 @@ class WholeBodyNode:
                                   (self.snapshot, 'collision_snapshot')):
                 if value is None:
                     raise ValueError(self.input_errors.get(source, 'waiting_'+source))
-            if not fresh(self.base_stamp, now) or not fresh(self.joint_stamp, now):
+            if not fresh(self.base_stamp, now) or not joint_fresh(self, self.joint_stamp, now):
                 raise ValueError('state_feedback_stale')
             if not self.snapshot.fresh(now): raise ValueError('collision_snapshot_unavailable')
             state = np.r_[self.base, self.joints]
             if self.anchor is None:
                 self.anchor = state[:3].copy(); self.arm_anchor = state[5:11].copy()
             return state, self.snapshot, self.anchor.copy(), self.arm_anchor.copy()
+
+    def check_obstacle_retry_deadline(self, wall_now, latest=None):
+        # Called by the control thread under the reference lock. A new route or
+        # goal starts a new episode. An escalated fault stays asserted until then.
+        retry = self.obstacle_stop_retry
+        if retry is None:
+            return
+        if (not self.reference.active or retry.goal != self.reference.goal_stamp
+                or retry.reference_start != self.reference.native.start):
+            self.obstacle_stop_retry = None
+        elif (wall_now >= retry.deadline or
+                (retry.passed_track and wall_now >= retry.initial_deadline
+                 and not self.same_navigation_stop(self.snapshot, rospy.get_time(), retry.passed_track, latest))):
+            raise ValueError('obstacle_stop_retry_exhausted')
+
+    def same_navigation_stop(self, snapshot, now, track, latest):
+        if (not getattr(self, 'continue_observed_detour', False) or snapshot is None
+                or not snapshot.fresh(now) or snapshot.header[28] != 1 or track <= 0
+                or snapshot.track_ids != (track,) or len(snapshot.groups) != 1
+                or self.reference.pending is not None or self.base is None
+                or (self.safety_speed_limit is not None and self.safety_speed_limit <= 1e-3)):
+            return False
+        if latest is None:
+            latest = self.reference.status(now, float(self.base[2]))
+        if latest['reference_status'] != 'native_reference_ready':
+            return False
+        memo = self.reference.delivered_pass
+        if memo is not None:
+            revision, gear, seen_track, _ = memo['identity']
+            if (revision == self.reference.revision and seen_track == track
+                    and latest['native_gear_block'] == gear
+                    and np.linalg.norm(self.base[:2]-memo['entry']) >= 2.*snapshot.header[11]):
+                return True
+        # A new final reference need not contain the preceding avoidance
+        # command. At the genuine goal keep a validated stop long enough to
+        # observe the turn-in-place clearance again.
+        config = getattr(self, 'terminal_alignment', None)
+        goal = getattr(self.reference, 'goal_pose', None)
+        if config is None or goal is None or self.joints is None:
+            return False
+        native = self.reference.native
+        gear = latest['native_gear_block']
+        phase = latest.get('native_phase')
+        if phase is None or gear != len(native.refs)-1:
+            return False
+        times, poses = native.times[gear], native.refs[gear]
+        if not 0. <= times[-1]-phase <= snapshot.header[16]:
+            return False
+        if (np.linalg.norm(poses[-1,:2]-goal[:2]) >= .01
+                or abs(math.remainder(poses[-1,2]-goal[2], 2.*np.pi)) > config['yaw_tolerance']
+                or np.linalg.norm(self.base[:2]-goal[:2]) > config['position_tolerance']
+                or abs(self.base[3]) > self.reference.yaw_hold_speed):
+            return False
+        start = max(0, np.searchsorted(times,phase)-1)
+        return (np.all(np.linalg.norm(poses[start:,:2]-goal[:2],axis=1) <= config['position_tolerance'])
+                and np.max(abs(self.joints[:6]-self.reference._arm_samples(times[-1:])[0])) <= config['arm_tolerance'])
+
+    def retain_checked_detour_stop(self, retry, snapshot, now, wall_now, info, latest):
+        # Renew only *after* delivering a newly observed, fully checked zero
+        # command. A missing scan, a dangerous hold or a driver failure cannot
+        # buy time. The total wait is bounded by one sensor forecast horizon.
+        track = (info.get('base_obstruction_search') or {}).get('track_id')
+        if not track and getattr(self, 'continue_observed_detour', False):
+            # A normal full-body solve can fail before a side is selected.
+            # The previous pass memo exists only for commands actually issued.
+            # Check its gear, goal, measured progress and current track below.
+            memo = self.reference.delivered_pass
+            if memo is not None:
+                track = memo['identity'][2]
+            elif len(snapshot.track_ids) == 1:
+                track = snapshot.track_ids[0]
+        if (not track or (retry.passed_track and retry.passed_track != track)
+                or snapshot.header[18] <= retry.verified_scan
+                or snapshot.track_ids != (track,)
+                or not self.same_navigation_stop(self.snapshot, now, track, latest)):
+            return False
+        retry.passed_track = track
+        retry.verified_scan = snapshot.header[18]
+        began = retry.initial_deadline-self.bounded_obstacle_stop_retry_s
+        cap = began+max(self.bounded_obstacle_stop_retry_s, snapshot.header[16])
+        retry.deadline = max(retry.deadline, min(cap, wall_now+self.bounded_obstacle_stop_retry_s))
+        return True
+
+    def request_checked_stop_handoff(self, retry, snapshot, now, wall_now, info, latest, target):
+        # The caller has delivered a zero from the measured state with a strict
+        # lease-and-brake check. Keep the route as geometry for fresh solves
+        # while asking the slow layer for a replacement. This grants no motion.
+        track = (info.get('base_obstruction_search') or {}).get('track_id')
+        if (not getattr(self, 'continue_observed_detour', False) or not track or track <= 0
+                or track not in snapshot.track_ids or track not in self.snapshot.track_ids
+                or (retry.handoff_track and track != retry.handoff_track)
+                or retry.passed_track or self.reference.pending is not None
+                or not latest or latest['reference_status'] != 'native_reference_ready'
+                or (self.safety_speed_limit is not None and self.safety_speed_limit <= 1e-3)
+                or snapshot.header[18] <= retry.verified_scan
+                or snapshot.header[16] <= 0.):
+            return False
+        episode = retry.handoff_episode or now
+        if not self.publish_refresh(info, now, False, latest, target, checked_stop_episode=episode):
+            return False
+        if not retry.handoff_episode:
+            retry.handoff_until = retry.initial_deadline + snapshot.header[16]
+        retry.handoff_episode = episode
+        retry.handoff_track = int(track)
+        retry.verified_scan = snapshot.header[18]
+        # Freshly validated stops renew at most the ordinary grace per scan.
+        # The absolute cap never moves, even for an indefinitely blocked aisle.
+        retry.deadline = max(retry.deadline, min(retry.handoff_until, wall_now+self.bounded_obstacle_stop_retry_s))
+        return True
+
+    def should_brake_for_new_scan(self, result, info, snapshot, began):
+        # Called under the same reference lock as the solver revision comparison.
+        if (not self.bounded_obstacle_stop_retry_s or not self.reference.active
+                or not self.sent_command or self.sent_navigation_goal != self.reference.goal_stamp
+                or info.get('reference_status') != 'native_reference_ready'):
+            return False
+        retry = self.obstacle_stop_retry
+        if result is not None:
+            # An alternative found by a different draw on the *same* failed
+            # scan cannot release the stop. The planner still runs each cycle.
+            return retry is not None and (snapshot.header[18] <= retry.scan_stamp
+                                          or info.get('selection') == 'obstruction_yield')
+        if (not snapshot.groups or snapshot.header[28] != 1
+                or not external_only_rejection(info)
+                or (self.safety_speed_limit is not None and self.safety_speed_limit <= 1e-3)):
+            return False
+        observed = float(snapshot.header[18])
+        if retry is None:
+            deadline = began+self.bounded_obstacle_stop_retry_s
+            self.obstacle_stop_retry = ObstacleStopRetry(self.reference.goal_stamp,
+                self.reference.native.start, deadline, observed, initial_deadline=deadline)
+        else:
+            retry.scan_stamp = max(retry.scan_stamp, observed)
+        return True
 
     def cycle(self):
         began = time.monotonic(); now = rospy.get_time()
@@ -678,6 +964,10 @@ class WholeBodyNode:
         kernel = None; prediction = None; prediction_step = None
         state = None; snapshot = None; info = {}
         visual_due = self.visualization_due(began)
+        search_pub = getattr(self, 'search_pub', None)
+        search_due = (search_pub is not None and self.visual_hz > 0 and
+                      began-self.last_search_visual >= 1./self.visual_hz and
+                      search_pub.get_num_connections() > 0)
         startup = not getattr(self, 'startup_complete', True)
         native_startup = startup and getattr(self, 'native_arm_startup', False)
         try:
@@ -685,8 +975,12 @@ class WholeBodyNode:
                 execution_revision = self.execution_revision
                 if self.execute and not self.simulation and self.execution_latched:
                     raise ValueError('arm_stop_latched')
-                if not startup and self.execute and not self.simulation and not self.execution_ready(now):
-                    raise ValueError('waiting_explicit_arm_enable_or_normal_status')
+                ready = startup or not self.execute or self.simulation or self.execution_ready(now)
+            if self.obstacle_stop_retry is not None:
+                with self.reference.lock, self.lock:
+                    self.check_obstacle_retry_deadline(began)
+            if not ready:
+                raise ValueError('waiting_explicit_arm_enable_or_normal_status')
             if native_startup:
                 self.native_startup_gate(now)
                 startup = not self.startup_complete
@@ -700,17 +994,38 @@ class WholeBodyNode:
                 diagnostics.update(plan_time=now, measured_state=state.tolist(),
                     snapshot_header=snapshot.header.tolist(), arm_reference=arm_anchor.tolist())
             standby_reference = np.tile(np.r_[anchor, 0.], (2, 1))
+            planning_snapshot = snapshot
+            if self.hold_obstacle_endpoint_in_preview and snapshot.groups:
+                # Shallow view for ranking only. checked_first_step below uses the
+                # latest, strict snapshot through command hold and complete braking.
+                planning_snapshot = replace(snapshot, hold_obstacle_endpoint_in_preview=True)
             with self.reference.lock:
                 if revision != self.reference.revision:
                     raise ValueError('reference_changed_during_plan')
                 kernel = self.reference.navigation if self.reference.active and not startup else self.kernel
-                kernel.capture_rollouts = visual_due
+                kernel.capture_rollouts = search_due or (visual_due and not self.selected_prediction_each_cycle)
+                kernel.collect_search_batches = search_due
                 kernel.visual_rollouts = None
-            if startup and not native_startup:
-                result, info = startup_plan(kernel, state, self.startup_target, snapshot, now,
+            if native_startup:
+                # The native driver has already reached standby. Transfer
+                # ownership with a measured-pose hold, not an avoidance solve.
+                # The common delivery path still checks latest state/map,
+                # held-command/braking geometry and driver authority below.
+                result = reference_wait_hold(kernel, state)
+                info = dict(mode='native_startup_handoff', feasible=1,
+                            reference_source='standby', intervention=False)
+                prediction_step = kernel.collision_dt
+            elif startup:
+                result, info = startup_plan(kernel, state, self.startup_target, planning_snapshot, now,
                     preflight=not self.startup_enable_requested and not self.simulation)
             else:
-                result, info = self.reference.plan(state, standby_reference, arm_anchor, snapshot, now)
+                # End optional refinement in time for the latest-state command
+                # and full-brake checks (up to 15.2 ms in the real-vehicle bag).
+                plan_inputs = (state, standby_reference, arm_anchor, planning_snapshot, now)
+                if self.execute and getattr(self, 'continue_observed_detour', False):
+                    result, info = self.reference.plan(*plan_inputs, began+self.deadline-.016)
+                else:
+                    result, info = self.reference.plan(*plan_inputs)
                 if (result is None and not startup and
                         info.get('reference_status') in REFERENCE_WAIT_HOLD_REASONS):
                     wait_reason = info['reference_status']
@@ -718,7 +1033,8 @@ class WholeBodyNode:
                                 reference_wait_hold=True, hold_reason=wait_reason)
                     alignment = None
                     alignment_config = getattr(self, 'terminal_alignment', None)
-                    if wait_reason == 'native_reference_expired' and alignment_config is not None:
+                    if (wait_reason == 'native_reference_expired' and alignment_config is not None
+                            and self.obstacle_stop_retry is None):
                         alignment = self.reference.terminal_pose_command(state, rospy.get_time(), alignment_config)
                     if alignment is None:
                         result = reference_wait_hold(kernel, state)
@@ -727,7 +1043,7 @@ class WholeBodyNode:
                         result = controls, kernel.lease_brake_states(state, controls, lease=.30)
                         info.update(mode='terminal_pose_alignment', terminal_pose_alignment=True)
                     if visual_due:
-                        prediction_step = kernel.dt/2
+                        prediction_step = kernel.collision_dt
             elapsed = time.monotonic()-began
             # This is the cycle budget through plan return, not pure solver
             # time. Preserve the exact decision point before rejection work.
@@ -748,12 +1064,40 @@ class WholeBodyNode:
             # A late normal return cannot qualify this cycle for delivery,
             # whether or not the solver found a candidate. Keep it a local
             # retry instead of aborting the navigation reference as infeasible.
-            if elapsed > self.deadline: raise ValueError('planning_deadline_exceeded')
+            if info.get('search_budget_stop'):
+                diagnostics['search_budget_stop'] = info['search_budget_stop']
+            budget_empty = result is None and info.get('search_budget_stop') == 'before_random'
+            if elapsed > self.deadline:
+                # Even a late search can report that its fully checked batch
+                # was externally blocked. Start the existing bounded stop timer
+                # under revision lock, but never deliver a late control or hold.
+                if budget_empty:
+                    with self.reference.lock:
+                        if revision != self.reference.revision:
+                            raise ValueError('reference_changed_during_plan')
+                        if not self.should_brake_for_new_scan(None, info, snapshot, began):
+                            raise ValueError('no_checked_candidate_before_deadline')
+                raise ValueError('planning_deadline_exceeded')
             with self.reference.lock:
                 if (revision != self.reference.revision or
                         info.get('reference_revision', revision) != revision):
                     raise ValueError('reference_changed_during_plan')
+                if (not startup and self.bounded_obstacle_stop_retry_s
+                        and self.should_brake_for_new_scan(result, info, snapshot, began)):
+                    # Interrupt the previous base request immediately. A new
+                    # measured arm hold is sent only after the normal latest
+                    # state, direct hit, braking, authority and deadline gates.
+                    self.stop_base()
+                    result = reference_wait_hold(kernel, state)
+                    prediction_step = kernel.collision_dt
+                    info = dict(info, mode='obstacle_retry_brake', hold_reason='waiting_for_new_obstacle_scan')
+                    diagnostics.update(remaining_obstacle_retry_s=max(0., self.obstacle_stop_retry.deadline-time.monotonic()),
+                                       failed_observation_stamp=self.obstacle_stop_retry.scan_stamp)
+                    if info.get('feasible') == 0:
+                        diagnostics.update(failure_recording_context(state, snapshot, info, now))
             if result is None:
+                if budget_empty:
+                    raise ValueError('no_checked_candidate_before_deadline')
                 if startup:
                     diagnostics.update(info)
                 reason = 'no_feasible_candidate' if info.get('feasible') == 0 else info.get('reference_status', 'no_feasible_candidate')
@@ -768,7 +1112,7 @@ class WholeBodyNode:
                 if revision != self.reference.revision: raise ValueError('reference_changed_before_delivery')
                 if self.base is None or self.joints is None:
                     raise ValueError('feedback_invalidated_during_plan')
-                if not fresh(self.base_stamp, end) or not fresh(self.joint_stamp, end):
+                if not fresh(self.base_stamp, end) or not joint_fresh(self, self.joint_stamp, end):
                     raise ValueError('feedback_expired_during_plan')
                 if self.snapshot is None or not self.snapshot.fresh(end):
                     raise ValueError('collision_snapshot_expired_during_plan')
@@ -785,17 +1129,48 @@ class WholeBodyNode:
                     command[:2] = 0.
                 command[:2] = base_command(command, self.limits)
                 limit = self.safety_speed_limit
+                search = info.get('base_obstruction_search') or {}
+                side_cruise = (limit is not None and limit > 1e-3
+                               and search.get('side_cruise_from_limit') == limit
+                               and info.get('selection') == 'obstruction_arc'
+                               and info.get('mode') != 'obstacle_retry_brake'
+                               and abs(command[0]) > limit)
                 if limit is not None:
                     if limit <= 1e-3:
                         command[:2] = 0.
                     else:
-                        command[0] = np.clip(command[0], -limit, limit)
+                        cap = max(limit, WholeBodyMPPI.SIDE_CRUISE_MPS) if side_cruise else limit
+                        command[0] = np.clip(command[0], -cap, cap)
                 # Recheck the command that will actually be sent, including
                 # the planner's limit; arm avoidance remains available at v=w=0.
                 current = np.r_[self.base, self.joints]
                 check_began = time.monotonic()
                 try:
-                    first_step = checked_first_step(kernel, current, command, self.snapshot, end)
+                    check_hit = (info.get('base_obstruction_search') or info.get('pass_guidance')
+                                 or info.get('hold_reason') in ('waiting_detour_handoff', 'waiting_for_new_obstacle_scan'))
+                    hit = self.reference.obstruction_at(end) if check_hit else None
+                    local_track = (info.get('base_obstruction_search') or {}).get('local_track_id')
+                    if local_track is not None:
+                        observed = self.reference.route_track_at(end, self.snapshot, current)
+                        hit = observed[1] if observed is not None and observed[0] == local_track else None
+                    elif check_hit and getattr(self, 'continue_observed_detour', False):
+                        hit = self.reference.detour_hit(end, self.snapshot, current)
+                    options = ({'forecast_timing': diagnostics}
+                               if self.hold_obstacle_endpoint_in_preview and self.snapshot.groups else {})
+                    if side_cruise:
+                        options['minimum_external_gap'] = 2.*self.snapshot.header[11]
+                    goal_rejoin = search.get('profile') == 'final_gear_rejoin'
+                    cautious = (search.get('profile') in ('cautious_alongside', 'final_gear_rejoin')
+                                and info.get('mode') != 'obstacle_retry_brake')
+                    if cautious:
+                        track_id = search['track_id']
+                        if not self.snapshot.confirmed_single_stationary_track(track_id):
+                            raise ValueError('reference_changed_before_delivery')
+                        strict = goal_rejoin or search.get('pass_gap_comparison') in (
+                            'passing_bottleneck', 'parallel_corridor')
+                        options['minimum_external_gap'] = (3. if strict else 2.)*self.snapshot.header[11]
+                    first_step = checked_first_step(kernel, current, command, self.snapshot, end,
+                                                    *((hit,) if hit is not None else ()), **options)
                 finally:
                     diagnostics['first_step_check_ms'] = round((time.monotonic()-check_began)*1000., 3)
                 target = first_step[5:11]
@@ -805,11 +1180,20 @@ class WholeBodyNode:
                 delivery_time = rospy.get_time()
                 diagnostics['checked_inputs'] = checked_input_evidence(self, 'before_delivery', delivery_time)
                 if (not fresh(self.base_stamp, delivery_time) or
-                        not fresh(self.joint_stamp, delivery_time) or
+                        not joint_fresh(self, self.joint_stamp, delivery_time) or
                         not self.snapshot.fresh(delivery_time)):
                     raise ValueError('inputs_expired_before_delivery')
+                latest = None
+                delivery_local_hit = None
+                if (local_track is not None and info.get('selection') in ('obstruction_arc', 'obstruction_retreat')
+                        and info.get('mode') != 'obstacle_retry_brake'):
+                    observed = self.reference.route_track_at(delivery_time, self.snapshot, current)
+                    if observed is None or observed[0] != local_track:
+                        raise ValueError('reference_changed_before_delivery')
+                    delivery_local_hit = observed[1]
                 if self.reference.active and not startup:
-                    latest = self.reference.status(delivery_time, float(current[2]))
+                    latest = self.reference.status(delivery_time, float(current[2]),
+                                                   current_local_detour=delivery_local_hit is not None)
                     if revision != self.reference.revision:
                         raise ValueError('reference_changed_before_delivery')
                     if info.get('reference_wait_hold'):
@@ -831,16 +1215,47 @@ class WholeBodyNode:
                     if self.simulation:
                         diagnostics['delivery_native_phase'] = latest['native_phase']
                         diagnostics['delivery_native_time_scale'] = latest['native_time_scale']
+                if (info.get('selection') in ('obstruction_arc', 'obstruction_retreat')
+                        and info.get('mode') != 'obstacle_retry_brake'):
+                    if goal_rejoin:
+                        goal = self.reference.final_gear_goal_at(delivery_time, current)
+                        if goal is None or math.dist(goal, search['goal_xy']) > 1e-6:
+                            raise ValueError('reference_changed_before_delivery')
+                    hit = self.reference.obstruction_at(delivery_time)
+                    if local_track is not None:
+                        hit = delivery_local_hit
+                    elif getattr(self, 'continue_observed_detour', False):
+                        hit = self.reference.detour_hit(delivery_time, self.snapshot, current)
+                    old = info['base_obstruction_search']['hit_xy']
+                    ranked_track = info['base_obstruction_search'].get('clearance_track_id')
+                    if ranked_track is not None and self.reference.clearance_track_at(
+                            delivery_time, self.snapshot, current) != ranked_track:
+                        raise ValueError('reference_changed_before_delivery')
+                    expected_track = info.get('observed_detour_track_id')
+                    if (expected_track is not None and (self.reference.observed_detour is None
+                            or self.reference.observed_detour['identity'][2] != expected_track)):
+                        raise ValueError('reference_changed_before_delivery')
+                    if hit is None or math.dist(hit, old) > 2*self.snapshot.header[11]:
+                        raise ValueError('reference_changed_before_delivery')
+                if info.get('selection') == 'detour_rejoin' and info.get('mode') != 'obstacle_retry_brake':
+                    latest_pass = self.reference.pass_guidance_at(delivery_time,self.snapshot,current)
+                    old_pass = info['pass_guidance']
+                    if (latest_pass is None or latest_pass['stage'] != old_pass['stage']
+                            or latest_pass['track_id'] != old_pass['track_id']
+                            or math.dist(latest_pass['target'],old_pass['target']) > 2*self.snapshot.header[11]):
+                        raise ValueError('reference_changed_before_delivery')
                 delivery_elapsed = time.monotonic()-began
                 diagnostics['delivery_elapsed_ms'] = round(delivery_elapsed*1000, 3)
                 if delivery_elapsed > self.deadline:
                     raise ValueError('delivery_deadline_exceeded')
                 if self.execute:
+                    if self.obstacle_stop_retry is not None and not self.simulation and self.execution_latched:
+                        raise ValueError('arm_stop_latched')
                     if not self.simulation and (not self.execution_ready(delivery_time)
                             or execution_revision != self.execution_revision):
                         if (startup and not native_startup and not self.startup_enable_requested and not self.execution_latched
                                 and not self.execution_ready(delivery_time)
-                                and fresh(self.enable_feedback_stamp, delivery_time)
+                                and joint_fresh(self, self.enable_feedback_stamp, delivery_time)
                                 and delivery_time < self.enable_feedback_until
                                 and self.enable_pub.get_num_connections() > 0):
                             # Validate before enabling; discard this pre-enable
@@ -855,11 +1270,73 @@ class WholeBodyNode:
                     arm = JointState(); arm.header.stamp = rospy.Time.from_sec(now)
                     arm.name = list(JOINTS); arm.position = target.tolist()
                     arm.velocity = first_step[11:17].tolist()
-                    self.arm_pub.publish(arm); self.base_pub.publish(base)
-                    self.publish_refresh(info, end, startup)
+                    if ('forecast_latest_delivery' in diagnostics and
+                            rospy.get_time() > diagnostics['forecast_latest_delivery']):
+                        raise ValueError('obstacle_forecast_too_short_for_braking')
+                    if self.obstacle_stop_retry is not None:
+                        # The retry window bounds how long we wait for a new
+                        # observation. A verified detour or native navigation
+                        # action already being solved on a newer scan at expiry
+                        # still has its own delivery limit.
+                        delivery_wall = time.monotonic()
+                        if delivery_wall - began > self.deadline:
+                            raise ValueError('delivery_deadline_exceeded')
+                        navigation_action = (info.get('selection') in ('obstruction_arc', 'detour_rejoin')
+                                             or info.get('mode') in ('nominal', 'arm_only', 'whole_body_fallback'))
+                        new_action = (navigation_action and info.get('mode') != 'obstacle_retry_brake'
+                                      and info.get('feasible', 0) > 0 and abs(v) + abs(w) > 1e-6
+                                      and snapshot.header[18] > self.obstacle_stop_retry.scan_stamp)
+                        self.check_obstacle_retry_deadline(began if new_action else delivery_wall, latest)
+                        if snapshot.header[28] != 1 or self.snapshot.header[28] != 1:
+                            raise ValueError('obstacle_prediction_disabled_during_stop_retry')
+                        if self.snapshot.header[18] < snapshot.header[18]:
+                            raise ValueError('collision_snapshot_expired_during_plan')
+                    self.arm_pub.publish(arm)
+                    self.publish_base(base)
+                    if getattr(self, 'detour_prefix_pub', None) is not None:
+                        if not startup and self.reference.active:
+                            self.publish_detour_prefix(info, prediction, controls, (v, w), kernel.dt,
+                                self.reference.goal_stamp, self.reference.native.start, now, snapshot)
+                        else:
+                            self.publish_detour_prefix()
+                    braking_retry = info.get('mode') == 'obstacle_retry_brake'
+                    if braking_retry and self.retain_checked_detour_stop(
+                            self.obstacle_stop_retry, snapshot, delivery_time, delivery_wall, info, latest):
+                        diagnostics['retained_detour_track'] = self.obstacle_stop_retry.passed_track
+                        diagnostics['remaining_obstacle_retry_s'] = self.obstacle_stop_retry.deadline-delivery_wall
+                        self.publish_refresh(dict(info, intervention=True, mode='whole_body_fallback'),
+                                             end, startup, latest, target)
+                    elif braking_retry and self.request_checked_stop_handoff(
+                            self.obstacle_stop_retry, snapshot, delivery_time, delivery_wall, info, latest, target):
+                        diagnostics['handoff_track'] = self.obstacle_stop_retry.handoff_track
+                        diagnostics['remaining_obstacle_retry_s'] = self.obstacle_stop_retry.deadline-delivery_wall
+                    if (getattr(self, 'continue_observed_detour', False)
+                            and not braking_retry and info.get('selection') == 'detour_rejoin'
+                            and abs(w)+abs(v) > 1e-6):
+                        self.reference.mark_pass_stage_delivered(delivery_time,self.snapshot,current,info['pass_guidance'])
+                    if not braking_retry and info.get('selection') == 'obstruction_arc' and abs(w)+abs(v) > 1e-6:
+                        if getattr(self, 'continue_observed_detour', False):
+                            search = info.get('base_obstruction_search',{})
+                            if 'arc_template' in search:
+                                kernel.note_delivered_arc(search,current,delivery_time)
+                            if search.get('profile') in ('alongside','cautious_alongside') and abs(v) > 1e-6:
+                                self.reference.mark_detour_delivered(delivery_time,self.snapshot,current,
+                                    info['selected_family'],search.get('track_id'))
+                            else:
+                                self.reference.mark_detour_delivered(delivery_time,self.snapshot,current,info['selected_family'])
+                        elif not self.simulation:
+                            self.reference.detour_reference_start = self.reference.native.start
+                    if not braking_retry and (not info.get('base_obstruction_search') or abs(v)+abs(w) > 1e-6):
+                        self.publish_refresh(info, end, startup, latest, target)
+                    elif hasattr(self, 'arm_hold_episode'):
+                        self.arm_hold_episode.reset()
                     self.sent_command = True
                     self._last_rejection_reason = None
-                    if not info.get('reference_wait_hold'):
+                    waiting_stopped = (self.obstacle_stop_retry is not None
+                                       and self.obstacle_stop_retry.handoff_episode
+                                       and abs(v) + abs(w) <= 1e-6)
+                    if not info.get('reference_wait_hold') and not braking_retry and not waiting_stopped:
+                        self.obstacle_stop_retry = None
                         # A validated hold renews actuator authority, but does
                         # not certify tracking alignment to a recovery curve.
                         self.fault_pub.publish(Bool(data=False))
@@ -881,10 +1358,11 @@ class WholeBodyNode:
                         self.reference.finish()
                         self.anchor = self.base[:3].copy(); self.arm_anchor = self.joints[:6].copy()
                         rospy.loginfo('startup_ready: original standby pose reached; MPPI accepts navigation goals.')
-            compact = {k: info[k] for k in ('mode', 'reference_source', 'native_phase',
+            compact = {k: info[k] for k in ('mode', 'reference_source', 'source_stamp', 'native_phase',
                 'native_time_scale', 'feasible', 'min_gap', 'selection', 'arm_motion',
                 'structured_candidates', 'random_samples', 'nominal_external_min_gap',
-                'external_min_gap', 'selected_family', 'hold_reason', 'pending_start_stamp',
+                'external_min_gap', 'selected_family', 'base_obstruction_search', 'pass_guidance', 'observed_detour_track_id',
+                'observed_detour_stamp', 'hold_reason', 'pending_start_stamp', 'unconfirmed_approach_slowdown',
                 'native_phase_source') if k in info}
             compact.update(state='command_delivered' if self.execute else 'candidate_only',
                 simulation=self.simulation, arm_enabled=self.arm_enabled, seed=self.seed,
@@ -894,6 +1372,8 @@ class WholeBodyNode:
                 cycle_ms=round((time.monotonic()-began)*1000, 2),
                 base_safety_speed_limit=limit,
                 arm_target=target.tolist(), base_anchor_error_m=float(np.linalg.norm(state[:2]-anchor[:2])))
+            if self.execute and info.get('mode') == 'obstacle_retry_brake':
+                compact['state'] = 'braking_for_new_obstacle_scan'
             if startup:
                 compact.update(startup_ready=startup_ready,
                     startup_error_rad=float(np.max(np.abs(current[5:11]-self.startup_target))))
@@ -901,6 +1381,12 @@ class WholeBodyNode:
                     compact['startup_mode'] = 'native_waiting_driver_takeover_ack'
             if diagnostics: compact['candidate_diagnostics'] = diagnostics
             self.info_pub.publish(String(data=json.dumps(compact)))
+            if (self.execute and info.get('selection') in ('obstruction_arc','obstruction_yield','obstruction_retreat') and
+                    began-getattr(self, '_last_detour_log', -math.inf) >= 1.):
+                self._last_detour_log = began
+                rospy.loginfo('[MPPI base detour] published %s v=%.3f w=%.3f ref=%.6f cycle=%.1fms',
+                              info.get('selected_family', info['selection']), v, w,
+                              info['source_stamp'], compact['cycle_ms'])
             if visual_due:
                 self.publish_prediction(kernel, prediction, now, 1 if self.execute else 2, prediction_step)
         except (ValueError, IndexError, FloatingPointError) as exc:
@@ -910,24 +1396,58 @@ class WholeBodyNode:
             if self.capture_input_trace is not None:
                 diagnostics.setdefault('capture_inputs', self.capture_input_trace)
                 diagnostics.setdefault('checked_inputs', self.capture_input_trace)
-            self.reject(str(exc), diagnostics)
-            if visual_due and kernel is not None:
+            reason = str(exc)
+            if self.obstacle_stop_retry is not None:
+                if (info.get('mode') == 'obstacle_retry_brake'
+                        and reason == 'obstacle_forecast_too_short_for_braking'):
+                    reason = 'obstacle_stop_braking_not_covered'
+                if reason not in REFERENCE_TRANSITION_REJECTIONS and reason not in LOCAL_RETRY_REJECTIONS:
+                    # Never resume the just-faulted path if the slow planner
+                    # is busy and its depth-one fault queue could lose a pulse.
+                    self.obstacle_stop_retry.deadline = -math.inf
+            self.reject(reason, diagnostics)
+            if visual_due and (kernel is not None or self.selected_prediction_each_cycle):
                 self.publish_prediction(kernel, prediction, now, 0, prediction_step)
+        if search_due:
+            self.publish_search(kernel, now)
+
+    def publish_search(self, kernel, stamp):
+        # Candidate geometry is captured by the search itself. Export only after
+        # the command outcome is known; this stream also shows rejected searches.
+        try:
+            rows = kernel.visual_rollouts if kernel is not None else None
+            if rows is None:
+                rows = (np.empty((0, 1, 3)), [])
+            wire = encode_prediction(stamp, kernel.dt if kernel is not None else 1./self.rate,
+                                     2, rows)
+            self.search_pub.publish(Float64MultiArray(data=wire.tolist()))
+            self.last_search_visual = time.monotonic()
+        except Exception as exc:
+            rospy.logwarn_throttle(5., 'MPPI search visualization skipped: %s', exc)
 
     def visualization_due(self, now):
         publisher = getattr(self, 'rollout_pub', None)
         hz = getattr(self, 'visual_hz', 0.)
-        return bool(publisher is not None and hz > 0. and
-                    now-self.last_visual >= 1./hz and publisher.get_num_connections() > 0)
+        due = self.selected_prediction_each_cycle or (hz > 0. and now-self.last_visual >= 1./hz)
+        return bool(due and publisher is not None and publisher.get_num_connections() > 0)
 
     def publish_prediction(self, kernel, prediction, stamp, status, prediction_step=None):
         # This runs AFTER delivery/rejection. No FK, markers, map or actuator
         # work is added to the checked control path. Diagnostic failure cannot
         # reject an already delivered command.
         try:
-            step = kernel.dt if prediction_step is None else prediction_step
-            wire = encode_prediction(stamp, step, status,
-                                     kernel.visual_rollouts, prediction)
+            step = prediction_step
+            if step is None:
+                step = kernel.dt if kernel is not None else 1./self.rate
+            if self.selected_prediction_each_cycle:
+                rollouts = None
+                if status != 1:
+                    # An empty, dimensioned packet clears the previous route even
+                    # when a stale input rejected this cycle before a solver ran.
+                    rollouts, prediction = (np.empty((0, 1, 3)), []), None
+            else:
+                rollouts = kernel.visual_rollouts
+            wire = encode_prediction(stamp, step, status, rollouts, prediction)
             if wire is not None:
                 self.rollout_pub.publish(Float64MultiArray(data=wire.tolist()))
                 self.last_visual = time.monotonic()

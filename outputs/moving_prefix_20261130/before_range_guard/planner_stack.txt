@@ -1,0 +1,8 @@
+#0  futex_abstimed_wait_cancelable (private=<optimized out>, abstime=0x7fffffffc3a0, clockid=<optimized out>, expected=0, futex_word=0x555555ba3be8) at ../sysdeps/nptl/futex-internal.h:320
+#1  __pthread_cond_wait_common (abstime=0x7fffffffc3a0, clockid=<optimized out>, mutex=0x555555ba3b98, cond=0x555555ba3bc0) at pthread_cond_wait.c:520
+#2  __pthread_cond_timedwait (cond=0x555555ba3bc0, mutex=0x555555ba3b98, abstime=0x7fffffffc3a0) at pthread_cond_wait.c:665
+#3  0x00007ffff7f1e09f in ros::CallbackQueue::callAvailable(ros::WallDuration) () from /opt/ros/noetic/lib/libroscpp.so
+#4  0x00007ffff7f7143f in ros::SingleThreadedSpinner::spin(ros::CallbackQueue*) () from /opt/ros/noetic/lib/libroscpp.so
+#5  0x00007ffff7f5960f in ros::spin() () from /opt/ros/noetic/lib/libroscpp.so
+#6  0x0000555555593cce in main ()
+No symbol "this" in current context.

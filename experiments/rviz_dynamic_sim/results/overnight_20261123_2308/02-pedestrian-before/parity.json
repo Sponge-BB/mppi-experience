@@ -1,0 +1,190 @@
+{
+  "trial": "02-pedestrian-before",
+  "reference": "real_dynamic_20261123-210530/live_default_graph_params.json",
+  "reference_sha256": "3a1b0643edfbce94ce9f9a151990402231e604c047de9e972d588b37bfb60af7",
+  "parameter_comparison": {
+    "source": "parameters.yaml",
+    "source_sha256": "a0fd8662436706dcd75c042ef943c825b66a33c38251ffbd273ff0ee7b1d7b0c",
+    "all_captured_leaf_count": 451,
+    "all_written_by_roslaunch": true,
+    "by_namespace": {
+      "remani_planner_node": 260,
+      "mm_controller_node": 174,
+      "whole_body_mppi": 17
+    },
+    "matching": 450,
+    "differences_real_trial": {
+      "/whole_body_mppi/native_arm_startup": [
+        true,
+        false
+      ]
+    },
+    "extras_on_trial_server": {
+      "/remani_planner_node/mppi/crop_half_extent": 1.0,
+      "/remani_planner_node/mppi/retain_complete_snapshot": true,
+      "/whole_body_mppi/arm_enabled": true,
+      "/whole_body_mppi/arm_position_servo": true,
+      "/whole_body_mppi/seed": 11,
+      "/whole_body_mppi/simulation": true,
+      "/whole_body_mppi/startup_to_standby": false
+    },
+    "matching_pairs_sha256": "40ed9b339c10d3417eaca2393ab3dac5a36141a9dd61dd0bbf505949354639b9"
+  },
+  "effective_runtime": {
+    "mppi_rate_hz": 6.666666666666667,
+    "mppi_horizon_steps": 20,
+    "mppi_horizon_s": 3.0,
+    "deadline_s": 0.14,
+    "short_dynamic_replan_horizon_s": 2.0,
+    "collision_lookahead_s": 2.0,
+    "crop_m_real_trial": [
+      2.0,
+      1.0
+    ],
+    "arm_model_real_trial": [
+      "velocity_legacy",
+      "position_servo"
+    ],
+    "simulation_flag": true,
+    "prediction_switches": {
+      "enable": false,
+      "active_mode": false,
+      "active_replan": false,
+      "shadow_mode": false,
+      "planning_overlay_enable": false
+    },
+    "dynamic_points_publishers": [],
+    "fast_hint_publishers": [
+      "/remani_planner_node"
+    ],
+    "fast_hint_subscribers": [],
+    "real_fast_hint_subscribers": [
+      "/real_dynamic_core_210530",
+      "/whole_body_mppi"
+    ],
+    "raw_pos_neg_hint_counts": [
+      0,
+      0
+    ],
+    "delivered_obstruction_arc_count": null,
+    "snapshots_dynamic_enabled_seen": [],
+    "snapshots_dynamic_valid_seen": [],
+    "source_clock_mppi_status_median_period_s": null
+  },
+  "scene": {
+    "fixture": "pedestrian_enter_wait_leave",
+    "cloud": "synthetic MID360",
+    "truth_topics_consumed_by_driving_nodes": {
+      "/sim/obstacle_marker": [],
+      "/sim/scene_status": []
+    },
+    "truth_t_relative_to_start_s": [
+      4.245,
+      15.095
+    ],
+    "enter_hold_leave_planned_t_relative_to_start_s": [
+      4.245,
+      6.145,
+      10.145,
+      15.145
+    ],
+    "observed_y_velocity_values_mps": [
+      -0.5,
+      0.0,
+      0.65
+    ],
+    "first_last_visible_ros_s": [
+      1005.48,
+      1016.28
+    ],
+    "visible_frames": 109,
+    "simulator_start_ros_s": 1001.155,
+    "real_pedestrian_ground_truth": "unavailable; scripted speed, position and leave time are scenario assumptions"
+  },
+  "evidence": {
+    "state_rows": 1300,
+    "state_span_since_start_s": [
+      0.04499999999999993,
+      64.995
+    ],
+    "obstacle_rows": 218,
+    "visibility_rows": 661,
+    "events": {
+      "safety_speed_limit": 9,
+      "mppi_status": 222,
+      "scene": 7,
+      "auto_goal": 1,
+      "native_trajectory": 5,
+      "execution_reference": 5,
+      "controller_progress": 611
+    },
+    "aggregate_control_counts": {
+      "mppi:waiting_collision_snapshot": 2,
+      "mesh_messages": 6588,
+      "mppi:command_delivered": 435,
+      "prediction_messages": 110,
+      "native_trajectories": 5,
+      "native_action:1": 5,
+      "execution_action:1": 5,
+      "mppi:reference_changed_during_plan": 3
+    },
+    "screenshot_dimensions": {
+      "rviz-1.png": [
+        1200,
+        860
+      ],
+      "rviz-2.png": [
+        1200,
+        860
+      ]
+    },
+    "screenshot_review": "1200x860 screenshots contain a ROS1 end-of-life dialog over the encounter; state.csv and obstacle/visibility streams cover the complete episode.",
+    "sensor_scope": "synthetic partial-view LiDAR, numerical state feedback and position-servo hardware dynamics. No measured CAN, calibration target or actuator speed percentage.",
+    "missing_channels": [
+      "actual /mppi/status per cycle and execution model",
+      "positive/negative obstruction points",
+      "refresh requests",
+      "source-stamped joint targets, permission and collision snapshot header",
+      "physical driver dynamics"
+    ]
+  },
+  "outcome": {
+    "completed": true,
+    "goal_reached": true,
+    "goal_position_error_m": 0.0129429544603996,
+    "collision_physical": false,
+    "min_external_gap_m": 0.16754654772419586,
+    "min_configuration_gap_m": 0.002999999999999739,
+    "commands": {
+      "base": 440,
+      "arm": 435,
+      "rejected": 0
+    }
+  },
+  "eligibility": {
+    "vehicle_profile_comparison": false,
+    "qualified_claim": "synthetic closed-loop only",
+    "coverage": "no planner zero-speed safety command in this scenario"
+  },
+  "preregistered_acceptance": {
+    "scope": "same runner, seed, start, goal, geometry, speed, hold duration and visibility for before/after. Test pedestrian crossing, head-on and empty independently. Single trials cannot establish a repeatability or real-hardware claim.",
+    "required_integrity": [
+      "actual three-node parameters match captured navigation keys except explicit versioned fixes",
+      "source hash and master graph identify correct production binaries, vehicle branch, permitted /sim endpoints, numerical feedback source",
+      "same 6.6667 Hz, H20, .14s deadline, 2m crop, legacy arm execution model, prediction disabled",
+      "real positive and negative reference-ID keyed hints and selected detour for detour-specific claims; arm-hold type 2 refresh + accepted measured recovery for recovery claims; zero-speed owner/clear events required for zero-release claims"
+    ],
+    "hard_outcome": [
+      "complete without physical collision or joint-limit violation (min_external_gap_m >= 0; min_configuration_gap_m >= -1e-10)",
+      "after obstacle leaves, reach the original goal with measured xy <=0.10m and yaw <=0.15rad, stopped for at least 0.5s and receive planner finish",
+      "no stale command authority, no numerical arm stop_latched; distinct rejection vs delivered status."
+    ],
+    "paired_metrics": [
+      "number of side reversals in sustained active detour, peak yaw rate and max leftward excursion at handoff",
+      "min external and independent configuration gaps, min base-box and arm-box gaps",
+      "normalized maneuver time, median translating speed, speed-zero intervals and elapsed time to progress after actual departure",
+      "witness of recovery ownership and measured joint/reference convergence, planning/check/delivery latency quantiles, rejected and delivered counts per state"
+    ]
+  },
+  "scope_limitation": "Occupancy hint subscription missing; geometry crop too small and arm model different. Exclude from paired vehicle acceptance."
+}

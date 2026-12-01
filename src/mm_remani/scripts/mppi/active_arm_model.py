@@ -455,16 +455,25 @@ class PiperArmModel:
         if single: raise ValueError('body_spheres_batch expects N x 6')
         return self.body_spheres(values, base_pose)
 
-    def configuration_gaps_batch(self, q):
+    def _configuration_geometry_batch(self, q):
+        """Body-frame spheres and invariant gaps from one arm FK batch."""
+        values, single = self._q_batch(q)
+        if single: raise ValueError('configuration geometry expects N x 6')
+        arm = self.arm_spheres(values)
+        fixed = np.broadcast_to(self.fixed_spheres, (len(values), len(self.fixed_spheres), 4))
+        return np.concatenate([fixed, arm], axis=1), self.configuration_gaps_batch(values, arm)
+
+    def configuration_gaps_batch(self, q, arm_spheres=None):
         """Minimum self/base-arm/ground physical gap, metres, for each q.
 
         No external obstacles or joint-angle bounds are included; angle/rate
         limits must be checked separately rather than mixing units with metres.
-        Ground gap includes the configured ground clearance.
+        Ground gap includes the configured ground clearance. Optional spheres
+        must be the matching arm geometry in the base-ground frame.
         """
         values, single = self._q_batch(q)
         if single: raise ValueError('configuration_gaps_batch expects N x 6')
-        spheres = self.arm_spheres(values)
+        spheres = self.arm_spheres(values) if arm_spheres is None else np.asarray(arm_spheres, dtype=float)
         self_gap = np.min(self.self_gaps(values, spheres), axis=1)
         arm = spheres[:, self.base_arm_checked_indices]
         base_gap = np.min(np.linalg.norm(arm[:, :, None, :3]-self.fixed_spheres[None, None, :, :3], axis=3)

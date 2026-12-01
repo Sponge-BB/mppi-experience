@@ -38,6 +38,11 @@ namespace mani_sample{
     yaw_list_container.clear();
     t_list_container.clear();
     
+    if (car_state_list.size() < 2 || t_list.size() != car_state_list.size()-1 ||
+        singul_container.size() != t_list.size()) {
+      reset();
+      return false;
+    }
     std::vector<Eigen::VectorXd> simple_path; // x, y, theta
     std::vector<double> yaw_list, t_list_temp;
     Eigen::VectorXd t_vector;
@@ -416,6 +421,7 @@ namespace mani_sample{
   }
 
   bool SampleMani::search(const Eigen::VectorXd &start_state, const Eigen::VectorXd &end_state){
+    if (car_state_list_.size() < 2) return false;
     // std::cout << "[sample mani]: Search begin. start: " << start_state.transpose() << " end: " << end_state.transpose() << std::endl;
     ros::Time time_1 = ros::Time::now();
     std::uniform_real_distribution<double> goal_dis(0.0, 1.0);

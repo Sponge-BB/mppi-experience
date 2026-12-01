@@ -10,10 +10,26 @@ namespace moving_handoff {
 // The MPPI adapter requires a 30 ms quiet interval after the last native
 // message. Retain another 20 ms at the publication boundary for transport.
 constexpr double minimum_publication_lead = 0.05;
+// Measured-stop candidates reserve this interval for complete map/prediction
+// validation and delivery. Refuse expired candidates and backward clock jumps.
+constexpr double paused_validation_lead = 0.25;
+inline bool canPublishPaused(double remaining) {
+  return std::isfinite(remaining) && remaining >= minimum_publication_lead &&
+      remaining <= paused_validation_lead + 1e-3;
+}
 
 inline bool enabled(bool mppi, bool dynamic_repair, bool have_local,
                     bool guarded_stop) {
   return mppi && dynamic_repair && have_local && !guarded_stop;
+}
+
+// A paused reference can coexist with a physical MPPI detour. Require
+// measured whole-body rest as well before constructing a stationary splice.
+inline bool measuredPause(double phase_scale, double base_speed,
+                          double yaw_rate, double max_joint_speed) {
+  return phase_scale == 0.0 && base_speed >= 0.0 && base_speed <= 0.02 &&
+      std::fabs(yaw_rate) <= 0.05 &&
+      max_joint_speed >= 0.0 && max_joint_speed <= 0.05;
 }
 
 // One captured epoch defines both the old reference phase and the absolute

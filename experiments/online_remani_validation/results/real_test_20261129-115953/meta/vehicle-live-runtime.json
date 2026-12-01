@@ -1,0 +1,111 @@
+{
+  "/dynamic_obstacle_tracker": {
+    "uri": "http://slave2:45173/",
+    "pid": 4518,
+    "argv": [
+      "/home/h/remani_ws/devel/lib/mm_remani/dynamic_obstacle_tracker_node",
+      "__name:=dynamic_obstacle_tracker",
+      "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/dynamic_obstacle_tracker-22.log",
+      ""
+    ]
+  },
+  "/laserMapping": {
+    "uri": "http://slave2:39655/",
+    "pid": 4489,
+    "argv": [
+      "/home/h/remani_ws/devel/lib/fast_lio/fastlio_mapping",
+      "__name:=laserMapping",
+      "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/laserMapping-14.log",
+      ""
+    ]
+  },
+  "/mm_controller_node": {
+    "uri": "http://slave2:38919/",
+    "pid": 4462,
+    "argv": [
+      "/home/h/remani_ws/devel/lib/mm_controller/mm_controller_node",
+      "/remani_planner_node/grid_map/dynamic_prediction_nominal:=/remani_planner_node/grid_map/dynamic_prediction_nominal_surface",
+      "~odom:=/odom",
+      "~joint_states:=/mm/joint_states",
+      "~joint_cmd:=/mm_controller_node/joint_cmd",
+      "~planning/trajectory:=planning/trajectory",
+      "~planning/start:=planning/start",
+      "~planning/finish:=planning/finish",
+      "__name:=mm_controller_node",
+      "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/mm_controller_node-3.log",
+      ""
+    ]
+  },
+  "/piper_ctrl_single_node": {
+    "uri": "http://slave2:36615/",
+    "pid": 4500,
+    "argv": [
+      "python3",
+      "/home/h/remani_ws/src/piper_ros/src/piper/scripts/piper_ctrl_single_node.py",
+      "joint_ctrl_single:=/joint_ctrl_single",
+      "__name:=piper_ctrl_single_node",
+      "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/piper_ctrl_single_node-18.log",
+      ""
+    ]
+  },
+  "/real_base_controller": {
+    "uri": "http://slave2:37019/",
+    "pid": 4481,
+    "argv": [
+      "python3",
+      "/home/h/remani_ws/src/mm_controller/scripts/base_control.py",
+      "__name:=real_base_controller",
+      "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/real_base_controller-13.log",
+      ""
+    ]
+  },
+  "/remani_planner_node": {
+    "uri": "http://slave2:39065/",
+    "pid": 4461,
+    "argv": [
+      "/home/h/remani_ws/devel/lib/remani_planner/remani_planner_node",
+      "/remani_planner_node/grid_map/dynamic_prediction_nominal:=/remani_planner_node/grid_map/dynamic_prediction_nominal_surface",
+      "~gripper_cmd:=/mm_controller_node/gripper_cmd",
+      "~gripper_state:=/mm/mani/gripper_state",
+      "~odom_world:=/odom",
+      "~joint_state:=/mm/joint_states",
+      "~planning/trajectory:=planning/trajectory",
+      "~planning/start:=planning/start",
+      "~planning/finish:=planning/finish",
+      "~planning/data_display:=planning/data_display",
+      "~grid_map/odom:=/odom",
+      "~grid_map/cloud:=/velodyne_points",
+      "~grid_map/pose:=pcl_render_node/camera_pose",
+      "~grid_map/depth:=pcl_render_node/depth",
+      "__name:=remani_planner_node",
+      "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/remani_planner_node-2.log",
+      ""
+    ]
+  },
+  "/robot_self_filter": {
+    "uri": "http://slave2:37801/",
+    "pid": 4514,
+    "argv": [
+      "/usr/bin/python3",
+      "/home/h/remani_ws/src/mm_remani/scripts/velodyne_transformer.py",
+      "~input:=/livox/lidar_no_ground",
+      "~output:=/velodyne_points",
+      "~mapping_output:=/velodyne_points_mapping",
+      "__name:=robot_self_filter",
+      "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/robot_self_filter-21.log",
+      ""
+    ]
+  },
+  "/whole_body_mppi": {
+    "uri": "http://slave2:39547/",
+    "pid": 4465,
+    "argv": [
+      "/usr/bin/python3",
+      "/home/h/remani_ws/src/mm_remani/scripts/whole_body_mppi.py",
+      "/joint_states_single:=/mm/joint_states",
+      "__name:=whole_body_mppi",
+      "__log:=/home/h/.ros/log/1b34715e-eae9-11f1-b4f5-151617b077b7/whole_body_mppi-6.log",
+      ""
+    ]
+  }
+}

@@ -16,6 +16,170 @@
 #include <plan_env/grid_map.h>
 
 #ifndef MAP_BENCHMARK_OLD_ABI
+#include <plan_env/tracked_lidar_occupancy.h>
+
+namespace
+{
+// A vertical measured surface moving sideways through a row of map cells.
+// Each new sensor scan is paired with its own track points by source time.
+plan_env::DynamicPointSnapshot movingSurface(unsigned frame, unsigned id,
+                                            double y, bool visible = true)
+{
+  plan_env::DynamicPointSnapshot s;
+  s.valid = true;
+  s.has_track_ids = true;
+  s.sequence = frame + 1;
+  s.stamp.fromNSec(1000000000ULL + frame * 100000000ULL);
+  if (!visible) return s;
+  for (const double dx : {0.0, 0.1})
+    for (const double dy : {0.0, 0.1})
+      for (const double dz : {0.0, 0.2, 0.4})
+      {
+        plan_env::DynamicPoint p;
+        p.track_id = id;
+        p.position = Eigen::Vector3d(1.025 + dx, y + dy, 0.325 + dz);
+        p.velocity = Eigen::Vector3d(0., 0.5, 0.);
+        s.points.push_back(p);
+      }
+  return s;
+}
+
+TEST(TrackedLidarOccupancy, RetractsOnlyTheOwnedReturnAfterMeasuredDisplacement)
+{
+  plan_env::TrackedLidarOccupancy history;
+  const double prior = -2.125;
+  const Eigen::Vector3d first(1.025, 0.025, 0.325);
+  std::vector<int> restored;
+  for (unsigned frame = 0; frame < 10; ++frame)
+  {
+    const auto s = movingSurface(frame, 7, 0.025 + 0.05 * frame);
+    history.beginScan(s.stamp.toNSec(), Eigen::Isometry3d::Identity(), 0.1, 0.05);
+    if (frame == 0)
+    {
+      history.hit(11, first, prior, false);
+      history.hit(12, first + Eigen::Vector3d(0., 0., 0.2), 2., true);
+      history.hit(13, first + Eigen::Vector3d(0.4, 0., 0.), prior, false);
+    }
+    for (const auto &r : history.finishScan(s))
+    {
+      EXPECT_DOUBLE_EQ(prior, r.prior);
+      restored.push_back(r.address);
+    }
+  }
+  EXPECT_EQ(std::vector<int>({11}), restored);
+}
+
+TEST(TrackedLidarOccupancy, LostTrackChangedIdAndStationaryTrackRetainOldCell)
+{
+  for (int scenario = 0; scenario < 3; ++scenario)
+  {
+    plan_env::TrackedLidarOccupancy history;
+    for (unsigned frame = 0; frame < 12; ++frame)
+    {
+      const unsigned id = (scenario == 1 && frame > 0) ? 8 : 7;
+      const double y = 0.025 + (scenario == 2 ? 0. : 0.05 * frame);
+      auto s = movingSurface(frame, id, y, frame == 0 || scenario != 0);
+      history.beginScan(s.stamp.toNSec(), Eigen::Isometry3d::Identity(), 0.1, 0.05);
+      if (frame == 0) history.hit(11, s.points.front().position, -2., false);
+      EXPECT_TRUE(history.finishScan(s).empty()) << scenario << "/" << frame;
+    }
+  }
+}
+
+TEST(TrackedLidarOccupancy, FreshUnattributedHitPreventsRetractingAnOldObstacle)
+{
+  plan_env::TrackedLidarOccupancy history;
+  const Eigen::Vector3d old(1.025, 0.025, 0.325);
+  for (unsigned frame = 0; frame < 12; ++frame)
+  {
+    const auto s = movingSurface(frame, 3, 0.025 + 0.05 * frame);
+    history.beginScan(s.stamp.toNSec(), Eigen::Isometry3d::Identity(), 0.1, 0.05);
+    history.hit(25, old, frame == 0 ? -2. : 2., frame != 0);
+    EXPECT_TRUE(history.finishScan(s).empty());
+  }
+}
+
+TEST(TrackedLidarOccupancy, DelayedTrackPacketCannotEraseANewerUnlabelledHit)
+{
+  plan_env::TrackedLidarOccupancy history;
+  const Eigen::Vector3d old(1.025, 0.025, 0.325);
+  const auto first = movingSurface(0, 3, 0.025);
+  history.beginScan(first.stamp.toNSec(), Eigen::Isometry3d::Identity(), 0.1, 0.05);
+  history.hit(25, old, -2., false);
+  history.hit(26, old, -3., false);
+  EXPECT_TRUE(history.finishScan(plan_env::DynamicPointSnapshot()).empty());
+  std::vector<int> restored;
+  for (unsigned frame = 1; frame < 12; ++frame)
+  {
+    auto current = movingSurface(frame, 3, 0.025 + 0.05 * frame);
+    history.beginScan(current.stamp.toNSec(), Eigen::Isometry3d::Identity(), 0.1, 0.05);
+    if (frame == 2) history.hit(25, old, 2., true);
+    const auto delayed = movingSurface(frame-1, 3, 0.025 + 0.05 * (frame-1));
+    for (const auto &r : history.finishScan(delayed))
+    {
+      EXPECT_DOUBLE_EQ(-3., r.prior);
+      restored.push_back(r.address);
+    }
+  }
+  EXPECT_EQ(std::vector<int>({26}), restored);
+}
+
+TEST(TrackedLidarOccupancy, SurfaceSeenAtRestRequiresRepeatedMeasuredMotion)
+{
+  plan_env::TrackedLidarOccupancy history;
+  unsigned restores = 0;
+  for (unsigned frame = 0; frame < 5; ++frame)
+  {
+    auto s = movingSurface(frame, 7, 0.025 + 0.25 * frame);
+    if (!frame)
+      for (auto &point : s.points) point.velocity.setZero();
+    history.beginScan(s.stamp.toNSec(), Eigen::Isometry3d::Identity(), 0.1, 0.05);
+    if (!frame) history.hit(11, s.points.front().position, -2., false);
+    for (const auto &r : history.finishScan(s))
+    {
+      EXPECT_GE(frame, 2u);
+      EXPECT_EQ(11, r.address);
+      EXPECT_DOUBLE_EQ(-2., r.prior);
+      ++restores;
+    }
+  }
+  EXPECT_EQ(1u, restores);
+}
+
+TEST(TrackedLidarOccupancy, MapOnlyEarlyIdRequiresLaterMeasuredTranslationAndRetainsOtherHits)
+{
+  plan_env::TrackedLidarOccupancy history;
+  const Eigen::Vector3d initial(1.025, 0.025, 0.325);
+  std::vector<int> restored;
+  for (unsigned frame = 0; frame < 14; ++frame)
+  {
+    // The observed surface moves during qualification (no reported motion),
+    // then obtains a measured velocity, then stays at its final location.
+    auto s = movingSurface(frame, 7, .025 + .05 * std::min(frame, 8u));
+    if (frame < 4 || frame >= 9)
+      for (auto &point : s.points) point.velocity.setZero();
+    history.beginScan(s.stamp.toNSec(), Eigen::Isometry3d::Identity(), .1, .05);
+    if (frame == 0)
+    {
+      history.hit(11, initial, -1.75, false);  // Early matched surface.
+      history.hit(12, initial, 2., true);     // Previously occupied.
+      history.hit(13, initial, -1., false);
+      history.hit(13, initial + Eigen::Vector3d(0., 0., .11), -1., false); // Mixed source in a voxel.
+      history.hit(14, initial + Eigen::Vector3d(.6, 0., 0.), -1., false);   // Unseen by this track.
+    }
+    if (frame >= 8)
+      history.hit(15, s.points.front().position, frame == 8 ? -2. : 2., frame > 8);
+    for (const auto &change : history.finishScan(s))
+    {
+      EXPECT_GE(frame, 5u);
+      EXPECT_DOUBLE_EQ(-1.75, change.prior);
+      restored.push_back(change.address);
+    }
+  }
+  EXPECT_EQ(std::vector<int>({11}), restored);
+}
+}  // namespace
+
 namespace plan_env
 {
 // Alter only a completed private result, while holding the worker's own lock.

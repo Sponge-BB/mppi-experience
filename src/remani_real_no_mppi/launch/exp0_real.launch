@@ -1,0 +1,65 @@
+<launch>
+  <arg name="hardware_enabled" default="true"/>
+  <arg name="can_port" default="can1"/>
+  <arg name="piper_speed_percent" default="3"/>
+  <arg name="joint_feedback_max_age" value="0.20"/>
+  <arg name="pedestrian_horizon" value="1.5"/>
+
+  <!-- Share odometry, geometry, filtering, planner and its native mm_controller.
+       The common launch starts neither hardware driver; the two guarded drivers
+       below are the only hardware sinks. Its legacy arm bridge is observe-only. -->
+  <group>
+    <remap from="/cmd_vel" to="/native_tracking/base_velocity"/>
+    <remap from="/move_base_simple/goal" to="/native_tracking/planner_goal"/>
+    <include file="$(find mm_remani)/launch/exp0_real.launch">
+      <arg name="use_mppi" value="false"/>
+      <arg name="hardware_enabled" value="false"/>
+      <arg name="enable_mppi_prediction_visualization" value="false"/>
+      <arg name="use_local_esdf" value="true"/>
+      <arg name="enable_mapping_cloud_sparse" value="true"/>
+      <arg name="enable_dynamic_avoidance" value="true"/>
+      <arg name="separate_obstacle_surface_display" value="true"/>
+      <arg name="joint_feedback_max_age" value="$(arg joint_feedback_max_age)"/>
+    </include>
+  </group>
+  <param name="/real_base_tracker/execute" value="true"/>
+  <param name="/remani_planner_node/grid_map/isolated_mapping" value="true"/>
+  <param name="/filter_joint_states/velocity_window_s" value="0.05"/>
+  <param name="/mm_controller_node/fsm/capture_startup_standby" value="false"/>
+  <param name="/remani_planner_node/fsm/manual_restore_standby_after_goal" value="false"/>
+  <param name="/remani_planner_node/dynamic_point_flow/max_prediction_time" value="$(arg pedestrian_horizon)"/>
+  <param name="/remani_planner_node/dynamic_point_flow/planning_overlay_horizon" value="$(arg pedestrian_horizon)"/>
+  <param name="/remani_planner_node/fsm/global_plan_dynamic_lookahead_time" value="$(arg pedestrian_horizon)"/>
+  <param name="/remani_planner_node/dynamic_point_flow/velocity_uncertainty" value="0.25"/>
+  <param name="/dynamic_obstacle_tracker/maximum_range" value="4.0"/>
+  <param name="/dynamic_obstacle_tracker/cluster_tolerance" value="0.24"/>
+  <param name="/dynamic_obstacle_tracker/maximum_residual_points" value="2300"/>
+  <param name="/dynamic_obstacle_tracker/residual_overflow_history_s" value="0.25"/>
+  <param name="/dynamic_obstacle_tracker/group_pedestrian_motion" value="true"/>
+  <node pkg="remani_real_no_mppi" type="obstacle_display.py" name="native_obstacle_display" output="screen"/>
+  <node pkg="remani_real_no_mppi" type="native_execution.py" name="native_execution" output="screen" required="true">
+    <param name="execute" value="$(arg hardware_enabled)"/>
+    <param name="joint_feedback_max_age" value="$(arg joint_feedback_max_age)"/>
+    <param name="limits_file" value="$(find mm_remani)/config/mppi.yaml"/>
+  </node>
+  <group if="$(arg hardware_enabled)">
+    <node pkg="mm_controller" type="base_control.py" name="real_base_controller" output="screen">
+      <param name="read_timeout" value="0.02"/>
+      <param name="write_timeout" value="0.05"/>
+      <param name="send_rate" value="50.0"/>
+      <param name="feedback_publish_rate" value="50.0"/>
+      <param name="command_timeout" value="0.30"/>
+    </node>
+    <include file="$(find piper)/launch/start_single_piper.launch">
+      <arg name="can_port" value="$(arg can_port)"/>
+      <arg name="fixed_vel" value="$(arg piper_speed_percent)"/>
+      <arg name="native_startup_to_standby" value="true"/>
+      <arg name="auto_enable" value="false"/>
+      <arg name="auto_reenable_on_drop" value="false"/>
+      <arg name="gripper_exist" value="false"/>
+      <arg name="command_timeout" value="0.30"/>
+      <arg name="max_command_age" value="0.30"/>
+      <arg name="feedback_valid_age" value="$(arg joint_feedback_max_age)"/>
+    </include>
+  </group>
+</launch>

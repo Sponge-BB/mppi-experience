@@ -12,7 +12,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_mppi_deadline_priority as delivery
-from mppi_refresh_event import AvoidanceEpisode, encode_event
+from mppi_refresh_event import ArmHoldEpisode, AvoidanceEpisode, encode_event
 
 ROOT = Path(__file__).resolve().parents[3]
 CPP = ROOT/'src/mm_remani_planner/plan_manage/src/remani_replan_fsm.cpp'
@@ -25,6 +25,9 @@ class DeliveredRefreshTests(unittest.TestCase):
         self.f.setUp()
         self.node = self.f.node
         self.node.refresh_episode = AvoidanceEpisode()
+        self.node.arm_hold_episode = ArmHoldEpisode(.06)
+        self.node.arm_hold_base_resume_yaw = .15
+        self.node.reference.resume_distance = .05
         self.node.refresh_pub = Mock()
         self.node.reference.native = NS(start=98.5)
         header = np.zeros(32)
@@ -32,12 +35,14 @@ class DeliveredRefreshTests(unittest.TestCase):
         header[18], header[19], header[28] = 99.9, 1., 1.
         self.node.snapshot.header = header
         self.intervention = True
+        self.mode = 'whole_body_fallback'
         self.hold = False
         self.node.reference.plan = Mock(side_effect=self.solve)
 
     def solve(self, *args, **kwargs):
         result, info = self.f.solve(*args)
         info['intervention'] = self.intervention
+        info['mode'] = self.mode
         if self.hold:
             info['reference_wait_hold'] = True
         return result, info
@@ -65,6 +70,51 @@ class DeliveredRefreshTests(unittest.TestCase):
                 if failure == 'stale': self.node.joint_stamp = 99.
                 self.f.cycle()
                 self.node.refresh_pub.publish.assert_not_called()
+
+    def test_arm_only_keeps_route_and_base_fallback_can_request_assistance(self):
+        self.mode = 'arm_only'
+        self.assertEqual(self.f.cycle()['state'], 'command_delivered')
+        self.node.arm_pub.publish.assert_called_once()
+        self.node.base_pub.publish.assert_called_once()
+        self.node.refresh_pub.publish.assert_not_called()
+        self.assertFalse(self.node.refresh_episode.active)
+        self.mode = 'whole_body_fallback'
+        self.assertEqual(self.f.cycle()['state'], 'command_delivered')
+        self.node.refresh_pub.publish.assert_called_once()
+        self.assertTrue(self.node.refresh_episode.active)
+        self.mode = 'arm_only'
+        for _ in range(4):
+            self.assertEqual(self.f.cycle()['state'], 'command_delivered')
+        self.assertFalse(self.node.refresh_episode.active)
+        self.node.refresh_pub.publish.assert_called_once()
+        self.mode = 'whole_body_fallback'
+        self.assertEqual(self.f.cycle()['state'], 'command_delivered')
+        self.assertEqual(self.node.refresh_pub.publish.call_count, 2)
+
+    def test_arm_recovery_requires_blocked_deliveries_with_stationary_aligned_base(self):
+        self.mode = 'arm_only'
+        latest = self.node.reference.status.return_value
+        latest.update(native_phase=4., native_time_scale=0., native_phase_source='native_progress',
+                      native_arm_reference=[[.25]*6], native_base_samples=[[0., 0., 0.]])
+        self.node.base[:3] = 0.
+        self.node.safety_speed_limit = None
+        for step in range(28):
+            # Keep the mock input and driver leases fresh in absolute ROS time.
+            stamp = 100.+step*.15
+            self.f.fixture.now = self.node.joint_stamp = self.node.base_stamp = stamp
+            self.f.fixture.feed(delivery.delivery_fixture.message(stamp), now=stamp)
+            self.node.snapshot.header[3] = self.node.snapshot.header[18] = stamp
+            if step == 10:
+                latest['native_base_samples'][0][0] = .06
+            if step == 11:
+                latest['native_base_samples'][0][0] = 0.
+            self.assertEqual(self.f.cycle()['state'], 'command_delivered')
+            if step < 25:
+                self.node.refresh_pub.publish.assert_not_called()
+        packet = self.node.refresh_pub.publish.call_args.args[0].data
+        self.assertEqual(packet[0], 2.)
+        self.assertAlmostEqual(packet[-1], 101.65)
+        self.assertGreater(self.node.arm_pub.publish.call_count, 25)
 
     def test_successful_wait_hold_is_not_an_avoidance_event(self):
         self.hold = True
@@ -135,6 +185,21 @@ class EpisodeTests(unittest.TestCase):
         self.assertEqual(AvoidanceEpisode().observe(10.,True,True,108.),108.)
         self.assertEqual(e.observe(11.,True,True,109.),109.)
 
+    def test_arm_gap_recovery_waits_for_plateau_and_continuous_identity(self):
+        e = ArmHoldEpisode(.06)
+        key = (10., 11., 4.)
+        for n in range(45):
+            stamp = 20.+n*.15
+            self.assertIsNone(e.observe(key, stamp, .8-.012*n, .30))
+        for n in range(1, 14):
+            self.assertIsNone(e.observe(key, stamp+n*.15, .8-.012*44, .30))
+        self.assertEqual(e.observe(key, stamp+2.10, .8-.012*44, .30), stamp)
+        self.assertIsNone(e.observe(key, stamp+2.25, .2, .055))
+        self.assertIsNone(e.observe(key, stamp+2.40, .2, .2))
+        self.assertIsNone(e.observe(key, stamp+4.55, .2, .2))
+        self.assertIsNone(e.observe((10.,12.,4.), stamp+4.70, .2, .2))
+        self.assertIsNone(e.observe((10.,12.,4.02), stamp+4.85, .2, .2))
+
     def test_no_prefix_or_unused_commands_and_malformed_times_rejected(self):
         self.assertEqual(len(encode_event(100.,90.,99.,99.98,99.99,99.8,99.9,True,99.95)),10)
         for stamp, episode in ((float('nan'),99.95),(100.,101.)):
@@ -182,12 +247,15 @@ void logResult(const char*,double,double,double,int success,double elapsed){
   logged_success=success;logged_elapsed=elapsed;
 }
 #define ROS_INFO(...) logResult(__VA_ARGS__)
+#define ROS_WARN(...) ((void)0)
 namespace std_msgs {struct Float64MultiArray {
   using ConstPtr=std::shared_ptr<const Float64MultiArray>;
   std::vector<double> data;
 };}
 struct SingulTrajData {
-  double start_time=99.;std::vector<int> singul_traj{7};
+  double start_time=99.,duration=10.;std::vector<int> singul_traj{7};
+  Eigen::VectorXd arm_reference=Eigen::VectorXd::Constant(8,.14);
+  Eigen::VectorXd getPos(double) const{return arm_reference;}
   void clearSingulTraj(){singul_traj.clear();}
 };
 struct Map {bool ready=true;bool mapReadyForPlanning()const{return ready;}};
@@ -233,6 +301,14 @@ public:
   bool perceptionRecoveryReady()const;
   void mppiRefreshCallback(const std_msgs::Float64MultiArray::ConstPtr&);
   bool tryMppiRefresh();
+  bool runOptionalMppiReplan(bool shorten_detour);
+  bool last_shortcut_seed=false;
+  bool mppi_terminal_control_=true,enable_fail_safe_=true,arm_owners_clear=true;
+  double controller_trajectory_time_=4.,controller_trajectory_scale_=0.,mppi_arm_resume_error_=.06;
+  int manipulator_dim_=6,stopped_recoveries=0;
+  std::uint64_t accepted_goal_revision_=5,arm_hold_recovery_goal_=0;
+  bool goalTerminalFeedbackReady() const{return arm_owners_clear;}
+  void beginTransientObstacleRecovery(){++stopped_recoveries;}
   bool restoreProductionTrajectory();
   bool progress_ready=true;
   // Controllable solver boundary: real source-time/clock/queue behavior is
@@ -240,9 +316,10 @@ public:
   bool waitForControllerProgress(const SingulTrajData&,const ros::Time&) const {
     return progress_ready;
   }
-  bool planFromLocalTraj(bool poly,bool random,double budget,bool dynamic){
-    if(poly || random || !dynamic || budget!=.6)
-      throw std::runtime_error("not one bounded warm dynamic attempt");
+  bool planFromLocalTraj(bool poly,bool random,double budget,bool dynamic,bool shorten_detour){
+    if(poly != shorten_detour || random || !dynamic || budget!=.6)
+      throw std::runtime_error("incorrect seed or budget for optional replan");
+    last_shortcut_seed=shorten_detour;
     ++attempts;ros::wall+=.1;ros::steady+=.1;
     planner_manager_->traj_container_.global_traj.glb_t_of_lc_tgt=70.;
     planner_manager_->traj_container_.global_traj.last_glb_t_of_lc_tgt=69.;
@@ -276,12 +353,22 @@ void run(const std::string& name){
   REMANIReplanFSM f;request(f);
   if(name=="success_duplicate_reference_restart"){
     require(f.attempts==0,"callback must only cache");
-    require(f.tryMppiRefresh() && f.attempts==1 && f.deliveries==1,"no native attempt");
+    require(f.tryMppiRefresh() && f.attempts==1 && f.deliveries==1 && !f.last_shortcut_seed,"no warm refresh");
     require(logged_success==1 && std::abs(logged_elapsed-100.)<1e-5,"timing/outcome missing");
     ros::wall+=1.;ros::steady+=1.;request(f); // new reference, same episode
     require(!f.tryMppiRefresh() && f.attempts==1,"reference change reopened episode");
     request(f,ros::wall); // later process/source episode on the same goal
     require(f.tryMppiRefresh() && f.attempts==2,"restart episode collided");
+  }else if(name=="shortcut_failure_retains_reference"){
+    const auto old_target=f.local_target_pt_;
+    const auto old_reference=f.last_published_trajectory_.start_time;
+    f.solve_ok=false;
+    require(!f.runOptionalMppiReplan(true),"rejected shortcut counted as published");
+    require(f.attempts==1 && f.deliveries==0 && f.last_shortcut_seed,"incorrect shortcut attempt");
+    require(f.planner_manager_->traj_container_.singul_traj_data.start_time==old_reference &&
+            f.last_published_trajectory_.start_time==old_reference,"shortcut destroyed active reference");
+    require(f.local_target_pt_==old_target && f.planner_manager_->traj_container_.global_traj.glb_t_of_lc_tgt==12.,
+            "rejected shortcut advanced the goal or replaced target data");
   }else if(name=="failure_restores_metadata_and_trajectory"){
     f.solve_ok=false;require(f.tryMppiRefresh(),"no attempted refresh");
     require(logged_success==0 && f.attempts==1 && f.deliveries==0,"wrong failure outcome");
@@ -330,6 +417,35 @@ void run(const std::string& name){
     f.progress_ready=true;
     require(f.tryMppiRefresh() && f.attempts==1 && f.deliveries==1,
         "fresh matching progress could not reuse the unconsumed event");
+  }else if(name=="arm_hold_recovery"){
+    for(int test=0;test<10;++test){
+      REMANIReplanFSM g;request(g);g.mppi_refresh_request_.data[0]=2.;
+      if(test==0)g.controller_trajectory_scale_=.01;
+      if(test==1)g.controller_trajectory_time_=9.995;
+      if(test==2)g.arm_owners_clear=false;
+      if(test==3)g.mm_state_pos_.setConstant(.13);
+      if(test==4)g.mppi_terminal_control_=false;
+      if(test==5)g.enable_fail_safe_=false;
+      if(test==6)g.progress_ready=false;
+      if(test==7)g.mppi_refresh_request_.data[3] -= 1.;
+      if(test==8)g.mppi_refresh_request_.data[4] -= 1.;
+      if(test==9)g.have_new_target_=true;
+      require(!g.tryMppiRefresh() && g.stopped_recoveries==0 && g.attempts==0,
+          "non-arm hold, exhausted, unready or stale request entered recovery");
+    }
+    auto msg=std::make_shared<std_msgs::Float64MultiArray>();
+    msg->data={2.,100.,90.,99.,99.99,99.99,99.9,99.95,1.,99.95};
+    f.mppiRefreshCallback(msg);
+    require(f.tryMppiRefresh() && f.stopped_recoveries==1 && f.attempts==0,
+        "valid arm hold did not enter measured stopped recovery");
+    f.last_published_trajectory_.start_time=100.;ros::wall+=1.;
+    request(f,ros::wall);f.mppi_refresh_request_.data[0]=2.;
+    require(!f.tryMppiRefresh() && f.stopped_recoveries==1,
+        "replacement reference rearmed stopped recovery");
+    ++f.accepted_goal_revision_;f.mppi_goal_stamp_+=1.;
+    request(f,ros::wall);f.mppi_refresh_request_.data[0]=2.;
+    require(f.tryMppiRefresh() && f.stopped_recoveries==2,
+        "new accepted goal did not rearm stopped recovery");
   }else if(name=="identity_sources_schema"){
     for(int field:{1,2,3,4,5,6,7}){
       REMANIReplanFSM g;request(g);g.mppi_refresh_request_.data[field]-=1.;
@@ -361,6 +477,7 @@ class NativeRefreshTests(unittest.TestCase):
         methods = '\n'.join(definition(source, signature) for signature in (
             'void REMANIReplanFSM::mppiRefreshCallback(',
             'bool REMANIReplanFSM::tryMppiRefresh()',
+            'bool REMANIReplanFSM::runOptionalMppiReplan(',
             'bool REMANIReplanFSM::perceptionRecoveryReady()'))
         rebound = definition(source,'bool REMANIReplanFSM::callReboundReplan(')
         restore_start = rebound.index('    const bool preserve_executing_trajectory =')
@@ -381,9 +498,9 @@ class NativeRefreshTests(unittest.TestCase):
 
     def test_production_fsm_attempt_rollback_and_stop_owners(self):
         for case in ('success_duplicate_reference_restart','failure_restores_metadata_and_trajectory',
-                     'positive_limit_preserved_success_and_failure','independent_stop_survives_failure',
+                     'shortcut_failure_retains_reference','positive_limit_preserved_success_and_failure','independent_stop_survives_failure',
                      'owners_and_readiness_block','identity_sources_schema','cooldown_pending_expiry',
-                     'unknown_progress_keeps_episode_pending'):
+                     'unknown_progress_keeps_episode_pending', 'arm_hold_recovery'):
             with self.subTest(case=case):
                 result = subprocess.run([str(self.binary),case],capture_output=True,text=True,timeout=5)
                 self.assertEqual(result.returncode,0,result.stderr)

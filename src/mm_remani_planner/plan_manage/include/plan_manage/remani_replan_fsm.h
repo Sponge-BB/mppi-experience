@@ -1,6 +1,7 @@
 #ifndef _REBO_REPLAN_FSM_H_
 #define _REBO_REPLAN_FSM_H_
 
+#include <plan_manage/measured_recovery.hpp>
 #include <fstream>
 #include <Eigen/Eigen>
 #include <algorithm>
@@ -25,11 +26,14 @@
 #include <optimizer/poly_traj_optimizer.hpp>
 #include <plan_env/grid_map.h>
 #include <geometry_msgs/PoseStamped.h>
+#include <geometry_msgs/PointStamped.h>
 #include <geometry_msgs/Vector3Stamped.h>
 #include <traj_utils/DataDisp.h>
 #include <plan_manage/planner_manager.h>
 #include <plan_manage/mppi_refresh_event.hpp>
+#include <plan_manage/moving_handoff_geometry.hpp>
 #include <plan_manage/moving_handoff_timing.hpp>
+#include <boost/optional.hpp>
 #include <plan_manage/planning_visualization.h>
 #include <quadrotor_msgs/PolynomialTraj.h>
 #include <traj_utils/Assignment.h>
@@ -136,6 +140,16 @@ namespace remani_planner
     double mppi_goal_stamp_ = 0.0, mppi_consumed_goal_ = 0.0;
     double mppi_consumed_episode_ = 0.0;
     ros::SteadyTime mppi_refresh_attempt_;
+    bool tracked_route_recovery_ = false;
+    double detour_reference_stamp_ = 0.0, obstructed_reference_stamp_ = 0.0;
+    ros::Time route_obstruction_seen_;
+    std::uint64_t detour_goal_revision_ = 0, detour_checked_esdf_ = 0;
+    std::uint64_t local_segment_continuation_goal_ = 0;
+    std::uint64_t mppi_obstructed_goal_ = 0;
+    ros::Time detour_next_check_;
+    int detour_attempts_left_ = 0;
+    std::uint64_t arm_hold_recovery_goal_ = 0;
+    double mppi_arm_resume_error_ = .06;
     bool goal_feedback_recheck_pending_ = false;
     double actual_state_collision_check_interval_;
     double actual_base_emergency_margin_;
@@ -213,6 +227,7 @@ namespace remani_planner
     int mm_car_singul_;
     Eigen::Quaterniond mm_car_orient_;
     double mm_car_yaw_, mm_car_yaw_rate_;
+    double measured_base_speed_ = std::numeric_limits<double>::quiet_NaN();
 
     Eigen::VectorXd start_pos_, start_vel_, start_acc_, start_jer_; // start state
     int start_singul_;
@@ -234,9 +249,13 @@ namespace remani_planner
     ros::Timer exec_timer_, safety_timer_;
     ros::Subscriber waypoint_sub_, odom_sub_, joint_state_sub_, gripper_state_sub_, trigger_sub_, assignment_sub_;
     ros::Subscriber trajectory_progress_sub_, tracking_fault_sub_;
-    ros::Subscriber mppi_refresh_sub_;
+    ros::Subscriber mppi_refresh_sub_, mppi_detour_prefix_sub_;
+    mppi_detour::Prefix mppi_detour_prefix_;
+    double guided_goal_ = 0., guided_reference_ = 0.;
+    void mppiDetourPrefixCallback(const std_msgs::Float64MultiArray::ConstPtr &msg);
     ros::Publisher replan_pub_, new_pub_, poly_traj_pub_, data_disp_pub_, gripper_cmd_pub_, map_state_pub_;
     ros::Publisher safety_speed_limit_pub_;
+    ros::Publisher mppi_base_obstruction_pub_;
     ros::Publisher dynamic_point_flow_state_pub_;
     ros::Publisher dynamic_point_flow_ttc_pub_;
 
@@ -294,6 +313,7 @@ namespace remani_planner
     // a rejected/failed candidate can never replace the safety-check basis.
     bool have_published_trajectory_;
     SingulTrajData last_published_trajectory_;
+    std::uint64_t last_published_goal_revision_ = 0;
     double controller_trajectory_start_time_;
     double controller_trajectory_time_;
     double controller_trajectory_scale_;
@@ -319,18 +339,33 @@ namespace remani_planner
     struct MovingHandoff {
       moving_handoff::Timing timing;
       SingulTrajData executing;
-      Eigen::VectorXd position_offset;
-      double yaw_offset = 0.0;
+      Eigen::VectorXd arm_offset;
+      boost::optional<moving_handoff::BaseAlignment> base_alignment;
+      double uncorrected_yaw_offset = 0.0;
+      bool shorten_detour = false;
     };
 
     /* helper functions */
     bool callReboundReplan(bool flag_use_poly_init, bool flag_randomPolyTraj,
                            bool dynamic_repair = false,
-                           const MovingHandoff *handoff = nullptr); // front-end and back-end method
+                           const MovingHandoff *handoff = nullptr,
+                           boost::optional<double> paused_phase = boost::none);
+    bool measuredPauseOnReference(const SingulTrajData &executing) const;
+    bool hasMppiObstacleHandoff() const;
     bool callEmergencyStop(Eigen::VectorXd stop_pos, double stop_yaw, const int singul); // front-end and back-end method
     bool perceptionRecoveryReady() const;
     bool tryMppiRefresh();
+    bool tryShorterDetour();
+    bool runOptionalMppiReplan(bool shorten_detour);
     bool goalTerminalFeedbackReady() const;
+    bool measuredFrozenTerminal(const SingulTrajData &reference, const ros::Time &now) const;
+    bool needsStoppedTerminalRepair(const SingulTrajData &reference, const ros::Time &now) const;
+    bool buildStoppedTerminalRepair();
+    bool terminalAnchorClear(const SingulTrajData &candidate);
+    bool terminal_repair_candidate_ = false;
+    measured_recovery::StallWatch gear_conflicts_, terminal_stalls_, partial_stalls_;
+    std::uint64_t gear_conflict_goal_ = 0;
+    double gear_conflict_reference_ = 0.0;
     bool waitForGoalTerminal(const ros::Time &now, double position_error,
                              double yaw_error, double arm_error);
     void finishManualGoal();
@@ -346,7 +381,7 @@ namespace remani_planner
     bool planFromGlobalTraj(const int trial_times = 1);
     bool planFromLocalTraj(bool flag_use_poly_init, bool allow_random_retry = true,
                            double optimization_wall_time = -1.0,
-                           bool dynamic_repair = false);
+                           bool dynamic_repair = false, bool shorten_detour = false);
     
     /* return value: std::pair< Times of the same state be continuously called, current continuously called state > */
     void changeFSMExecState(FSM_EXEC_STATE new_state, string pos_call);
@@ -395,8 +430,8 @@ namespace remani_planner
     void trajectoryProgressCallback(const geometry_msgs::Vector3Stamped::ConstPtr &msg);
     void trackingFaultCallback(const std_msgs::Bool::ConstPtr &msg);
     void mppiRefreshCallback(const std_msgs::Float64MultiArray::ConstPtr &msg);
-    void sendPolyTrajROSMsg(std::uint64_t validation_seq = 0,
-                           std::uint64_t prediction_validation_seq = 0);
+    void sendPolyTrajROSMsg(std::uint64_t validation_seq,
+                           std::uint64_t prediction_validation_seq, bool watch_detour);
     bool frontEndPathSearching();
     bool checkCollision();
 

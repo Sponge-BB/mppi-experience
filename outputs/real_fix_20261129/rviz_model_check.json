@@ -1,0 +1,22 @@
+{
+  "recording": "real_test_20261129-115953, core_0.bag through core_8.bag",
+  "robot_model": {
+    "rviz_status": [
+      "No transform from [link7] to [world]",
+      "No transform from [link8] to [world]"
+    ],
+    "tf_messages_checked": 26105,
+    "urdf_links": 20,
+    "links_connected_to_world": 18,
+    "mesh_references_resolved_on_nuc_with_hai_launch_paths": "31/31",
+    "gazebo_joint_state_messages_with_only_six_arm_joints": 83697,
+    "mm_joint_state_messages_with_only_six_arm_joints": 83693,
+    "recorded_gripper_exist": false,
+    "cause": "预测版实车配置关闭夹爪，录包没有两指开度和坐标，回放保持原样。"
+  },
+  "rospack": {
+    "failed_commands": ["find  rviz_plugins ", "find  rviz_plugins ", "find  rviz_plugins "],
+    "cause": "src/Utils/rviz_plugins/package.xml 的 name 元素带首尾空格。用原生 RViz 在独立回环主节点捕获了三次实际失败命令，与两指的坐标报错分别复现。",
+    "impact": "同一次 Hai 启动入口离屏验证中，RViz 已订阅搜索线、选中路线、动态实测点。搜索线 Marker 分别含 240 个可行顶点、400 个未通过顶点，动态点云 50 点。详见 rviz_validation.json。"
+  }
+}

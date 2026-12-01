@@ -1,0 +1,15 @@
+<launch>
+  <arg name="scene" default="crossing"/>
+  <arg name="group" default="native"/>
+  <arg name="rate" default="1.0"/>
+  <arg name="gui" default="true"/>
+  <arg name="bag" default="$(dirname)/records/$(arg scene)/$(arg group).bag"/>
+  <arg name="overlay" default="$(dirname)/records/$(arg scene)/$(arg group)_routes.bag"/>
+  <param name="use_sim_time" value="true"/>
+  <param name="robot_description" textfile="$(dirname)/robot.urdf"/>
+  <include if="$(arg gui)" file="$(dirname)/viewer.launch"/>
+  <!-- Only visualization topics are played. Original controller commands and polynomial dispatch stay in the bag. -->
+  <node pkg="rosbag" type="play" name="planning_review_player" output="screen"
+        launch-prefix="/usr/bin/python3 '$(dirname)/wait_for_view.py'"
+        args="--delay=1 --rate=$(arg rate) '$(arg bag)' '$(arg overlay)' --topics /clock /tf /tf_static /review/remani_routes /sim/obstacle_marker /sim/measured_path /remani_planner_node/kinoastar/path /remani_planner_node/kinoastar/search_nodes /remani_planner_node/init_debug_list /remani_planner_node/optimal_waypoints /remani_planner_node/goal_point /mppi/predicted_base"/>
+</launch>

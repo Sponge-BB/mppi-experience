@@ -1,5 +1,6 @@
 <launch>
   <!-- FAST-LIO2 + ICP scan-to-map localization for REMANI planner -->
+  <arg name="use_prior_map" default="true"/>
   <arg name="localization_frequency" default="1.5" />
   <arg name="localization_threshold" default="0.80" />
   <arg name="max_scan_odom_dt" default="0.0" />
@@ -55,7 +56,7 @@
   </node>
 
   <!-- 3. ICP localization (corrects odometry drift) -->
-  <node pkg="fast_lio_localization" type="global_localization.py" name="global_localization" output="screen">
+  <node if="$(arg use_prior_map)" pkg="fast_lio_localization" type="global_localization.py" name="global_localization" output="screen">
     <param name="localization_frequency" value="$(arg localization_frequency)" />
     <param name="localization_threshold" value="$(arg localization_threshold)" />
     <param name="max_scan_odom_dt" value="$(arg max_scan_odom_dt)" />
@@ -72,7 +73,7 @@
     <param name="initial_pose_topic" value="$(arg initial_pose_topic)" />
     <param name="map_correction_applied_topic" value="/map_correction_applied" />
   </node>
-  <node if="$(arg enable_transform_fusion)" pkg="fast_lio_localization" type="transform_fusion.py" name="transform_fusion" output="screen">
+  <node if="$(eval arg('use_prior_map') and arg('enable_transform_fusion'))" pkg="fast_lio_localization" type="transform_fusion.py" name="transform_fusion" output="screen">
     <param name="publish_frequency" value="50.0" />
     <param name="map_frame" value="map" />
     <param name="odom_frame" value="camera_init" />
@@ -82,7 +83,7 @@
   </node>
 
   <!-- 4. Auto-publish initial pose 5s after launch (gives ICP nodes time to init) -->
-  <node pkg="fast_lio_localization" type="publish_initial_pose.py" name="pub_initial_pose"
+  <node if="$(arg use_prior_map)" pkg="fast_lio_localization" type="publish_initial_pose.py" name="pub_initial_pose"
         args="$(arg initial_x) $(arg initial_y) $(arg initial_z) $(arg initial_yaw) 0 0"
         launch-prefix="bash -c 'sleep 5; exec $0 $@'">
     <param name="topic" value="$(arg initial_pose_topic)" />

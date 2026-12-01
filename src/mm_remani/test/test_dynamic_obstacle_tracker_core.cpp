@@ -35,6 +35,139 @@ DynamicDetection shapedDetection(
   return value;
 }
 
+ClusterDetection surfaceCluster(const std::vector<Eigen::Vector3f> &points)
+{
+  ClusterDetection c;
+  c.points = points;
+  Eigen::Vector3f low = points.front(), high = points.front();
+  for (const auto &point : points)
+  {
+    low = low.cwiseMin(point);
+    high = high.cwiseMax(point);
+  }
+  c.lowest_z = low.z();
+  c.highest_z = high.z();
+  c.tracking_detection.centroid = estimateStableMotionCenter(points, {}, nullptr, &c.tracking_detection.motion_surface);
+  c.tracking_detection.extent = (high - low).cast<double>();
+  c.tracking_detection.point_count = points.size();
+  return c;
+}
+
+ClusterDetection boxSurface(double x, double y, double z_low, double z_high)
+{
+  std::vector<Eigen::Vector3f> points;
+  for (double z = z_low; z <= z_high + 1e-6; z += .10)
+    for (double dx : {-.06, .06})
+      for (double dy : {-.06, .06})
+        points.emplace_back(x + dx, y + dy, z);
+  return surfaceCluster(points);
+}
+
+TEST(PedestrianMotion, LegAndChangingHeightDoNotSteerTheTorso)
+{
+  DynamicObstacleTrackerCore core;
+  PedestrianMotionTracker body_motion;
+  for (int i = 0; i < 36; ++i)
+  {
+    const double x = i < 18 ? 0. : (i - 17) * .06;
+    auto torso = boxSurface(x, 0., .85, i % 2 ? 1.35 : 1.65);
+    auto foot = boxSurface(x, .23 * std::sin(.55*i), .22, .52);
+    const auto observed = torso.points.size() + foot.points.size();
+    std::vector<ClusterDetection> together{torso, foot};
+    groupPedestrianSurfaces(together, {});
+    ASSERT_EQ(1u, together.size());
+    EXPECT_TRUE(together[0].has_body_support);
+    EXPECT_EQ(observed, together[0].points.size());
+    EXPECT_NEAR(x, together[0].tracking_detection.centroid.x(), 1e-6);
+    EXPECT_NEAR(0., together[0].tracking_detection.centroid.y(), 1e-6);
+    auto tracks = core.update({together[0].tracking_detection}, 100. + .10*i);
+    body_motion.update(together, tracks, 100. + .10*i, .35, .25, .10, 2.);
+    ASSERT_EQ(1u, tracks.size());
+    if (i < 18)
+      EXPECT_FALSE(tracks[0].ever_motion_qualified);
+    if (i >= 30)
+    {
+      EXPECT_TRUE(tracks[0].motion_qualified);
+      EXPECT_GT(tracks[0].velocity.x(), .35);
+      EXPECT_NEAR(0., tracks[0].velocity.y(), 1e-6);
+    }
+  }
+}
+
+TEST(PedestrianMotion, AdjacentBodiesRemainSeparateAndAmbiguousFootIsUnassigned)
+{
+  std::vector<ClusterDetection> clusters{boxSurface(-.30, 0., .86, 1.56),
+      boxSurface(.30, 0., .85, 1.55), boxSurface(0., 0., .22, .52)};
+  groupPedestrianSurfaces(clusters, {});
+  ASSERT_EQ(3u, clusters.size());
+  EXPECT_TRUE(clusters[0].has_body_support);
+  EXPECT_TRUE(clusters[1].has_body_support);
+  EXPECT_FALSE(clusters[2].has_body_support);
+  EXPECT_NEAR(-.30, clusters[0].tracking_detection.centroid.x(), 1e-6);
+  EXPECT_NEAR(.30, clusters[1].tracking_detection.centroid.x(), 1e-6);
+}
+
+TEST(PedestrianMotion, OpposingBodiesPassEachOtherWithIndependentVelocities)
+{
+  DynamicObstacleTrackerCore core;
+  PedestrianMotionTracker motion;
+  std::uint32_t first_id = 0, second_id = 0;
+  for (int i = 0; i < 32; ++i)
+  {
+    const double x = -.8 + .05*i;
+    std::vector<ClusterDetection> clusters{
+        boxSurface(x, -.29, .85, 1.55), boxSurface(-x, .29, .85, 1.55),
+        boxSurface(x, -.41, .22, .52), boxSurface(-x, .41, .22, .52)};
+    groupPedestrianSurfaces(clusters, {});
+    ASSERT_EQ(2u, clusters.size());
+    auto tracks = core.update({clusters[0].tracking_detection, clusters[1].tracking_detection},
+                              100. + .1*i);
+    motion.update(clusters, tracks, 100. + .1*i, .35, .25, .1, 2.);
+    ASSERT_EQ(2u, tracks.size());
+    if (i == 0)
+    {
+      first_id = tracks[0].track_id;
+      second_id = tracks[1].track_id;
+      ASSERT_NE(first_id, second_id);
+    }
+    for (const auto &track : tracks)
+    {
+      const bool first = track.detection_index == 0;
+      EXPECT_EQ(first ? first_id : second_id, track.track_id);
+      if (i > 6)
+      {
+        EXPECT_TRUE(track.motion_qualified);
+        EXPECT_NEAR(first ? .5 : -.5, track.velocity.x(), 1e-3);
+        EXPECT_NEAR(0., track.velocity.y(), 1e-6);
+      }
+    }
+  }
+}
+
+TEST(PedestrianMotion, BodyStopsWhileALegSwingsAndLowOnlyObstacleKeepsItsVelocity)
+{
+  PedestrianMotionTracker motion;
+  TrackedDetection person, cart;
+  person.track_id = 7; person.ever_motion_qualified = true;
+  cart.track_id = 8; cart.detection_index = 1; cart.velocity.y() = -.5;
+  for (int i = 0; i < 28; ++i)
+  {
+    const double x = std::min(i, 12)*.05;
+    std::vector<ClusterDetection> observations{
+        boxSurface(x, 0., .85, 1.45), boxSurface(2., 1.-.05*i, .2, .42),
+        boxSurface(x, .23*std::sin(.5*i), .22, .52)};
+    groupPedestrianSurfaces(observations, {});
+    ASSERT_EQ(2u, observations.size());
+    std::vector<TrackedDetection> tracks{person, cart};
+    motion.update(observations, tracks, 100.+.1*i, .35, .25, .1, 2.);
+    if (i >= 5 && i < 12)
+      EXPECT_NEAR(.5, tracks[0].velocity.x(), 1e-5);
+    if (i >= 15)
+      EXPECT_TRUE(tracks[0].velocity.isZero());
+    EXPECT_NEAR(-.5, tracks[1].velocity.y(), 1e-6);
+  }
+}
+
 std::vector<Eigen::Vector3f> articulatedTargetPoints(
     double center_x, double leg_side)
 {

@@ -1,0 +1,11 @@
+<launch>
+  <!-- Run from a local desktop terminal on hai with the NUC simulation master. -->
+  <arg name="assets" default="$(env HOME)/remani_rviz_sim_20261117/src"/>
+  <node pkg="rviz" type="rviz" name="dynamic_sim_rviz"
+        args="-d '$(arg assets)/mm_remani/rviz/dynamic_sim.rviz'" output="screen">
+    <env name="ROS_MASTER_URI" value="http://192.168.137.122:11466"/>
+    <env name="ROS_IP" value="192.168.137.107"/>
+    <env name="ROS_HOSTNAME" value="192.168.137.107"/>
+    <env name="ROS_PACKAGE_PATH" value="$(arg assets):$(env ROS_PACKAGE_PATH)"/>
+  </node>
+</launch>

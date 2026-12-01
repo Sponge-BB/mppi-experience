@@ -1,4 +1,5 @@
 #include "plan_env/grid_map.h"
+#include "plan_env/tracked_lidar_occupancy.h"
 
 #include <algorithm>
 #include <cstring>
@@ -277,6 +278,19 @@ void GridMap::stopMapping()
   mapping_queue_.clear();
 }
 
+struct GridMap::TrackedLidarState
+{
+  plan_env::TrackedLidarOccupancy evidence;
+  plan_env::DynamicPointBuffer observed_surfaces;
+  Eigen::Isometry3d input_from_world = Eigen::Isometry3d::Identity();
+  ros::Time input_stamp;
+  double leaf_size = 0.0;
+  std::uint64_t restored_count = 0;
+  EIGEN_MAKE_ALIGNED_OPERATOR_NEW
+};
+
+GridMap::GridMap() = default;
+
 GridMap::~GridMap()
 {
   stopMapping();
@@ -486,6 +500,14 @@ void GridMap::initMap(ros::NodeHandle &nh)
     throw std::invalid_argument("incremental ESDF requires a fused full global map and a finite distance cap >= 0.6m");
   bool use_load_map_;
   nh.param("grid_map/use_load_map", use_load_map_, false);
+  nh.param("grid_map/live_only_startup", mp_.live_only_startup_, false);
+  if (mp_.live_only_startup_) {
+    if (use_load_map_ || !fusedGlobalMapOwnsESDFBounds() ||
+        !mp_.global_map_full_esdf_ || mp_.pose_type_ != ODOMETRY ||
+        !mp_.live_lidar_health_monitor_enable_)
+      throw std::invalid_argument("live_only_startup requires no loaded map, fixed full ESDF bounds, odometry and monitored live LiDAR");
+    ROS_INFO("[GridMap] No prior map: waiting for the first fused LiDAR field; fixed ESDF bounds and live health checks remain active.");
+  }
 
   // Dynamic point flow is an independent, time-aware layer. It is disabled by
   // default and therefore cannot change the existing occupancy/ESDF behavior.
@@ -493,6 +515,41 @@ void GridMap::initMap(ros::NodeHandle &nh)
   if (mp_.dynamic_point_isolated_worker_)
     dynamic_node_->setCallbackQueue(&dynamic_callback_queue_);
   dynamic_point_buffer_.init(*dynamic_node_, mp_.frame_id_, tf_buffer_);
+  bool recover_tracked_hits = false;
+  node_.param("dynamic_point_flow/tracked_occupancy_recovery", recover_tracked_hits, false);
+  if (recover_tracked_hits)
+  {
+    std::string input_topic, tracker_output, map_flow, tracker_frame;
+    double leaf_size = 0.0;
+    node_.param("dynamic_point_flow/topic", map_flow, std::string("/dynamic_points"));
+    if (dynamic_point_active_mode && dynamic_point_buffer_.enabled() &&
+        mp_.pose_type_ == ODOMETRY && mp_.frame_id_ == "world" &&
+        node_.getParam("/dynamic_obstacle_tracker/input_topic", input_topic) &&
+        node_.getParam("/dynamic_obstacle_tracker/output_topic", tracker_output) &&
+        node_.getParam("/dynamic_obstacle_tracker/world_frame", tracker_frame) &&
+        node_.getParam("/dynamic_obstacle_tracker/voxel_leaf_size", leaf_size) &&
+        std::isfinite(leaf_size) && leaf_size >= 0.03 && tracker_frame == mp_.frame_id_ &&
+        !input_topic.empty() && input_topic.front() == '/' &&
+        !tracker_output.empty() && tracker_output.front() == '/' &&
+        node_.resolveName("grid_map/cloud") == input_topic &&
+        dynamic_node_->resolveName(map_flow) == tracker_output)
+    {
+      tracked_lidar_.reset(new TrackedLidarState);
+      tracked_lidar_->leaf_size = leaf_size;
+      // A separate input preserves same-scan surface ownership during the
+      // tracker's motion-qualification window. These observations are never
+      // used by the ESDF forecast, slow collision prediction, or MPPI.
+      ros::M_string remaps;
+      remaps[map_flow] = tracker_output + "/map_observed_surfaces";
+      remaps[dynamic_node_->resolveName("dynamic_point_flow/max_points")] =
+          "/dynamic_obstacle_tracker/maximum_residual_points";
+      ros::NodeHandle evidence_node(*dynamic_node_, "", remaps);
+      tracked_lidar_->observed_surfaces.init(evidence_node, mp_.frame_id_, tf_buffer_);
+      ROS_INFO("[GridMap] Tracked hit recovery enabled on the shared scan topic %s.", input_topic.c_str());
+    }
+    else
+      ROS_WARN("[GridMap] Tracked hit recovery unavailable: exact common LiDAR, tracker output, frame, and voxel configuration required.");
+  }
   if (mp_.dynamic_point_overlay_enable_ && !dynamic_point_buffer_.enabled())
   {
     ROS_ERROR("[DynamicPointFlow][overlay] planning_overlay_enable requires dynamic_point_flow/enable; disabling overlay.");
@@ -788,8 +845,8 @@ void GridMap::initMap(ros::NodeHandle &nh)
            (mp_.live_lidar_health_monitor_enable_ &&
             mp_.live_lidar_health_isolated_worker_) ? "on" : "off",
            mp_.live_lidar_timeout_, mp_.live_lidar_startup_grace_);
-  ROS_INFO("[GridMap][LiDAR] Live occupancy clears only from observed free rays; "
-           "missing returns and track IDs never clear obstacles.");
+  ROS_INFO("[GridMap][LiDAR] Missing returns do not clear obstacles. Tracked hit recovery: %s.",
+           tracked_lidar_ ? "active" : "off");
   if (isolated_mapping_) {
     publishReadSnapshot();
     mapping_thread_ = std::thread(&GridMap::mappingLoop, this);
@@ -812,6 +869,7 @@ void GridMap::resetBuffer()
 
 void GridMap::resetBuffer(Eigen::Vector3d min_pos, Eigen::Vector3d max_pos)
 {
+  if (tracked_lidar_) tracked_lidar_->evidence.reset();
 
   Eigen::Vector3i min_id, max_id;
   posToIndex(min_pos, min_id);
@@ -1418,6 +1476,17 @@ void GridMap::raycastProcess(bool live_lidar_observation)
     return;
   }
 
+  TrackedLidarState *tracked = tracked_lidar_.get();
+  if (tracked && (!live_lidar_observation || tracked->input_stamp.isZero() ||
+                  tracked->input_stamp != md_.pending_lidar_stamp_))
+  {
+    tracked->evidence.reset();
+    tracked = nullptr;
+  }
+  if (tracked)
+    tracked->evidence.beginScan(tracked->input_stamp.toNSec(), tracked->input_from_world,
+                                tracked->leaf_size, mp_.resolution_);
+
   // Use LiDAR origin for raycasting when available (correct beam path),
   // fall back to camera_pos_ for depth camera data.
   const Eigen::Vector3d& ray_origin = md_.lidar_origin_valid_ ? md_.lidar_origin_ : md_.camera_pos_;
@@ -1478,6 +1547,9 @@ void GridMap::raycastProcess(bool live_lidar_observation)
       else
       {
         vox_idx = setCacheOccupancy(pt_w, 1);
+        if (tracked && vox_idx != INVALID_IDX && !md_.static_occupancy_[vox_idx])
+          tracked->evidence.hit(vox_idx, pt_w, md_.occupancy_buffer_[vox_idx],
+                                md_.occupancy_buffer_[vox_idx] > mp_.min_occupancy_log_);
       }
     }
 
@@ -1560,15 +1632,6 @@ void GridMap::raycastProcess(bool live_lidar_observation)
   boundIndex(md_.occupancy_bound_min_);
   boundIndex(md_.occupancy_bound_max_);
 
-  // Without a fused global map, the live sensor remains the sole owner of the
-  // ESDF window, matching the native local-map behavior.  With a fused global
-  // map, only the static/odometry policy may move that window.
-  if (!fusedGlobalMapOwnsESDFBounds())
-  {
-    md_.local_bound_min_ = md_.occupancy_bound_min_;
-    md_.local_bound_max_ = md_.occupancy_bound_max_;
-  }
-
   md_.local_updated_ = true;
 
   int static_clear_step = 0;
@@ -1578,8 +1641,8 @@ void GridMap::raycastProcess(bool live_lidar_observation)
   }
   int cleared_static_voxels = 0;
 
-  // The prediction layer never owns occupancy. Only this complete frame's
-  // actual hits/free rays can update obstacle geometry.
+  // First apply the native hit/free updates. A scan still gets its full safety
+  // effect while its exactly matching motion labels are pending.
   while (!md_.cache_voxel_.empty())
   {
 
@@ -1624,9 +1687,46 @@ void GridMap::raycastProcess(bool live_lidar_observation)
     else
     {
       md_.occupancy_buffer_[idx_ctns] = mp_.clamp_min_log_;
+      if (tracked) tracked->evidence.miss(idx_ctns);
     }
   }
 
+  if (tracked)
+  {
+    const auto now = ros::Time::now();
+    auto observation = tracked->observed_surfaces.getSnapshot(now);
+    if (!observation.valid)
+      observation = dynamic_point_buffer_.getSnapshot(now);
+    const auto changes = tracked->evidence.finishScan(observation);
+    const int ny = mp_.map_voxel_num_.y(), nz = mp_.map_voxel_num_.z();
+    const int pad = std::max(esdf_inf, static_cast<int>(std::ceil(mp_.obstacles_inflation_ / mp_.resolution_)));
+    int restored = 0;
+    for (const auto &cell : changes)
+    {
+      const int addr = cell.address;
+      if (md_.static_occupancy_[addr] || md_.occupancy_buffer_[addr] <= mp_.min_occupancy_log_)
+        continue;
+      md_.occupancy_buffer_[addr] = cell.prior;
+      const Eigen::Vector3i id(addr / (ny * nz), (addr / nz) % ny, addr % nz);
+      md_.occupancy_bound_min_ = md_.occupancy_bound_min_.cwiseMin(id - Eigen::Vector3i::Constant(pad));
+      md_.occupancy_bound_max_ = md_.occupancy_bound_max_.cwiseMax(id + Eigen::Vector3i::Constant(pad));
+      ++restored;
+    }
+    if (restored)
+    {
+      boundIndex(md_.occupancy_bound_min_);
+      boundIndex(md_.occupancy_bound_max_);
+      tracked->restored_count += static_cast<std::uint64_t>(restored);
+      ROS_INFO_THROTTLE(1.0, "[GridMap] Restored %d displaced tracked LiDAR hits (total %lu, scan %.6f).",
+                        restored, static_cast<unsigned long>(tracked->restored_count),
+                        md_.pending_lidar_stamp_.toSec());
+    }
+  }
+  if (!fusedGlobalMapOwnsESDFBounds())
+  {
+    md_.local_bound_min_ = md_.occupancy_bound_min_;
+    md_.local_bound_max_ = md_.occupancy_bound_max_;
+  }
   if (cleared_static_voxels > 0)
   {
     ROS_INFO_THROTTLE(2.0, "[GridMap] LiDAR cleared %d local static-map voxels from free rays.",
@@ -2002,6 +2102,15 @@ void GridMap::updateOccupancyCallback(const ros::TimerEvent & /*event*/)
   const ros::WallTime wall_start = ros::WallTime::now();
 
   const bool accepted_lidar_observation = hasPendingLidarObservation();
+  if (mp_.live_only_startup_ && !accepted_lidar_observation) {
+    // Only an accepted LiDAR generation can become this field's evidence.
+    // In particular a depth-only update must not open the startup gate.
+    md_.occ_need_update_ = false;
+    md_.local_updated_ = false;
+    clearPendingLidarObservation();
+    updateSensorTimeoutState();
+    return;
+  }
   const std::uint64_t pending_lidar_generation =
       md_.lidar_pending_seq_;
   const ros::Time traced_input_stamp = md_.pending_lidar_stamp_;
@@ -3442,6 +3551,7 @@ void GridMap::cloudCallback(const sensor_msgs::PointCloud2ConstPtr &img)
     // Static-map load/reload changes the meaning of every ESDF cell. Results
     // captured before this boundary must never be committed afterwards.
     invalidateAsyncESDFJobs();
+    if (tracked_lidar_) tracked_lidar_->evidence.reset();
 
     if (md_.has_cloud_)
     {
@@ -3654,6 +3764,7 @@ void GridMap::cloudCallback(const sensor_msgs::PointCloud2ConstPtr &img)
     md_.lidar_pending_seq_ = md_.lidar_accepted_seq_;
     md_.pending_lidar_received_steady_ = callback_received_steady;
     md_.pending_lidar_stamp_ = img->header.stamp;
+    if (tracked_lidar_) tracked_lidar_->input_stamp = ros::Time(0);
     md_.last_lidar_input_steady_ = callback_received_steady;
 
     // Trigger the occupancy update pipeline (raycastProcess + clearAndInflateLocalMap)
@@ -3964,6 +4075,16 @@ void GridMap::cloudOdomCallback(const sensor_msgs::PointCloud2ConstPtr &cloud,
   md_.lidar_pending_seq_ = md_.lidar_accepted_seq_;
   md_.pending_lidar_received_steady_ = callback_received_steady;
   md_.pending_lidar_stamp_ = cloud->header.stamp;
+  if (tracked_lidar_)
+  {
+    // VoxelGrid downsamples in the tracker's original point-cloud frame.
+    // Preserve the actual accepted scan TF; another odometry callback can
+    // update camera_pos_ before this generation is fused by the timer.
+    tracked_lidar_->input_from_world.linear() = md_.camera_r_m_.transpose();
+    tracked_lidar_->input_from_world.translation() =
+        -tracked_lidar_->input_from_world.linear() * lidar_origin;
+    tracked_lidar_->input_stamp = truncated_points ? ros::Time(0) : cloud->header.stamp;
+  }
   md_.last_lidar_input_steady_ = callback_received_steady;
   
   md_.occ_need_update_ = true;

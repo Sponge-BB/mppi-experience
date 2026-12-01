@@ -1,0 +1,142 @@
+{
+  "method": "Offline geometry at second recorded collision snapshot: native trajectory/phase reconstructed from actual ROS publications. Direct chord is a diagnostic bound, no candidate is injected.",
+  "frame": {
+    "file": "crossing_field_2.npz",
+    "receipt": 1018.684999999,
+    "fusion": 1018.644999999,
+    "elapsed_since_actor_appearance_s": 12.144999998999992,
+    "occupied_observation": 174,
+    "field_version": 180,
+    "dynamic_points": 0
+  },
+  "native_trajectory_events": [
+    [
+      1002.82,
+      "replace",
+      1002.799999999
+    ],
+    [
+      1013.659999999,
+      "replace",
+      1013.49
+    ]
+  ],
+  "goal_xy": [
+    3.0,
+    0.0
+  ],
+  "first_accepted_goal_8d": [
+    3.000000000000004,
+    0.0,
+    -1.5543122344752192e-15,
+    0.5209807817203023,
+    -1.0489079738635516,
+    -3.490658503987193e-05,
+    0.9472949048124465,
+    5.235987756000218e-05
+  ],
+  "retained_fullbody_goal": [
+    2.999999999999998,
+    4.9960036108132044e-15,
+    -3.698330077378303e-16,
+    0.5209807817203077,
+    -1.0489079738635518,
+    -3.490658503988967e-05,
+    0.9472949048124425,
+    5.235987755981508e-05
+  ],
+  "max_absolute_endpoint_component_delta": 6.217248937900877e-15,
+  "endpoint_yaw_delta_rad": 3.920475055707451e-14,
+  "state_elapsed": 16.26,
+  "measured_xy": [
+    0.7523489743024716,
+    -0.007981051432430953
+  ],
+  "measured_yaw": -0.017629782352502683,
+  "controller_progress": {
+    "epoch": 1013.49,
+    "source_stamp": 1018.644999999,
+    "receipt": 1018.644999999,
+    "age_s": 0.0,
+    "phase_observed": 2.240729066288766,
+    "scale": 1.0,
+    "phase_at_snapshot": 2.240729066288766
+  },
+  "last_speed_limit": [
+    1013.08,
+    -1.0
+  ],
+  "duration": 41.13471325065005,
+  "old_curve_xy_at_phase": [
+    0.7550595724571125,
+    -0.008604465401991616
+  ],
+  "physical_chord_m": 2.2476651953752183,
+  "old_arc_m": 4.660881014179182,
+  "old_arc_refined_005s_m": 4.661077954590359,
+  "entry_excess_m": 2.413215818803964,
+  "entry_threshold_m": 0.7866828183813264,
+  "entry_geometric_gate": true,
+  "static_field_whole_body_chord": {
+    "sample_count": 46,
+    "step_m": 0.049948115452782625,
+    "covered_full_body_count": 36,
+    "covers_robot_to_goal": false,
+    "last_covered_xy": [
+      2.5005219942894383,
+      -0.0017735669849846562
+    ],
+    "external_gap_min_on_covered_poses_m": 0.43166006647936733,
+    "self_gap_m": 0.0029999999999999055,
+    "goal_yaw": 3.920475055707451e-14,
+    "note": "The MPPI collision export crops the global map. A pose counts as covered only if every robot sphere lies within its trilinear interpolation domain. Uncovered poses have unknown clearance in this offline check."
+  },
+  "potential_acceptance": [
+    {
+      "prospective_handoff_s": 0.4,
+      "projected_phase": 2.640729066288766,
+      "old_arc_m": 4.623317202743868,
+      "projected_physical_xy": [
+        0.7899018367347769,
+        -0.008881966373313602
+      ],
+      "shortest_chord_m": 2.2101160106643656,
+      "min_new_curve_saving_m": 0.6934975804115802,
+      "largest_candidate_arc_to_pass_m": 3.929819622332288
+    },
+    {
+      "prospective_handoff_s": 0.7,
+      "projected_phase": 2.9407290662887657,
+      "old_arc_m": 4.590748192866792,
+      "projected_physical_xy": [
+        0.8224526364978614,
+        -0.009968170109551979
+      ],
+      "shortest_chord_m": 2.177570179055189,
+      "min_new_curve_saving_m": 0.6886122289300188,
+      "largest_candidate_arc_to_pass_m": 3.9021359639367734
+    }
+  ],
+  "limit": "The map-only bag holds no actual new rejoin candidate, so old-to-chord potential cannot prove any new candidate passed full FSM validation. Dynamic A* attempts failed; the following regular replan published this bypass according to the planner log.",
+  "native_cpp_arc_cross_check": {
+    "method": "Compile the current remainingBaseLength function verbatim and evaluate unmodified bag coefficients through SingulTrajData.getPos and moving_handoff::Timing.phaseAt; no planner or controller ran.",
+    "rows": [
+      {
+        "lead_s": 0.0,
+        "phase": 2.240729066288766,
+        "old_remaining_m": 4.660881014179183
+      },
+      {
+        "lead_s": 0.4,
+        "phase": 2.640729066288743,
+        "old_remaining_m": 4.623317202743868
+      },
+      {
+        "lead_s": 0.7,
+        "phase": 2.940729066288811,
+        "old_remaining_m": 4.590748192866785
+      }
+    ],
+    "agrees_with_independent_polynomial_evaluation_m": 1e-10
+  }
+}

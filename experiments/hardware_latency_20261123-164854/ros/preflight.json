@@ -1,0 +1,39 @@
+{
+  "preflight_scene": "arm_head_on/mppi_arm",
+  "nodes": [
+    "remani_planner_node",
+    "mm_controller_node",
+    "whole_body_mppi",
+    "dynamic_obstacle_tracker",
+    "dynamic_rviz_simulator",
+    "model_vis",
+    "mppi_prediction_visualizer",
+    "sim_robot_state_publisher"
+  ],
+  "hardware_command_topic_remaps": [
+    [
+      "/cmd_vel",
+      "/sim/cmd_vel"
+    ],
+    [
+      "/joint_ctrl_single",
+      "/sim/joint_ctrl_single"
+    ]
+  ],
+  "node_master_uri": [
+    "http://127.0.0.1:11466"
+  ],
+  "parameter_differences_except_robot_description": {
+    "/dynamic_rviz_simulator/out": [
+      "/home/l/remani_ws/experiments/rviz_dynamic_sim/results/moving_arm_multi_20261119/arm_head_on/mppi_arm",
+      "/tmp/remani_20261123_latency_preflight_view"
+    ]
+  },
+  "robot_description_changed_lines_old_new": [
+    [
+      "<mesh filename=\"package://my_description/meshes/arm/dae/base_link.stl\" />",
+      "<mesh filename=\"package://my_description/meshes/arm/base_link.stl\" />"
+    ]
+  ],
+  "old_suite": "experiments/rviz_dynamic_sim/results/moving_arm_multi_20261119"
+}

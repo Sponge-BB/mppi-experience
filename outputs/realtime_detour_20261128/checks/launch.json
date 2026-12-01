@@ -1,0 +1,31 @@
+{
+  "exp0_real_predict.launch": {
+    "params": {
+      "/dynamic_obstacle_tracker/input_topic": "/velodyne_points",
+      "/whole_body_mppi/rate_hz": 6.666666666666667,
+      "/whole_body_mppi/deadline_s": 0.14
+    },
+    "nodes": [
+      [
+        "whole_body_mppi.py",
+        "whole_body_mppi"
+      ],
+      [
+        "dynamic_obstacle_tracker_node",
+        "dynamic_obstacle_tracker"
+      ]
+    ]
+  },
+  "exp0_real.launch": {
+    "params": {
+      "/whole_body_mppi/rate_hz": 6.666666666666667,
+      "/whole_body_mppi/deadline_s": 0.14
+    },
+    "nodes": [
+      [
+        "whole_body_mppi.py",
+        "whole_body_mppi"
+      ]
+    ]
+  }
+}

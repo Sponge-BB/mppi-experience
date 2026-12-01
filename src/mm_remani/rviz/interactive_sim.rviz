@@ -1,0 +1,104 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+  - Class: rviz/Tool Properties
+    Name: Tool Properties
+  - Class: rviz/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 235; 238; 242
+    Fixed Frame: world
+    Frame Rate: 20
+  Displays:
+    - Class: rviz/Grid
+      Name: Ground grid
+      Enabled: true
+      Cell Size: 0.5
+      Plane Cell Count: 16
+      Color: 170; 175; 185
+    - Class: rviz/MarkerArray
+      Name: Robot measured state
+      Enabled: true
+      Marker Topic: /model_vis/vis_mm
+      Queue Size: 1
+    - Class: rviz/Marker
+      Name: REMANI trajectory
+      Enabled: true
+      Marker Topic: /remani_planner_node/optimal_ctrl_pts
+      Queue Size: 1
+    - Class: rviz/Marker
+      Name: REMANI waypoints
+      Enabled: true
+      Marker Topic: /remani_planner_node/optimal_waypoints
+      Queue Size: 1
+    - Class: rviz/Marker
+      Name: Navigation goal
+      Enabled: true
+      Marker Topic: /remani_planner_node/goal_point
+      Queue Size: 1
+    - Class: rviz/PointCloud2
+      Name: Static map
+      Enabled: true
+      Topic: /sim/static_cloud
+      Queue Size: 1
+      Color Transformer: FlatColor
+      Color: 100; 110; 125
+      Position Transformer: XYZ
+      Style: Points
+      Size (Pixels): 2
+      Decay Time: 0
+    - Class: rviz/PointCloud2
+      Name: Simulated LiDAR measurements
+      Enabled: true
+      Topic: /sim/cloud
+      Queue Size: 1
+      Color Transformer: FlatColor
+      Color: 30; 165; 190
+      Position Transformer: XYZ
+      Style: Points
+      Size (Pixels): 2
+      Decay Time: 0
+    - Class: rviz/PointCloud2
+      Name: Qualified dynamic observations
+      Enabled: true
+      Topic: /dynamic_points
+      Queue Size: 1
+      Color Transformer: FlatColor
+      Color: 220; 60; 30
+      Position Transformer: XYZ
+      Style: Points
+      Size (Pixels): 4
+      Decay Time: 0
+    - Class: rviz/Marker
+      Name: Obstacle simulation truth - display only
+      Enabled: true
+      Marker Topic: /sim/obstacle_marker
+      Queue Size: 1
+    - Class: rviz/MarkerArray
+      Name: MPPI candidates and prediction
+      Enabled: true
+      Marker Topic: /mppi/prediction_markers
+      Queue Size: 1
+  Tools:
+    - Class: rviz/Interact
+      Hide Inactive Objects: true
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+    - Class: rviz/SetGoal
+      Topic: /move_base_simple/goal
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 9
+      Focal Point:
+        X: 0.4
+        Y: 0
+        Z: 0.3
+      Pitch: 0.8
+      Yaw: 0.8
+      Target Frame: world
+Window Geometry:
+  Width: 1100
+  Height: 760

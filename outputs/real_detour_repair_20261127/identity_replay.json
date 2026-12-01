@@ -1,0 +1,897 @@
+{
+  "versions": {
+    "before": "20261127-120052-before-stopped-pass-seed",
+    "after": "20261127-120543-detour-observed-pass-identity"
+  },
+  "adapter_sha256": {
+    "before": "d25a68d1f6d901b1ee19f277b5f5a7d742c615b9e4fd9cf6c9c365263e24eb90",
+    "after": "148a8787d18f214bb14008e51aab62b86051b54cf59033afa60aed5796045395"
+  },
+  "shared_replay_kernel_version": "20261127-120052-before-stopped-pass-seed",
+  "shared_kernel_sha256": {
+    "src/mm_remani/scripts/whole_body_mppi.py": "807c74edb8e9bcdda8372a1d392938e3c754c4b905078ffce683dba0cc4d0631",
+    "src/mm_remani/scripts/mppi/active_arm_mppi.py": "a5a2e916b7c76b1c8566466a1e8ebe29986e419d2c35547ab05b90388b1bbee4"
+  },
+  "sources": {
+    "outputs/real_detour_repair_20261127/validation_side/control_events.jsonl": "16690b28cf1b563e06df3fe1a99586199b82af7087920f6df9f6f14566ea66d3",
+    "outputs/real_detour_repair_20261127/validation_side/runtime_vehicle_params.json": "a8a2662c0c1415cd9945e0471f3b2c80f4b1d77343a8127e3646d6d928279d41",
+    "outputs/real_detour_repair_20261127/validation_side/planning.bag": "3f228b4261bc6a61f58dd396db40a0c792d11c945d6936164449388853161beb"
+  },
+  "method": "Use the validation_side bag recorded maps, base and arm states, native polynomial, real same-route progress and the most recently delivered left corridor entry (1024.555). At the logged revision loss on the same intact geometry, inject out-of-skew progress to exercise rejection and only re-enable fresh feedback. Compare actual guidance and the latest-state/lease/full braking geometry only, not closed-loop outcome or live timing. Source samples whose recorded progress did not define a native phase are excluded.",
+  "rows": [
+    {
+      "version": "before",
+      "cycle": 1025.529999999,
+      "recorded_selection": "detour_rejoin",
+      "recorded_side": "left",
+      "recorded_vw": [
+        0.13712215802865033,
+        0.03474879427409672
+      ],
+      "recorded_guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.202806332083418,
+          0.3711732251543669
+        ],
+        "yaw": 0.018082956904407567,
+        "remaining": 0.45311028863389635,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "capture_pose": [
+        1.7497701234520107,
+        0.36298009786542107,
+        0.0007085597673593695
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.202806332083418,
+          0.3711732251543669
+        ],
+        "yaw": 0.018082956904407567,
+        "remaining": 0.45311028863389635,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.13712215802865033,
+        0.03474879427409672
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "before",
+      "cycle": 1025.865,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.0010595146461642828,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.7897650727783043,
+        0.3629986836766895,
+        0.0026300197176256654
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "before",
+      "cycle": 1025.994999999,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.0006327716223030558,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8041221696640013,
+        0.363049772281547,
+        0.003449973320093797
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "before",
+      "cycle": 1026.16,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.0012073334378294143,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8143452261747972,
+        0.36303952937795525,
+        -0.008777637827831536
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "before",
+      "cycle": 1026.299999999,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.0052798595697462715,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.820712984842845,
+        0.3629127968566307,
+        -0.036355721942297026
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "before",
+      "cycle": 1026.46,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "left",
+      "recorded_vw": [
+        0.013091441204938851,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8235311244674628,
+        0.3627631050904798,
+        -0.07856413323231297
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "before",
+      "cycle": 1026.765,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.022507365593689554,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8266656809583113,
+        0.3623519347865261,
+        -0.17918260847209774
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "before",
+      "cycle": 1026.91,
+      "recorded_selection": "obstruction_yield",
+      "recorded_side": "yield",
+      "recorded_vw": [
+        0.0,
+        0.0
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8282248784466655,
+        0.3620338363090381,
+        -0.22054995232298005
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "before",
+      "cycle": 1027.055,
+      "recorded_selection": "obstruction_yield",
+      "recorded_side": "yield",
+      "recorded_vw": [
+        0.0,
+        0.0
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8306860682691346,
+        0.3614218612721106,
+        -0.2658418605663768
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "before",
+      "cycle": 1027.2,
+      "recorded_selection": "obstruction_yield",
+      "recorded_side": "yield",
+      "recorded_vw": [
+        0.0,
+        0.0
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8324305910195489,
+        0.3609173615121482,
+        -0.29717962982237417
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "before",
+      "cycle": 1027.359999999,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.021099319666445335,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8331967357112076,
+        0.3606769124862343,
+        -0.311035911295079
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "before",
+      "cycle": 1027.5,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.021504830241739655,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.833551664866489,
+        0.3605615592488484,
+        -0.3173911954233506
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "before",
+      "cycle": 1027.69,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.022836288826877518,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8347479724166134,
+        0.36015458791915467,
+        -0.3383616563781513
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": null,
+      "latest_geometry": null,
+      "issued_geometry": null
+    },
+    {
+      "version": "after",
+      "cycle": 1025.529999999,
+      "recorded_selection": "detour_rejoin",
+      "recorded_side": "left",
+      "recorded_vw": [
+        0.13712215802865033,
+        0.03474879427409672
+      ],
+      "recorded_guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.202806332083418,
+          0.3711732251543669
+        ],
+        "yaw": 0.018082956904407567,
+        "remaining": 0.45311028863389635,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "capture_pose": [
+        1.7497701234520107,
+        0.36298009786542107,
+        0.0007085597673593695
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.202806332083418,
+          0.3711732251543669
+        ],
+        "yaw": 0.018082956904407567,
+        "remaining": 0.45311028863389635,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.13712215802865033,
+        0.03474879427409672
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1025.865,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.0010595146461642828,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.7897650727783043,
+        0.3629986836766895,
+        0.0026300197176256654
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.2429425077865828,
+          0.3690613209608469
+        ],
+        "yaw": 0.013377267208451274,
+        "remaining": 0.45321798637247585,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.137134936990842,
+        0.021494494981650902
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1025.994999999,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.0006327716223030558,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8041221696640013,
+        0.363049772281547,
+        0.003449973320093797
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.2577282848971234,
+          0.36872839231196886
+        ],
+        "yaw": 0.012518180893495925,
+        "remaining": 0.4536416586936592,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.13713721838913687,
+        0.018136415146804197
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1026.16,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.0012073334378294143,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8143452261747972,
+        0.36303952937795525,
+        -0.008777637827831536
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.2682494560747926,
+          0.3683619296386325
+        ],
+        "yaw": 0.011725284753716904,
+        "remaining": 0.4539354335868072,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.1371140327925465,
+        0.04100584516309702
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1026.299999999,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.0052798595697462715,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.820712984842845,
+        0.3629127968566307,
+        -0.036355721942297026
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.2746228651423173,
+          0.3677292719330371
+        ],
+        "yaw": 0.010610684030486622,
+        "remaining": 0.4539354335868075,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.13699162711946739,
+        0.09393281194556735
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1026.46,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "left",
+      "recorded_vw": [
+        0.013091441204938851,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8235311244674628,
+        0.3627631050904798,
+        -0.07856413323231297
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.277793541435316,
+          0.36713869541517513
+        ],
+        "yaw": 0.009631998696593525,
+        "remaining": 0.45428348997092705,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.13660981598872485,
+        0.17639226385781281
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1026.765,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.022507365593689554,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8266656809583113,
+        0.3623519347865261,
+        -0.17918260847209774
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.280937175254134,
+          0.36565325731024745
+        ],
+        "yaw": 0.007267161705907462,
+        "remaining": 0.4542834899709271,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.13476597086276146,
+        0.35
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1026.91,
+      "recorded_selection": "obstruction_yield",
+      "recorded_side": "yield",
+      "recorded_vw": [
+        0.0,
+        0.0
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8282248784466655,
+        0.3620338363090381,
+        -0.22054995232298005
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.282501455759686,
+          0.3645399418400907
+        ],
+        "yaw": 0.005516639494807664,
+        "remaining": 0.45428348997092705,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.13365333795045295,
+        0.35
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1027.055,
+      "recorded_selection": "obstruction_yield",
+      "recorded_side": "yield",
+      "recorded_vw": [
+        0.0,
+        0.0
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8306860682691346,
+        0.3614218612721106,
+        -0.2658418605663768
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.285370297555032,
+          0.36243826873123697
+        ],
+        "yaw": 0.0022354102048055924,
+        "remaining": 0.45468536533017373,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.1322443840324978,
+        0.35
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1027.2,
+      "recorded_selection": "obstruction_yield",
+      "recorded_side": "yield",
+      "recorded_vw": [
+        0.0,
+        0.0
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8324305910195489,
+        0.3609173615121482,
+        -0.29717962982237417
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.2871159186593033,
+          0.36073222760642437
+        ],
+        "yaw": -0.0004071692756261792,
+        "remaining": 0.4546853653301741,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.13114770030512538,
+        0.35
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1027.359999999,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.021099319666445335,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8331967357112076,
+        0.3606769124862343,
+        -0.311035911295079
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.2878814817913233,
+          0.3599264942733872
+        ],
+        "yaw": -0.0016504128145293435,
+        "remaining": 0.45468536533017373,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.1306314307286656,
+        0.35
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1027.5,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.021504830241739655,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.833551664866489,
+        0.3605615592488484,
+        -0.3173911954233506
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.288235885916702,
+          0.359541474254914
+        ],
+        "yaw": -0.002243498312121587,
+        "remaining": 0.4546853653301741,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.1303886550234325,
+        0.35
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    },
+    {
+      "version": "after",
+      "cycle": 1027.69,
+      "recorded_selection": "obstruction_arc",
+      "recorded_side": "right",
+      "recorded_vw": [
+        0.022836288826877518,
+        -0.35
+      ],
+      "recorded_guidance": null,
+      "capture_pose": [
+        1.8347479724166134,
+        0.36015458791915467,
+        -0.3383616563781513
+      ],
+      "entry": [
+        1.640043276466242,
+        0.36099569571998347
+      ],
+      "guidance": {
+        "stage": "pass_tail",
+        "track_id": 1,
+        "target": [
+          2.289429095212397,
+          0.35819040396659807
+        ],
+        "yaw": -0.004319888457869904,
+        "remaining": 0.454685365330174,
+        "speed": 0.22965679122020452,
+        "gear": 1,
+        "side": "left"
+      },
+      "latest_geometry": "pass",
+      "issued_geometry": "detour_rejoin",
+      "proposed_vw": [
+        0.12956227380575555,
+        0.35
+      ],
+      "latest_direct_obstruction_xy": null,
+      "fresh_guidance_consistent": true
+    }
+  ]
+}

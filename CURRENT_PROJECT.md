@@ -1,13 +1,26 @@
-# 当前工程与验证状态（2026-11-17）
+# 当前工程与验证状态（2026-11-30）
 
-本仓库使用工作空间布局：`src/` 对应 l 端 `/home/l/remani_ws/src`；`experiments/` 包含实验代码、报告及保留的图/GIF。当前运行代码版本为 `20261117-125232-planar-motion-surface`，父版本 `20261117-125138-exact-esdf-scratch`。本次上传本身不修改实车控制逻辑。
+本仓库采用工作空间布局：`src/` 对应当前 `/home/h/remani_ws/src` 全套 REMANI + WholeBodyMPPI 源码、驱动、配置、launch、模型与单测；`experiments/` 与 `outputs/` 包含历次仿真与离线回放脚本、验证报告、对比统计及关键可视化 GIF/图表。
 
-本轮修复与限制：动态表面运动验收改为与二维平移估计一致的XY距离，完整XYZ碰撞点保留；45项测试通过，4836帧历史输入回放中，动态输出由全空变为51帧非空，仍非连续跟踪或实车避障验收。ESDF精确整数范围内缩减临时存储，完整库99项测试通过，历史裁剪数据仅约1.52%收益，未证明在线卡顿已解决。机械臂反馈新增阶段诊断，秒级主机反馈空档具体阻塞位置仍待定位；11mm局部自滤候选没有默认启用。
+## 当前运行代码版本
 
-[完整结果与版本链](experiments/online_remani_validation/results/repair_20261117-120602/RESULTS.txt)
-[长方形障碍影响机械臂的仿真对照](experiments/online_remani_validation/results/arm_box_sim_20261114-210347/report/comparison.html)
-[后续前缀保留对照动画](experiments/online_remani_validation/results/arm_box_refresh_20261115-160051/report/comparison.gif)
+- **当前版本**：`20261130-231946-native-stopped-goal-recovery`
+- **直接可回退父版本**：`20261130-212032-mppi-forward-gear-capture`
+- **前序版本链**：
+  - `20261130-202409-mppi-checked-side-cruise`（MPPI 侧绕升档巡航 0.16 m/s、长预演运动端点对齐与防反打角速度过渡）
+  - `20261130-183802-native-detour-rejoin`（慢层重接剩余路长统一计算与 3.2 m 局部前瞻回正）
+  - `20261130-173741-mppi-diagonal-obstruction-arcs`（快层温和弧优先与斜向外绕引导角约束）
+  - `20261130-164057-reject-opposite-start-gear`（前端 KinoA* 拒绝移动交接异号首段挡位）
 
-本轮保留远端原有文件与历史，在相同路径同步当前本机文件、补充缺失内容。新上传材料省略原始大体积bag、逐帧地图数组、重复runtime副本、build/devel与缓存，原件仍在本机。已有历史远端文件未因本次筛选而删除。增量文件及SHA256见 `UPLOAD_MANIFEST_20261117.json`；旧 `UPLOAD_MANIFEST.json` 对应旧发布快照。
+## 验证结果与实车边界
 
-本机源码与实际部署产物的恢复记录在 `/home/l/remani_ws/rollback/VERSIONS.tsv`，GitHub源码不能恢复外部SDK、操作系统、固件或控制器状态。新电脑须准备ROS Noetic、Piper SDK、Livox外部工作空间等依赖，在干净catkin构建中重新编译；不要复用别的版本build。
+- **离线与 ROS 闭环验证通过，待实车最终验收**（离线通过不等于实车验证通过）：
+  - 505 项 Python 单元测试、167 项原有 C++ gtest、2 项交接测试及新增 2 项恢复 CTest 全部通过。
+  - 偏侧停人、横穿小车、连续两趟正中停人共四趟 120 秒完整 ROS 闭环均无物理碰撞，全部发出 `/planning/finish` 并稳定保持终点位姿（结单后位置/航向/关节超容差帧数均为 0）。
+  - 详细验证记录见 `outputs/native_terminal_recovery_20261130/验证报告.md` 与 `outputs/mppi_forward_capture_20261130/验证报告.md`。
+
+## 上传说明与恢复边界
+
+- 本次同步保留远端原有历史提交与旧归档文件，增量更新当前工作空间 `src/` 全部源码测试及新增轻量实验脚本/报告（清单见 `UPLOAD_MANIFEST_20261130.json`）。
+- 原始大体积 `.bag`、`build/`、`devel/`、`.pcd`/`.ply` 原始大点云、`rollback/` 压缩归档、日常 ROS 环境日志及私人讲稿材料保留在本机不上传。
+- 新环境恢复需配置 ROS Noetic、OMPL、Eigen3、Piper SDK 及 Livox 驱动依赖，并在干净 catkin 构建目录下重新编译；源码回退不能替代固件、CAN 或控制器持久参数恢复。

@@ -1,0 +1,200 @@
+{
+  "master": "http://127.0.0.1:11466",
+  "sim_time": true,
+  "mppi_enabled": false,
+  "process": {
+    "/native_execution": {
+      "pid": 189285,
+      "argv": [
+        "/usr/bin/python3",
+        "/home/h/remani_ws/src/remani_real_no_mppi/scripts/native_execution.py",
+        "/cmd_vel:=/sim/cmd_vel",
+        "/joint_ctrl_single:=/sim/joint_ctrl_single",
+        "/mm/joint_states:=/sim/joint_states",
+        "/piper_execution_state:=/sim/piper_execution_state",
+        "/move_base_simple/goal:=/sim/navigation_goal",
+        "__name:=native_execution",
+        "__log:=/home/h/remani_ws/outputs/dynamic_compare_20261125/baseline/current-native/crossing/roslog/6a070ec0-e8e8-11f1-ba45-41b25203ea66/native_execution-9.log"
+      ],
+      "project_file_sha256": {
+        "/home/h/remani_ws/src/remani_real_no_mppi/scripts/native_execution.py": "f84fd1c0d9282195fa1789def72d79bc6dfef7d1016ecd3caaf0db63f234d86a"
+      }
+    },
+    "/real_base_tracker": {
+      "pid": 189281,
+      "argv": [
+        "python3",
+        "/home/h/remani_ws/src/mm_remani/scripts/real_base_tracker.py",
+        "/odom:=/sim/odom",
+        "/cmd_vel:=/native_tracking/base_velocity",
+        "/joint_ctrl_single:=/sim/joint_ctrl_single",
+        "/mm/joint_states:=/sim/joint_states",
+        "__name:=real_base_tracker",
+        "__log:=/home/h/remani_ws/outputs/dynamic_compare_20261125/baseline/current-native/crossing/roslog/6a070ec0-e8e8-11f1-ba45-41b25203ea66/real_base_tracker-5.log"
+      ],
+      "project_file_sha256": {
+        "/home/h/remani_ws/src/mm_remani/scripts/real_base_tracker.py": "b8863fa8f0e43c469f9b6546b60ca6924224c819aef0e53e033f0b4257ff9db2"
+      }
+    },
+    "/mm_controller_node": {
+      "pid": 189279,
+      "argv": [
+        "/home/h/remani_ws/devel/lib/mm_controller/mm_controller_node",
+        "~odom:=/sim/odom",
+        "~joint_states:=/sim/joint_states",
+        "~joint_cmd:=/mm_controller_node/joint_cmd",
+        "~planning/trajectory:=planning/trajectory",
+        "~planning/start:=planning/start",
+        "~planning/finish:=planning/finish",
+        "/map_generator/global_cloud:=/sim/static_cloud",
+        "/odom:=/sim/odom",
+        "/joint_states_single:=/sim/joint_states",
+        "/cmd_vel:=/sim/cmd_vel",
+        "/joint_ctrl_single:=/sim/joint_ctrl_single",
+        "__name:=mm_controller_node",
+        "__log:=/home/h/remani_ws/outputs/dynamic_compare_20261125/baseline/current-native/crossing/roslog/6a070ec0-e8e8-11f1-ba45-41b25203ea66/mm_controller_node-3.log"
+      ],
+      "project_file_sha256": {
+        "/home/h/remani_ws/devel/lib/mm_controller/mm_controller_node": "ddead7ff36f8c501cfd6b2ddf3559ff81bd7f55efba6bac783d244bb3206ce72"
+      }
+    },
+    "/remani_planner_node": {
+      "pid": 189277,
+      "argv": [
+        "/home/h/remani_ws/devel/lib/remani_planner/remani_planner_node",
+        "~gripper_cmd:=/mm_controller_node/gripper_cmd",
+        "~gripper_state:=/sim/gripper_state",
+        "~odom_world:=/sim/odom",
+        "~joint_state:=/sim/joint_states",
+        "~planning/trajectory:=planning/trajectory",
+        "~planning/start:=planning/start",
+        "~planning/finish:=planning/finish",
+        "~planning/data_display:=planning/data_display",
+        "~grid_map/odom:=/sim/odom",
+        "~grid_map/cloud:=/sim/cloud",
+        "~grid_map/pose:=pcl_render_node/camera_pose",
+        "~grid_map/depth:=pcl_render_node/depth",
+        "/map_generator/global_cloud:=/sim/static_cloud",
+        "/odom:=/sim/odom",
+        "/joint_states_single:=/sim/joint_states",
+        "/cmd_vel:=/sim/cmd_vel",
+        "/joint_ctrl_single:=/sim/joint_ctrl_single",
+        "/move_base_simple/goal:=/native_tracking/planner_goal",
+        "/remani_planner_node/grid_map/dynamic_prediction_nominal:=/remani_planner_node/grid_map/dynamic_prediction_nominal_surface",
+        "__name:=remani_planner_node",
+        "__log:=/home/h/remani_ws/outputs/dynamic_compare_20261125/baseline/current-native/crossing/roslog/6a070ec0-e8e8-11f1-ba45-41b25203ea66/remani_planner_node-2.log"
+      ],
+      "project_file_sha256": {
+        "/home/h/remani_ws/devel/lib/remani_planner/remani_planner_node": "e5a2a8b94fb732c4c4491148aaaad7ec808f88b1f38aa58b43e3b2fd6118b0af"
+      }
+    },
+    "/dynamic_rviz_simulator": {
+      "pid": 189282,
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/h/remani_ws/outputs/dynamic_compare_20261125/baseline/run_scene.py",
+        "--plant",
+        "crossing",
+        "/home/h/remani_ws/src/mm_remani/scripts/dynamic_rviz_simulator.py",
+        "/move_base_simple/goal:=/sim/navigation_goal",
+        "__name:=dynamic_rviz_simulator",
+        "__log:=/home/h/remani_ws/outputs/dynamic_compare_20261125/baseline/current-native/crossing/roslog/6a070ec0-e8e8-11f1-ba45-41b25203ea66/dynamic_rviz_simulator-6.log"
+      ],
+      "project_file_sha256": {
+        "/home/h/remani_ws/outputs/dynamic_compare_20261125/baseline/run_scene.py": "ab7c25466aa3e3dff53ecc077a96778aa8d3dc518a5d9d4697446c5d6e2680f8",
+        "/home/h/remani_ws/src/mm_remani/scripts/dynamic_rviz_simulator.py": "bda02b17671df0807631680427e311d44801cb60f60864352f9b922e2c6151b8"
+      }
+    }
+  },
+  "nodes": [
+    "/dynamic_obstacle_tracker",
+    "/dynamic_rviz_session",
+    "/dynamic_rviz_simulator",
+    "/mm_controller_node",
+    "/model_vis",
+    "/native_execution",
+    "/planning_geometry_recorder",
+    "/real_base_tracker",
+    "/remani_planner_node",
+    "/rosout",
+    "/sim_robot_state_publisher"
+  ],
+  "topics": {
+    "/sim/cmd_vel": {
+      "publishers": [
+        "/native_execution"
+      ],
+      "subscribers": [
+        "/dynamic_rviz_session",
+        "/native_execution",
+        "/dynamic_rviz_simulator"
+      ]
+    },
+    "/sim/joint_ctrl_single": {
+      "publishers": [
+        "/native_execution"
+      ],
+      "subscribers": [
+        "/dynamic_rviz_session",
+        "/native_execution",
+        "/dynamic_rviz_simulator"
+      ]
+    },
+    "/native_tracking/base_velocity": {
+      "publishers": [
+        "/real_base_tracker"
+      ],
+      "subscribers": [
+        "/native_execution"
+      ]
+    },
+    "/native_tracking/planner_goal": {
+      "publishers": [
+        "/native_execution"
+      ],
+      "subscribers": [
+        "/remani_planner_node"
+      ]
+    },
+    "/sim/navigation_goal": {
+      "publishers": [
+        "/dynamic_rviz_session"
+      ],
+      "subscribers": [
+        "/planning_geometry_recorder",
+        "/native_execution",
+        "/dynamic_rviz_simulator"
+      ]
+    },
+    "/dynamic_points": {
+      "publishers": [
+        "/dynamic_obstacle_tracker"
+      ],
+      "subscribers": [
+        "/dynamic_rviz_session",
+        "/remani_planner_node",
+        "/native_execution"
+      ]
+    },
+    "/sim/piper_execution_state": {
+      "publishers": [
+        "/dynamic_rviz_simulator"
+      ],
+      "subscribers": [
+        "/dynamic_rviz_session",
+        "/native_execution"
+      ]
+    },
+    "/planning/trajectory": {
+      "publishers": [
+        "/remani_planner_node"
+      ],
+      "subscribers": [
+        "/planning_geometry_recorder",
+        "/dynamic_rviz_session",
+        "/native_execution"
+      ]
+    }
+  }
+}

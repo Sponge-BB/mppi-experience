@@ -28,11 +28,36 @@ class AvoidanceEpisode:
         return self.episode
 
 
+
+class ArmHoldEpisode:
+    """One stationary phase whose delivered arm target cannot close the release gap."""
+    def __init__(self, resume_error):
+        self.resume_error = resume_error
+        self.reset()
+
+    def reset(self):
+        self.identity = None
+        self.since = self.last = self.anchor = 0.
+
+    def observe(self, identity, stamp, measured_gap, target_gap):
+        if (not all(math.isfinite(v) for v in (stamp, measured_gap, target_gap))
+                or min(measured_gap, target_gap) <= self.resume_error):
+            self.reset()
+            return None
+        # A new reference, moving phase, interrupted delivery, or another
+        # 0.01 rad of progress towards release starts a fresh settling window.
+        if (identity != self.identity or not 0. < stamp-self.last <= .30
+                or measured_gap <= self.anchor-.01):
+            self.identity, self.since, self.anchor = identity, stamp, measured_gap
+        self.last = stamp
+        return self.since if stamp-self.since >= 2. else None
+
+
 def encode_event(checked_at, goal, reference_start, odom, joint, map_stamp,
-                 dynamic_stamp, dynamic_required, episode):
+                 dynamic_stamp, dynamic_required, episode, arm_hold=False):
     # No command/target fields: the receiver consumes only an early refresh request.
     # The caller must invoke this only after genuine navigation command delivery.
-    values = [1., checked_at, goal, reference_start, odom, joint, map_stamp,
+    values = [2. if arm_hold else 1., checked_at, goal, reference_start, odom, joint, map_stamp,
               dynamic_stamp, float(dynamic_required), float(episode)]
     values = [float(value) for value in values]
     if len(values) != 10 or not all(math.isfinite(value) for value in values):

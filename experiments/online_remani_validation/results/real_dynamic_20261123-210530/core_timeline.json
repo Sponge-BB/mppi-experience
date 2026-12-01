@@ -1,0 +1,1061 @@
+{
+  "time_basis": "Asia/Shanghai. Event time uses recorder receive time. /rosout_agg logs also carry emitter time. Explicit False latched repeats deduplicated. Twist is controller-reported; compound near-zero requires planar speed <=0.01 m/s AND absolute yaw rate <=0.03 rad/s, sustained for 0.12s for physical feedback. A standstill already in effect is distinguished; command in a 0.15s MPPI loop may repeat. Odometry coordinate comparison requires goal and odom world alignment.",
+  "counts": {
+    "/rosout_agg": 620,
+    "/my_car_vel": 21592,
+    "/piper_execution_state": 21160,
+    "/cmd_vel": 3019,
+    "/mppi/status": 2877,
+    "/odom": 4286,
+    "/tracking_fault": 2774,
+    "/planning/safety_speed_limit": 24,
+    "/move_base_simple/goal": 2,
+    "/planning/trajectory": 27,
+    "/planning/finish": 1
+  },
+  "goals": [
+    {
+      "goal_number": 1,
+      "start": "2026-11-23T21:13:22.225+08:00",
+      "position_goal": {
+        "x": -0.5802080035209656,
+        "y": -1.6413748264312744,
+        "frame": "world"
+      },
+      "finish_signal": "2026-11-23T21:13:40.551+08:00",
+      "duration_to_finish_s": 18.327,
+      "odom_sample_near_finish_or_end": {
+        "time": "2026-11-23T21:13:40.524+08:00",
+        "x": -0.5759181740629731,
+        "y": -1.6451102485190394,
+        "dist_to_goal_m": 0.005688234783517898
+      },
+      "trajectory_actions": {
+        "1": 2
+      },
+      "mppi_states": {
+        "reference_changed_during_plan": 1,
+        "command_delivered": 150,
+        "native_gear_changed_during_plan": 1
+      },
+      "mppi_selections": {
+        "None": 123,
+        "structured": 16,
+        "nominal_hold": 11,
+        "exponential_mean": 2
+      },
+      "last_mppi": [
+        "command_delivered",
+        "standby_hold",
+        "nominal_hold",
+        0.0,
+        0.0
+      ],
+      "stops": [],
+      "commands": {
+        "max_translation_m_s": 0.23841481956983168,
+        "max_yaw_rad_s": 0.35
+      },
+      "feedback": {
+        "max_translation_m_s": 0.26003420305626185,
+        "max_yaw_rad_s": 0.4777838885784149
+      }
+    },
+    {
+      "goal_number": 2,
+      "start": "2026-11-23T21:13:44.939+08:00",
+      "position_goal": {
+        "x": 1.925681710243225,
+        "y": 1.2706427574157715,
+        "frame": "world"
+      },
+      "finish_signal": null,
+      "duration_to_finish_s": null,
+      "odom_sample_near_finish_or_end": {
+        "time": "2026-11-23T21:15:56.526+08:00",
+        "x": 1.4233384593387577,
+        "y": 0.1491589444806891,
+        "dist_to_goal_m": 1.2288509610219944
+      },
+      "trajectory_actions": {
+        "1": 16,
+        "2": 9
+      },
+      "mppi_states": {
+        "command_delivered": 813,
+        "reference_changed_during_plan": 1,
+        "native_reference_cancelled": 64
+      },
+      "mppi_selections": {
+        "None": 868,
+        "obstruction_arc": 10
+      },
+      "last_mppi": [
+        "command_delivered",
+        "arm_only",
+        null,
+        -0.0009094768830059933,
+        0.001261727236333421
+      ],
+      "stops": [
+        {
+          "limit_zero": "2026-11-23T21:13:54.301+08:00",
+          "last_rx_before_stop": {
+            "time": "2026-11-23T21:13:54.294+08:00",
+            "vx": 0.0037736815866082907,
+            "vy": 0.007337726652622223,
+            "w": 0.3403005599975586
+          },
+          "before_already_stationary": false,
+          "first_subsequent_zero_command": {
+            "time": "2026-11-23T21:13:54.303+08:00",
+            "vx": 0.0,
+            "vy": 0.0,
+            "w": 0.0
+          },
+          "command_delay_ms": 1.4,
+          "first_subsequent_sustained_stationary_feedback": {
+            "time": "2026-11-23T21:13:54.493+08:00",
+            "vx": -0.0011530703632161021,
+            "vy": -0.00031447364017367363,
+            "w": 0.007755469065159559
+          },
+          "rx_delay_ms": 192.2,
+          "release": "2026-11-23T21:13:55.192+08:00",
+          "first_subsequent_sustained_moving_feedback": {
+            "time": "2026-11-23T21:13:55.633+08:00",
+            "vx": 0.013207895681262016,
+            "vy": 0.0016771925147622824,
+            "w": -0.026321589946746826
+          }
+        },
+        {
+          "limit_zero": "2026-11-23T21:14:00.784+08:00",
+          "last_rx_before_stop": {
+            "time": "2026-11-23T21:14:00.773+08:00",
+            "vx": 0.1847008615732193,
+            "vy": 0.0020964888390153646,
+            "w": 0.16074971854686737
+          },
+          "before_already_stationary": false,
+          "first_subsequent_zero_command": {
+            "time": "2026-11-23T21:14:00.886+08:00",
+            "vx": 0.0,
+            "vy": 0.0,
+            "w": 0.0
+          },
+          "command_delay_ms": 102.6,
+          "first_subsequent_sustained_stationary_feedback": {
+            "time": "2026-11-23T21:14:01.213+08:00",
+            "vx": -0.003564035054296255,
+            "vy": -0.0060798246413469315,
+            "w": 0.0014100851258262992
+          },
+          "rx_delay_ms": 429.7,
+          "release": "2026-11-23T21:14:02.480+08:00",
+          "first_subsequent_sustained_moving_feedback": {
+            "time": "2026-11-23T21:14:02.613+08:00",
+            "vx": 0.004717106930911541,
+            "vy": -0.0076521942391991615,
+            "w": -0.13889339566230774
+          }
+        },
+        {
+          "limit_zero": "2026-11-23T21:14:03.015+08:00",
+          "last_rx_before_stop": {
+            "time": "2026-11-23T21:14:03.013+08:00",
+            "vx": 0.037736840546131134,
+            "vy": 0.01446579024195671,
+            "w": -0.2039923220872879
+          },
+          "before_already_stationary": false,
+          "first_subsequent_zero_command": {
+            "time": "2026-11-23T21:14:03.136+08:00",
+            "vx": 0.0,
+            "vy": 0.0,
+            "w": 0.0
+          },
+          "command_delay_ms": 121.2,
+          "first_subsequent_sustained_stationary_feedback": {
+            "time": "2026-11-23T21:14:03.273+08:00",
+            "vx": -0.001991666853427887,
+            "vy": 0.0019916666205972433,
+            "w": -0.01292578037828207
+          },
+          "rx_delay_ms": 258.2,
+          "release": "2026-11-23T21:14:03.904+08:00",
+          "first_subsequent_sustained_moving_feedback": {
+            "time": "2026-11-23T21:14:06.373+08:00",
+            "vx": -0.018134647980332375,
+            "vy": -0.005974999628961086,
+            "w": 0.01574595272541046
+          }
+        },
+        {
+          "limit_zero": "2026-11-23T21:14:04.010+08:00",
+          "last_rx_before_stop": {
+            "time": "2026-11-23T21:14:03.994+08:00",
+            "vx": 0.0,
+            "vy": 0.0,
+            "w": 0.0
+          },
+          "before_already_stationary": true,
+          "first_subsequent_zero_command": {
+            "time": "2026-11-23T21:14:04.036+08:00",
+            "vx": 0.0,
+            "vy": 0.0,
+            "w": 0.0
+          },
+          "command_delay_ms": 26.3,
+          "first_subsequent_sustained_stationary_feedback": {
+            "time": "2026-11-23T21:14:04.013+08:00",
+            "vx": 0.0,
+            "vy": 0.0,
+            "w": 0.0
+          },
+          "rx_delay_ms": 3.3,
+          "release": "2026-11-23T21:14:04.904+08:00",
+          "first_subsequent_sustained_moving_feedback": {
+            "time": "2026-11-23T21:14:06.373+08:00",
+            "vx": -0.018134647980332375,
+            "vy": -0.005974999628961086,
+            "w": 0.01574595272541046
+          }
+        },
+        {
+          "limit_zero": "2026-11-23T21:14:05.116+08:00",
+          "last_rx_before_stop": {
+            "time": "2026-11-23T21:14:05.113+08:00",
+            "vx": 0.002201315714046359,
+            "vy": -0.001362719340249896,
+            "w": -0.0035252131056040525
+          },
+          "before_already_stationary": true,
+          "first_subsequent_zero_command": {
+            "time": "2026-11-23T21:14:05.236+08:00",
+            "vx": 0.0,
+            "vy": 0.0,
+            "w": 0.0
+          },
+          "command_delay_ms": 119.9,
+          "first_subsequent_sustained_stationary_feedback": {
+            "time": "2026-11-23T21:14:05.133+08:00",
+            "vx": 0.0015723684336990118,
+            "vy": 0.0011530701303854585,
+            "w": -0.0021151278633624315
+          },
+          "rx_delay_ms": 17.2,
+          "release": "2026-11-23T21:14:06.002+08:00",
+          "first_subsequent_sustained_moving_feedback": {
+            "time": "2026-11-23T21:14:06.373+08:00",
+            "vx": -0.018134647980332375,
+            "vy": -0.005974999628961086,
+            "w": 0.01574595272541046
+          }
+        },
+        {
+          "limit_zero": "2026-11-23T21:14:09.763+08:00",
+          "last_rx_before_stop": {
+            "time": "2026-11-23T21:14:09.753+08:00",
+            "vx": -0.19057103991508484,
+            "vy": 0.0037736815866082907,
+            "w": -0.15745949745178223
+          },
+          "before_already_stationary": false,
+          "first_subsequent_zero_command": {
+            "time": "2026-11-23T21:14:09.887+08:00",
+            "vx": 0.0,
+            "vy": 0.0,
+            "w": 0.0
+          },
+          "command_delay_ms": 123.6,
+          "first_subsequent_sustained_stationary_feedback": {
+            "time": "2026-11-23T21:14:10.213+08:00",
+            "vx": 0.005555701907724142,
+            "vy": 0.006394298281520605,
+            "w": 0.011515696533024311
+          },
+          "rx_delay_ms": 450.5,
+          "release": "2026-11-23T21:14:32.191+08:00",
+          "first_subsequent_sustained_moving_feedback": {
+            "time": "2026-11-23T21:14:32.733+08:00",
+            "vx": 0.010482456535100937,
+            "vy": -0.003564035054296255,
+            "w": 0.011280682869255543
+          }
+        },
+        {
+          "limit_zero": "2026-11-23T21:14:35.816+08:00",
+          "last_rx_before_stop": {
+            "time": "2026-11-23T21:14:35.813+08:00",
+            "vx": 0.037841662764549255,
+            "vy": 0.002201312920078635,
+            "w": 0.4166801869869232
+          },
+          "before_already_stationary": false,
+          "first_subsequent_zero_command": {
+            "time": "2026-11-23T21:14:35.836+08:00",
+            "vx": 0.0,
+            "vy": 0.0,
+            "w": 0.0
+          },
+          "command_delay_ms": 20.1,
+          "first_subsequent_sustained_stationary_feedback": {
+            "time": "2026-11-23T21:14:36.094+08:00",
+            "vx": -0.0033543859608471394,
+            "vy": 0.003773683914914727,
+            "w": 0.003760227467864752
+          },
+          "rx_delay_ms": 277.2,
+          "release": "2026-11-23T21:14:37.585+08:00",
+          "first_subsequent_sustained_moving_feedback": {
+            "time": "2026-11-23T21:14:38.113+08:00",
+            "vx": 0.01016798336058855,
+            "vy": 0.0017820176435634494,
+            "w": -0.01715603657066822
+          }
+        }
+      ],
+      "commands": {
+        "max_translation_m_s": 0.24940348252411892,
+        "max_yaw_rad_s": 0.35
+      },
+      "feedback": {
+        "max_translation_m_s": 0.266103533183978,
+        "max_yaw_rad_s": 0.4942348897457123
+      }
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-11-23T21:08:49.340+08:00",
+      "topic": "/tracking_fault",
+      "data": false
+    },
+    {
+      "time": "2026-11-23T21:08:50.801+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": -1.0
+    },
+    {
+      "time": "2026-11-23T21:13:22.225+08:00",
+      "topic": "/move_base_simple/goal",
+      "data": {
+        "x": -0.5802080035209656,
+        "y": -1.6413748264312744,
+        "frame": "world"
+      }
+    },
+    {
+      "time": "2026-11-23T21:13:22.596+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:13:22.596+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 2
+      }
+    },
+    {
+      "time": "2026-11-23T21:13:40.551+08:00",
+      "topic": "/planning/finish",
+      "data": true
+    },
+    {
+      "time": "2026-11-23T21:13:44.939+08:00",
+      "topic": "/move_base_simple/goal",
+      "data": {
+        "x": 1.925681710243225,
+        "y": 1.2706427574157715,
+        "frame": "world"
+      }
+    },
+    {
+      "time": "2026-11-23T21:13:45.254+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:13:52.309+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": 0.11927649198992064
+    },
+    {
+      "time": "2026-11-23T21:13:52.775+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": 0.11297843588027179
+    },
+    {
+      "time": "2026-11-23T21:13:53.730+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:13:54.301+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": 0.0
+    },
+    {
+      "time": "2026-11-23T21:13:54.302+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 2,
+        "trajectory_id": 0
+      }
+    },
+    {
+      "time": "2026-11-23T21:13:54.858+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:13:55.192+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": -1.0
+    },
+    {
+      "time": "2026-11-23T21:14:00.784+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": 0.0
+    },
+    {
+      "time": "2026-11-23T21:14:00.791+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 2,
+        "trajectory_id": 0
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:02.469+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:02.469+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 2
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:02.469+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 3
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:02.480+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": -1.0
+    },
+    {
+      "time": "2026-11-23T21:14:03.015+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": 0.0
+    },
+    {
+      "time": "2026-11-23T21:14:03.024+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 2,
+        "trajectory_id": 0
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:03.880+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:03.880+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 2
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:03.904+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": -1.0
+    },
+    {
+      "time": "2026-11-23T21:14:04.010+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": 0.0
+    },
+    {
+      "time": "2026-11-23T21:14:04.016+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 2,
+        "trajectory_id": 0
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:04.775+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:04.775+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 2
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:04.904+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": -1.0
+    },
+    {
+      "time": "2026-11-23T21:14:05.116+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": 0.0
+    },
+    {
+      "time": "2026-11-23T21:14:05.117+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 2,
+        "trajectory_id": 0
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:05.882+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:05.882+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 2
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:06.002+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": -1.0
+    },
+    {
+      "time": "2026-11-23T21:14:09.763+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": 0.0
+    },
+    {
+      "time": "2026-11-23T21:14:09.772+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 2,
+        "trajectory_id": 0
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:12.308+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:17.159+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 2,
+        "trajectory_id": 0
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:17.606+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:31.387+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 2,
+        "trajectory_id": 0
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:31.857+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:32.191+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": -1.0
+    },
+    {
+      "time": "2026-11-23T21:14:35.816+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": 0.0
+    },
+    {
+      "time": "2026-11-23T21:14:35.817+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 2,
+        "trajectory_id": 0
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:37.571+08:00",
+      "topic": "/planning/trajectory",
+      "data": {
+        "action": 1,
+        "trajectory_id": 1
+      }
+    },
+    {
+      "time": "2026-11-23T21:14:37.585+08:00",
+      "topic": "/planning/safety_speed_limit",
+      "data": -1.0
+    }
+  ],
+  "planner_driver_logs": [
+    {
+      "time": "2026-11-23T21:13:09.905+08:00",
+      "source_time": "2026-11-23T21:13:09.898+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:13:22.345+08:00",
+      "source_time": "2026-11-23T21:13:22.341+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:13:31.364+08:00",
+      "source_time": "2026-11-23T21:13:31.347+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:13:52.317+08:00",
+      "source_time": "2026-11-23T21:13:52.308+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Future dynamic collision type=0 detected 0.76 m / 3.35 s ahead."
+    },
+    {
+      "time": "2026-11-23T21:13:52.405+08:00",
+      "source_time": "2026-11-23T21:13:52.380+08:00",
+      "node": "/whole_body_mppi",
+      "text": "[MPPI base detour] published right v=0.100 w=-0.350 ref=1795439625.234708 cycle=16.4ms"
+    },
+    {
+      "time": "2026-11-23T21:13:53.357+08:00",
+      "source_time": "2026-11-23T21:13:53.341+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Future dynamic collision type=0 detected 0.66 m / 2.90 s ahead."
+    },
+    {
+      "time": "2026-11-23T21:13:53.418+08:00",
+      "source_time": "2026-11-23T21:13:53.414+08:00",
+      "node": "/whole_body_mppi",
+      "text": "[MPPI base detour] published right v=0.095 w=-0.350 ref=1795439625.234708 cycle=21.9ms"
+    },
+    {
+      "time": "2026-11-23T21:13:54.307+08:00",
+      "source_time": "2026-11-23T21:13:54.301+08:00",
+      "node": "/remani_planner_node",
+      "text": "[LiveCollisionStop] source=raw_latest checked_at=1795439634.3011248 obs=3050 esdf=3049 epoch=1 revision=3049 fusion_stamp=1795439634.2890613 traj_id=1 traj_start=1795439634.1844912 phase=0.10496822615723575 query_phase=0.15496822615723577 gear=1 raw_speed=0.11382132308831211 reference_xy_q=[     0.3733840046856487     -0.5366475983628336    0.061051759881439696     0.61027164614561846     -1.0538083612723854    0.018622972921224886     0.88286389955451394 -1.5569551459916194e-07] reference_yaw=0.87189315087122121 path_distance=0.0056888652385295151 stop_threshold=0.14999999999999999 hit_valid=1 collision_type=0 base_sphere=9 arm_link=-1 arm_point=-1 query=[ 0.47250798473575145 -0.52361638683500367  0.09800009779632092] voxel=[160  90   3] voxel_center=[ 0.52500000000000036 -0.47499999999999964  0.17500000000000002] distance=0.10510922735311604 threshold=0.15528264240422765 occupancy=2.1972245773362196 occupancy_threshold=1.3862943611198908 actual_xy_q=[  0.3635979882996172 -0.58728891293684082 0.060946897479641993  0.61055107893265637  -1.0537599891840963 0.015917402778188285  0.88151344530477604                    0] actual_yaw=0.46438120401958177 actual_vxy=[0.044704943834507904  0.02239348112182413] odom_stamp=1795439634.2189682 joint_stamp=1795439634.2955565"
+    },
+    {
+      "time": "2026-11-23T21:13:54.310+08:00",
+      "source_time": "2026-11-23T21:13:54.301+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Dynamic obstacle only 0.01 m ahead (stop threshold 0.15 m); stop before replanning."
+    },
+    {
+      "time": "2026-11-23T21:13:54.456+08:00",
+      "source_time": "2026-11-23T21:13:54.453+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:14:00.788+08:00",
+      "source_time": "2026-11-23T21:14:00.784+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Future dynamic collision type=0 detected 0.01 m / 0.05 s ahead."
+    },
+    {
+      "time": "2026-11-23T21:14:00.788+08:00",
+      "source_time": "2026-11-23T21:14:00.784+08:00",
+      "node": "/remani_planner_node",
+      "text": "[LiveCollisionStop] source=raw_latest checked_at=1795439640.7838671 obs=3114 esdf=3114 epoch=1 revision=3114 fusion_stamp=1795439640.6883934 traj_id=1 traj_start=1795439634.8438449 phase=4.9734578308095276 query_phase=5.0234578308095275 gear=1 raw_speed=0.19205384133792455 reference_xy_q=[   1.1236133202320535  -0.30881266317771777   0.13123129423479604   0.68071751846795736     -1.06498429873636 -0.036248132487835205   0.88765937185090116 0.0058004917465875093] reference_yaw=0.47932971220028664 path_distance=0.0096014966149960898 stop_threshold=0.14999999999999999 hit_valid=1 collision_type=0 base_sphere=14 arm_link=-1 arm_point=-1 query=[  1.2887999219745074 -0.14688187027818383  0.09800009779632092] voxel=[177  97   3] voxel_center=[              1.375              -0.125 0.17500000000000002] distance=0.11763611111324794 threshold=0.15528264240422765 occupancy=2.1972245773362196 occupancy_threshold=1.3862943611198908 actual_xy_q=[  1.1155985082844317 -0.32806386301874657 0.095102990941171028  0.65542349400143063  -1.0556100381912104 0.019198621771937624  0.88872165511551249                    0] actual_yaw=0.47097701060245567 actual_vxy=[ 0.18993352442932154 0.075185698246904534] odom_stamp=1795439640.7188129 joint_stamp=1795439640.780551"
+    },
+    {
+      "time": "2026-11-23T21:14:00.790+08:00",
+      "source_time": "2026-11-23T21:14:00.784+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Dynamic obstacle only 0.01 m ahead (stop threshold 0.15 m); stop before replanning."
+    },
+    {
+      "time": "2026-11-23T21:14:01.064+08:00",
+      "source_time": "2026-11-23T21:14:01.061+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:14:03.020+08:00",
+      "source_time": "2026-11-23T21:14:03.015+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Future dynamic collision type=0 detected 0.00 m / 0.05 s ahead."
+    },
+    {
+      "time": "2026-11-23T21:14:03.020+08:00",
+      "source_time": "2026-11-23T21:14:03.015+08:00",
+      "node": "/remani_planner_node",
+      "text": "[LiveCollisionStop] source=raw_latest checked_at=1795439643.0150542 obs=3137 esdf=3136 epoch=1 revision=3136 fusion_stamp=1795439642.9891908 traj_id=3 traj_start=1795439642.4454648 phase=0.12079951357500197 query_phase=0.17079951357500198 gear=1 raw_speed=0.073605022425204072 reference_xy_q=[    1.1611511411647841   -0.31114710356436848   0.093287899152649373    0.65542436474352539    -1.0595542333019616   0.027684641171709462    0.88976881250333639 2.3225863182482022e-07] reference_yaw=0.30923066563006496 path_distance=0.0036908658493541246 stop_threshold=0.14999999999999999 hit_valid=1 collision_type=0 base_sphere=10 arm_link=-1 arm_point=-1 query=[  1.2108611565719234 -0.22440429750495194  0.09800009779632092] voxel=[176  95   3] voxel_center=[  1.3250000000000011 -0.22499999999999964  0.17500000000000002] distance=0.13768447762888153 threshold=0.15528264240422765 occupancy=2.1972245773362196 occupancy_threshold=1.3862943611198908 actual_xy_q=[  1.1533493126399557 -0.30914337049140234 0.093462381444296347  0.65856508665502034  -1.0598860948585964 0.018727382873899155  0.88856457548283307                    0] actual_yaw=0.38735810859426201 actual_vxy=[0.046295512372707917 0.018887179094519337] odom_stamp=1795439642.9189363 joint_stamp=1795439643.0105779"
+    },
+    {
+      "time": "2026-11-23T21:14:03.023+08:00",
+      "source_time": "2026-11-23T21:14:03.015+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Dynamic obstacle only 0.00 m ahead (stop threshold 0.15 m); stop before replanning."
+    },
+    {
+      "time": "2026-11-23T21:14:03.307+08:00",
+      "source_time": "2026-11-23T21:14:03.303+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:14:04.017+08:00",
+      "source_time": "2026-11-23T21:14:04.010+08:00",
+      "node": "/remani_planner_node",
+      "text": "[LiveCollisionStop] source=raw_latest checked_at=1795439644.0099192 obs=3147 esdf=3146 epoch=1 revision=3146 fusion_stamp=1795439643.9889007 traj_id=2 traj_start=1795439643.8601925 phase=0.0051628528282175795 query_phase=0.055162852828217583 gear=-1 raw_speed=0.050003713914194461 reference_xy_q=[     1.1512876472804738    -0.30781146523502462    0.093462303148613979     0.65856506295371275     -1.0598861324939193    0.022919119029045438     0.88856453563565685 -7.8581853371149136e-09] reference_yaw=0.37335350669334272 path_distance=0.0025000514866772255 stop_threshold=0.14999999999999999 hit_valid=1 collision_type=0 base_sphere=13 arm_link=-1 arm_point=-1 query=[  1.3819163249981956 -0.28996254486196826  0.09800009779632092] voxel=[176  95   4] voxel_center=[  1.3250000000000011 -0.22499999999999964  0.22500000000000001] distance=0.15358572670006623 threshold=0.15528264240422765 occupancy=2.1972245773362196 occupancy_threshold=1.3862943611198908 actual_xy_q=[  1.1559186299928099 -0.30228492196076817 0.093462381444296347  0.65856508665502034  -1.0598860948585964 0.020786871391252466  0.88856457548283307                    0] actual_yaw=0.3473566028221497 actual_vxy=[0.047013792246697245 0.017020673858117074] odom_stamp=1795439643.9189892 joint_stamp=1795439644.0055697"
+    },
+    {
+      "time": "2026-11-23T21:14:04.207+08:00",
+      "source_time": "2026-11-23T21:14:04.204+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:14:05.143+08:00",
+      "source_time": "2026-11-23T21:14:05.116+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Future dynamic collision type=0 detected 0.00 m / 0.05 s ahead."
+    },
+    {
+      "time": "2026-11-23T21:14:05.143+08:00",
+      "source_time": "2026-11-23T21:14:05.116+08:00",
+      "node": "/remani_planner_node",
+      "text": "[LiveCollisionStop] source=raw_latest checked_at=1795439645.116123 obs=3158 esdf=3157 epoch=1 revision=3157 fusion_stamp=1795439645.0913513 traj_id=2 traj_start=1795439644.7558446 phase=0.01943800440209761 query_phase=0.069438004402097617 gear=-1 raw_speed=0.050004203002723215 reference_xy_q=[  1.1507221494115234 -0.30430685609342806 0.093462368199403484  0.65856505232851725  -1.0598860764387132 0.020786862820300043  0.88856457360171281                    0] reference_yaw=0.3460471539746095 path_distance=0.0025000729295736267 stop_threshold=0.14999999999999999 hit_valid=1 collision_type=0 base_sphere=10 arm_link=-1 arm_point=-1 query=[  1.1972056347068554 -0.21579309654363704  0.09800009779632092] voxel=[176  95   3] voxel_center=[  1.3250000000000011 -0.22499999999999964  0.17500000000000002] distance=0.14948294822925084 threshold=0.15528264240422765 occupancy=2.1972245773362196 occupancy_threshold=1.3862943611198908 actual_xy_q=[   1.150245629085539 -0.30334021438465064 0.093462381444296347  0.65856508665502034  -1.0598860948585964 0.020786871391252466  0.88856457548283307                    0] actual_yaw=0.34697644157941121 actual_vxy=[0.047020259449790526 0.017002799806925473] odom_stamp=1795439645.0188498 joint_stamp=1795439645.11057"
+    },
+    {
+      "time": "2026-11-23T21:14:05.147+08:00",
+      "source_time": "2026-11-23T21:14:05.116+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Dynamic obstacle only 0.00 m ahead (stop threshold 0.15 m); stop before replanning."
+    },
+    {
+      "time": "2026-11-23T21:14:05.412+08:00",
+      "source_time": "2026-11-23T21:14:05.409+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:14:09.771+08:00",
+      "source_time": "2026-11-23T21:14:09.763+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Real whole-body state is in hard collision (type=0, check_distance=-0.007 m, base_surface_gap=-0.007 m); stop before using nominal trajectory."
+    },
+    {
+      "time": "2026-11-23T21:14:10.061+08:00",
+      "source_time": "2026-11-23T21:14:10.058+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:14:17.171+08:00",
+      "source_time": "2026-11-23T21:14:17.158+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Real whole-body state is in hard collision (type=0, check_distance=-0.005 m, base_surface_gap=-0.005 m); stop before using nominal trajectory."
+    },
+    {
+      "time": "2026-11-23T21:14:17.423+08:00",
+      "source_time": "2026-11-23T21:14:17.417+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:14:31.381+08:00",
+      "source_time": "2026-11-23T21:14:31.377+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Future dynamic collision type=0 detected 0.00 m / 0.05 s ahead."
+    },
+    {
+      "time": "2026-11-23T21:14:31.381+08:00",
+      "source_time": "2026-11-23T21:14:31.377+08:00",
+      "node": "/remani_planner_node",
+      "text": "[LiveCollisionStop] source=raw_latest checked_at=1795439671.3771126 obs=3420 esdf=3420 epoch=1 revision=3420 fusion_stamp=1795439671.2878006 traj_id=1 traj_start=1795439657.59496 phase=0 query_phase=0.050000000000000003 gear=1 raw_speed=0.050000398973947612 reference_xy_q=[ 0.97180374158343286 -0.24636708645616737  0.09707520943255496  0.66296331211748583  -1.0639003518629022 0.023212878330302472  0.89158399424054358                    0] reference_yaw=-0.66809791532893981 path_distance=0.0025000050393841934 stop_threshold=0.14999999999999999 hit_valid=1 collision_type=0 base_sphere=13 arm_link=-1 arm_point=-1 query=[  1.1036699289405378 -0.43641834158543347  0.09800009779632092] voxel=[172  92   3] voxel_center=[              1.125              -0.375 0.17500000000000002] distance=0.10077782272842986 threshold=0.15528264240422765 occupancy=2.1972245773362196 occupancy_threshold=1.3862943611198908 actual_xy_q=[ 0.96743209629043159 -0.24795846811941008 0.097075212995924615  0.66296331637004602  -1.0639003521381833 0.023212879051524582  0.89158399508878328                    0] actual_yaw=-0.66659406336675298 actual_vxy=[0.039296607719693927 -0.03091563717157535] odom_stamp=1795439671.3189845 joint_stamp=1795439671.3705854"
+    },
+    {
+      "time": "2026-11-23T21:14:31.383+08:00",
+      "source_time": "2026-11-23T21:14:31.377+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Dynamic obstacle only 0.00 m ahead (stop threshold 0.15 m); stop before replanning."
+    },
+    {
+      "time": "2026-11-23T21:14:31.650+08:00",
+      "source_time": "2026-11-23T21:14:31.647+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:14:35.824+08:00",
+      "source_time": "2026-11-23T21:14:35.816+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Future dynamic collision type=0 detected 0.00 m / 0.05 s ahead."
+    },
+    {
+      "time": "2026-11-23T21:14:35.824+08:00",
+      "source_time": "2026-11-23T21:14:35.816+08:00",
+      "node": "/remani_planner_node",
+      "text": "[LiveCollisionStop] source=raw_latest checked_at=1795439675.8161483 obs=3465 esdf=3464 epoch=1 revision=3464 fusion_stamp=1795439675.7899141 traj_id=1 traj_start=1795439671.8461664 phase=1.7050508174151382 query_phase=1.7550508174151382 gear=1 raw_speed=0.08505310251449795 reference_xy_q=[  1.0601387717355952 -0.27227744345007976 0.094753325777802641  0.65997470078274345  -1.0637388091418256 0.022719182281591879  0.89101255817941238                    0] reference_yaw=0.30882398722046622 path_distance=0.0041783377751981711 stop_threshold=0.14999999999999999 hit_valid=1 collision_type=0 base_sphere=9 arm_link=-1 arm_point=-1 query=[  1.1509159265473481 -0.31416877977561697  0.09800009779632092] voxel=[174  95   3] voxel_center=[  1.2249999999999996 -0.22499999999999964  0.17500000000000002] distance=0.13917078057331775 threshold=0.15528264240422765 occupancy=2.1972245773362196 occupancy_threshold=1.3862943611198908 actual_xy_q=[  1.0483463628278171 -0.26200372656997178 0.097075212995924615  0.66083401468261294  -1.0639003521381833 0.019163715186897738  0.89125238253090433                    0] actual_yaw=0.25578899055163645 actual_vxy=[0.048373198763849296 0.012650440362024135] odom_stamp=1795439675.718972 joint_stamp=1795439675.810581"
+    },
+    {
+      "time": "2026-11-23T21:14:35.830+08:00",
+      "source_time": "2026-11-23T21:14:35.816+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] Dynamic obstacle only 0.00 m ahead (stop threshold 0.15 m); stop before replanning."
+    },
+    {
+      "time": "2026-11-23T21:14:35.996+08:00",
+      "source_time": "2026-11-23T21:14:35.992+08:00",
+      "node": "/piper_ctrl_single_node",
+      "text": "Piper command stream expired; retaining last bounded joint target, awaiting a new source-stamped command. Motors remain enabled."
+    },
+    {
+      "time": "2026-11-23T21:14:36.874+08:00",
+      "source_time": "2026-11-23T21:14:36.859+08:00",
+      "node": "/remani_planner_node",
+      "text": "[FSM] No validated transient-stop recovery candidate; retain the accepted goal and retry from fresh feedback/map."
+    }
+  ],
+  "piper_state_transitions": [
+    {
+      "time": "2026-11-23T21:08:44.985+08:00",
+      "enabled": false,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:08:48.122+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:08:49.460+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:13:09.904+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:13:10.111+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:13:31.348+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:13:31.368+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:13:54.454+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:13:54.901+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:01.062+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:02.589+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:03.304+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:03.894+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:04.205+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:04.794+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:05.410+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:06.001+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:10.059+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:12.481+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:17.418+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:17.723+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:31.647+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:31.953+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:35.993+08:00",
+      "enabled": true,
+      "command_active": false,
+      "stop_latched": false,
+      "feedback_valid": true
+    },
+    {
+      "time": "2026-11-23T21:14:37.662+08:00",
+      "enabled": true,
+      "command_active": true,
+      "stop_latched": false,
+      "feedback_valid": true
+    }
+  ]
+}

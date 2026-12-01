@@ -71,10 +71,12 @@ struct Publisher {
 struct Segment {double start_time=0.,end_time=0.,duration=1.;};
 struct SingulTrajData {
   double start_time=0.,duration=3.;
+  double final_yaw=0.;
   ros::Time start_time_ros;
   Eigen::VectorXd first=Eigen::VectorXd::Zero(8);
   std::vector<Segment> singul_traj{{0.,1.,1.},{1.,3.,2.}};
   Eigen::VectorXd getPos(double) const{return first;}
+  double getCarAngle(double) const{return final_yaw;}
 };
 struct Map {
   bool timeout=false,ready=true;
@@ -153,7 +155,8 @@ public:
     raw=31;predicted=41;
     return static_clear && dynamic_clear && predicted_clear;
   }
-  void sendPolyTrajROSMsg(std::uint64_t raw,std::uint64_t predicted){
+  void sendPolyTrajROSMsg(std::uint64_t raw,std::uint64_t predicted,bool watch_detour){
+    if(watch_detour!=transient_obstacle_recovery_)throw std::runtime_error("incorrect detour watch owner");
     ++deliveries;delivered_goal=solved_goal;have_local_traj_=true;
     sent_validation=raw;sent_prediction=predicted;
     // These checks happen exactly at the transport boundary.
@@ -198,7 +201,21 @@ void staged(REMANIReplanFSM& f){
 void run(const std::string& name){
   REMANIReplanFSM f;
   auto map=f.planner_manager_->grid_map_;
-  if(name=="two_phase"){
+  if(name=="published_final_identity"){
+    SingulTrajData last;
+    const Eigen::VectorXd goal=last.first;
+    require(samePublishedGoal(7,7,last,goal,0.),"same published final goal lost after withdrawal");
+    require(!samePublishedGoal(8,7,last,goal,0.),"reissued identical coordinates accepted as old task");
+    require(!samePublishedGoal(0,0,last,goal,0.),"unaccepted goal used for recovery");
+    last.first[1]+=.5;
+    require(!samePublishedGoal(7,7,last,goal,0.),"intermediate side target mistaken for final");
+    last.first=goal;last.first[5]+=.1;
+    require(!samePublishedGoal(7,7,last,goal,0.),"wrong goal joints accepted");
+    last.first=goal;last.final_yaw=.1;
+    require(!samePublishedGoal(7,7,last,goal,0.),"wrong goal yaw accepted");
+    last.singul_traj.clear();
+    require(!samePublishedGoal(7,7,last,goal,.1),"empty reference authorizes goal recovery");
+  }else if(name=="two_phase"){
     staged(f);
     require(!f.perceptionRecoveryReady(),"350ms solve did not expire source feedback");
     f.recoverPerceptionStop();
@@ -353,6 +370,7 @@ class PerceptionRecoveryTests(unittest.TestCase):
         folder = Path(cls.temporary.name)
         cls.binary = folder / 'recovery'
         signatures = (
+            'bool sameWholeBodyEndpoint(', 'bool samePublishedGoal(',
             'void rebaseStoppedTrajectory(',
             'bool REMANIReplanFSM::perceptionRecoveryReady()',
             'void REMANIReplanFSM::recoverPerceptionStop()',
@@ -372,7 +390,7 @@ class PerceptionRecoveryTests(unittest.TestCase):
 
     def test_production_recovery_transitions(self):
         cases = (
-            'two_phase', 'source_validity', 'sustained_loss', 'config_disabled',
+            'published_final_identity', 'two_phase', 'source_validity', 'sustained_loss', 'config_disabled',
             'esdf_wait', 'no_goal_or_moving', 'failure_retry', 'collision_reject',
             'start_drift', 'final_feedback_expires', 'loss_during_validation',
             'other_owners', 'stop_clamp', 'rebase_all_segments', 'rear_goal_trials',
@@ -383,10 +401,263 @@ class PerceptionRecoveryTests(unittest.TestCase):
                                          text=True, timeout=5)
                 self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
 
+    def test_measured_stationary_pass_target(self):
+        # Compile the real target calculation. Stub only the sensor transport,
+        # collision queries, body sphere and the configured uncertainty.
+        manager = (SOURCE.parent / 'planner_manager.cpp').read_text()
+        body = '\n'.join(function(manager, name) for name in (
+            'static bool singleStationaryTrack(', 'static bool rearPastTrackedSurface(',
+            'static bool measuredArmPassSeed(', 'static bool inwardPassWaypoint(', 'static bool stationaryPassTarget(',
+            'static void appendReturnSegment(', 'static double interpolateReturnProfile(',
+            'static bool checkedReturnPrediction(',
+            'static bool stationaryReconnectTarget(', 'static bool singleGearReturn('))
+        interfaces = r'''
+#include <algorithm>
+#include <Eigen/Core>
+#include <ompl/base/ScopedState.h>
+#include <ompl/base/spaces/DubinsStateSpace.h>
+#include <ompl/base/spaces/ReedsSheppStateSpace.h>
+#define _MM_CONFIG_HPP_  // The geometry-query boundary is stubbed below.
+namespace remani_planner { struct MMState {
+  Eigen::Vector2d car_pos,car_vel;Eigen::VectorXd mani_pos,mani_vel;
+  double car_yaw,car_v,car_a,car_omega,car_domega;
+}; }
+#include <traj_utils/poly_traj_utils.hpp>
+#include <cmath>
+#include <limits>
+#include <functional>
+#include <vector>
+#define ROS_INFO(...) ((void)0)
+namespace ros {
+using Duration = double;
+struct Time { double v; Time(double v=0.):v(v){} operator double() const{return v;}
+  double toSec() const{return v;}
+  static Time now(){return 100.;} Time operator+(double dt) const {return v+dt;}
+};
+}
+namespace plan_env {
+struct DynamicPoint { unsigned track_id; Eigen::Vector3d position, velocity; };
+using PredictedPositionVector = std::vector<Eigen::Vector3d>;
+struct DynamicPointSnapshot {
+  bool valid=true, has_track_ids=true;
+  ros::Time stamp{100.};
+  std::vector<DynamicPoint> points;
+};
+}
+struct GridMap {
+  double dynamicPointMaxPredictionTime() const { return 1.5; }
+  bool getPredictedDynamicObstaclePositions(const plan_env::DynamicPointSnapshot &s, double t,
+      plan_env::PredictedPositionVector &v, double &uncertainty) const {
+    for(const auto &p:s.points) v.push_back(p.position);
+    uncertainty=.405; return t==s.stamp+1.5;
+  }
+};
+struct MMConfig {
+  int reject=0;
+  std::function<bool(const Eigen::Vector3d&,double)> predicted;
+  void getCarPts(const Eigen::Vector3d &p, std::vector<Eigen::Vector3d> &v) {
+    v.emplace_back(p.x()-.23*std::cos(p.z())-.20*std::sin(p.z()),p.y()-.23*std::sin(p.z())+.20*std::cos(p.z()),.2);
+  }
+  double getBaseSphereRadius(size_t) const { return .10; }
+  double getMapResolution() const { return .05; }
+  double getBaseWheelBase() const { return .37; }
+  double getBaseMaxVel() const { return .2296; }
+  bool checkPlanningCollision(const Eigen::Vector3d &,const Eigen::VectorXd &,bool,int&){return reject==1;}
+  bool checkDynamicObstacleCollision(const Eigen::Vector3d &,const Eigen::VectorXd &,bool,int&){return reject==2;}
+  bool checkPredictedDynamicObstacleCollision(const Eigen::Vector3d &base,const Eigen::VectorXd &,
+      double t,const plan_env::DynamicPointSnapshot &,bool,int&,bool &valid){
+    valid=reject!=3;return reject==4 || (predicted && predicted(base,t));
+  }
+};
+'''
+        checks = r'''
+int main() {
+  GridMap map; MMConfig model; plan_env::DynamicPointSnapshot tracks;
+  auto zero=Eigen::Vector3d::Zero();
+  tracks.points={{7,{1.80,-.19,1.10},zero}, {7,{2.15,.19,1.10},zero}};
+  Eigen::VectorXd start=Eigen::VectorXd::Zero(8), goal=start;
+  start.tail(6).setConstant(.2);
+  const Eigen::Vector2d axis(1.,0.);
+  double yaw=-1.;
+  auto search=[&](){ goal.setZero();goal.x()=3.;return stationaryPassTarget(tracks,map,model,start,axis,goal,yaw); };
+  // A free return starts before the goal and leaves room to approach on both sides.
+  start.x()=1.55;start.y()=-.97;
+  if(!search() || goal.x()>=2.9 || goal.y()>=0. || goal.y()<=start.y() || yaw<=0. ||
+      goal.tail(6)!=start.tail(6)) return 1;
+  start.y()=.97;
+  if(!search() || goal.y()<=0. || goal.y()>=start.y() || yaw>=0.) return 2;
+  // A predicted obstacle over the inward approaches must retain the checked flank.
+  model.predicted=[](const Eigen::Vector3d &base,double){return std::abs(base.z())>.01;};
+  start.x()=2.446; start.y()=-1.185;
+  if(!search() || goal.x()-start.x()<.5 || std::abs(goal.y()-start.y())>1e-10 || yaw!=0.) return 3;
+  model.predicted={};
+  start.x()=2.97;
+  if(search()) return 4; // tail has cleared; reconnect to actual goal
+  start.x()=1.55;start.y()=0.;
+  if(search()) return 5; // not on either side
+  start.y()=-.97;
+  for(int i=1;i<=4;++i) {model.reject=i;if(search()) return 5+i;}
+  model.reject=0;tracks.points[0].velocity.x()=.005;
+  if(search()) return 10;
+  tracks.points[0].velocity.x()=0.; tracks.points[0].track_id=8;
+  if(search()) return 11;
+  tracks.points[0].track_id=7; tracks.has_track_ids=false;
+  if(search()) return 12;
+  tracks.has_track_ids=true; tracks.valid=false;
+  if(search()) return 13;
+  auto reconnect=[&](){
+    goal=start;goal.head<2>()<<3.,0.;yaw=0.;
+    return stationaryReconnectTarget(tracks,model,map,start,0.,goal,yaw,.35,1.);
+  };
+  tracks.valid=true;start.x()=2.955;start.y()=-1.02;
+  if(!reconnect() || std::abs(goal.x()-2.9775)>.02 || std::abs(goal.y()+.51)>.02 ||
+      yaw<1.5 || goal.tail(6)!=start.tail(6)) return 14;
+  start.y()=1.02;
+  if(!reconnect() || yaw> -1.5 || std::abs(goal.y()-.51)>.02) return 15;
+  for(int i=1;i<=4;++i){ model.reject=i; if(reconnect()) return 15+i; }
+  model.reject=0;tracks.points[0].velocity.x()=.005;
+  if(reconnect()) return 20;
+  tracks.points[0].velocity.x()=0.;start.x()=2.;start.y()=0.;
+  if(reconnect()) return 21; // already straight to goal
+  start.x()=2.976;start.y()=.508;
+  goal=start; goal.head<2>()<<3.,0.; std::vector<Eigen::Vector3d> knots;int gear=0;double length=0.;
+  std::size_t next_curve=0;std::vector<double> times;
+  auto single=[&](){return singleGearReturn(tracks,model,map,start,-2.06,goal,0.,knots,gear,length,.35,1.,next_curve,times);};
+  if(!single() || knots.size()<3 || (knots.front().head<2>()-start.head<2>()).norm()>1e-8 ||
+      (knots.back().head<2>()-goal.head<2>()).norm()>1e-8 || std::abs(knots.back().z())>1e-8 ||
+      length>1.2 || std::abs(gear)!=1) return 22;
+  const double forward_yaw=0.;
+  auto early=[&](){return singleGearReturn(tracks,model,map,start,0.,goal,0.,knots,gear,length,
+                                            .35,1.,next_curve,times,&forward_yaw);};
+  auto original_start=start;
+  for(double y : {-.65,.65}) {
+    start.head<2>()<<1.7,y;
+    if(single() || !early() || gear!=1 || (knots.back().head<2>()-goal.head<2>()).norm()>1e-8)
+      return 47;
+    if(knots.size()>static_cast<size_t>(std::ceil(length/.40))+1) return 53;
+    for(const auto &k:knots) if(std::cos(k.z())<.5-1e-8) return 48;
+    for(int i=1;i<=4;++i) { model.reject=i; if(early()) return 48+i; }
+    model.reject=0;
+  }
+  // Exercise the actual two-leg splice. A rejected onward leg leaves only
+  // the already checked flank seed; a successful one must end at the goal.
+  for(int reject : {0,1,2,3,4}) {
+    auto *mm_config_=&model;
+    auto *grid_map_=&map;
+    const double return_yaw_rate_=.35,return_resume_scale_=1.;
+    const bool aiming_at_goal=true;
+    bool searching_past_track=true;
+    Eigen::VectorXd local_target_pt=goal, search_goal=goal;
+    local_target_pt.head<2>()<<3.,0.; search_goal.head<2>()<<2.,.4;
+    start.head<2>()<<1.,.45;
+    const double local_target_yaw=0.; double search_yaw=-.25;
+    std::vector<Eigen::Vector3d> return_knots;
+    std::vector<double> return_times;
+    next_curve=0;
+    if(!singleGearReturn(tracks,model,map,start,0.,search_goal,search_yaw,return_knots,gear,length,
+                         .35,1.,next_curve,return_times,&local_target_yaw)) return 54;
+    const auto flank=return_knots.back(); const auto count=return_knots.size();
+    model.reject=reject;
+    JOIN_PRODUCTION_FORWARD_ARCS
+    model.reject=0;
+    if(searching_past_track!=(reject!=0) || return_times.size()+1!=return_knots.size() ||
+       !return_knots[count-1].isApprox(flank) ||
+       (return_knots.back().head<2>()-search_goal.head<2>()).norm()>1e-8) return 55;
+    if(!reject && (search_goal!=local_target_pt || search_yaw!=local_target_yaw ||
+       return_knots.size()<=count || (return_knots[count]-flank).norm()<1e-8)) return 56;
+    if(reject && return_knots.size()!=count) return 57;
+  }
+  start=original_start;
+  for(int i=1;i<=4;++i){model.reject=i;if(single()) return 22+i;}
+  model.reject=0;start.y()=1.1;
+  if(single()) return 27;
+  start.y()=.508;tracks.points[0].velocity.x()=.1;
+  if(single()) return 28;
+  tracks.points[0].velocity.x()=0.;
+  next_curve=0; if(!single()) return 29;
+  const double first_length=length;
+  if(times.size()+1!=knots.size())return 30;
+  for(size_t i=0;i<times.size();++i){
+    const double d=(knots[i+1]-knots[i]).head<2>().norm();
+    const double a=std::abs(std::remainder(knots[i+1].z()-knots[i].z(),2.*M_PI));
+    if(!(times[i]>0.) || a/times[i]>.350001 || (d+.185*a)/times[i]>.800001*.2296) return 31;
+  }
+  if(!single() || std::abs(length-first_length)<.001) return 32;
+  if(!rearPastTrackedSurface(tracks,model,start,-2.06,axis)) return 33;
+  start.x()=2.1;
+  if(rearPastTrackedSurface(tracks,model,start,0.,axis)) return 34;
+  Eigen::MatrixXd a=Eigen::MatrixXd::Zero(8,4),b=a,inner=Eigen::MatrixXd::Zero(8,1);
+  start.x()=0.;start.y()=0.;a.col(0)=start;b.col(0)=start;b(0,0)=1.;a(0,1)=b(0,1)=.05;
+  inner.col(0)=start;inner(0,0)=.5;inner(3,0)+=.634;
+  std::vector<poly_traj::MinSnapOpt<8>> seeds(1);
+  seeds[0].reset(a,b,2);seeds[0].generate(inner,Eigen::Vector2d::Constant(2.));
+  const std::vector<int> gears{1};
+  for(int i=1;i<=4;++i) {
+    model.reject=i;
+    if(measuredArmPassSeed(seeds,gears,start,tracks,model,map) ||
+       std::abs(seeds[0].getTraj(1).getJuncPos(1)[3]-inner(3,0))>1e-6) return 34+i;
+  }
+  model.reject=0;
+  if(!measuredArmPassSeed(seeds,gears,start,tracks,model,map)) return 39;
+  auto held=seeds[0].getTraj(1);
+  if((held.getJuncPos(1).tail(6)-start.tail(6)).norm()>1e-6 ||
+     std::abs(held.getJuncPos(1).x()-.5)>1e-6 || std::abs(held.getTotalDuration()-4.)>1e-6) return 40;
+  std::vector<Eigen::Vector2d> profile{{0.,0.},{1.,10.}};
+  auto pose=[](double f) {return Eigen::Vector3d(f,0.,0.);};
+  auto aligned=[&](){return checkedReturnPrediction(tracks,map,model,start.tail(6),start.tail(6),1.,profile,pose);};
+  // This map covers 0.83s of future motion. Its latest timestamp lies
+  // between ordinary sampling ticks; both clock speeds must test it exactly.
+  tracks.stamp=99.33;
+  double maximum=-1.,last_position=-1.;
+  int endpoints=0;
+  model.predicted=[&](const Eigen::Vector3d &p,double t){
+    maximum=std::max(maximum,t);
+    if(std::abs(t-100.83)<1e-8) {++endpoints;last_position=p.x();}
+    return p.x()>.4;
+  };
+  if(!aligned() || endpoints!=2 || std::abs(maximum-100.83)>1e-8 ||
+     std::abs(last_position-.0415)>1e-8) return 41;
+  model.predicted=[](const Eigen::Vector3d &p,double t){
+    return t>=100.8299 && p.x()>.0829;
+  };
+  if(aligned()) return 42; // actual full-speed collision exactly at the time boundary
+  model.predicted=[](const Eigen::Vector3d &p,double t){
+    return t>=100.8299 && p.x()<.042;
+  };
+  if(aligned()) return 43; // half-speed pose is different, also mandatory
+  model.predicted={}; tracks.stamp=98.5;
+  if(aligned()) return 44; // horizon already exhausted
+  tracks.stamp=100.1;
+  if(aligned()) return 45; // snapshot comes from the future
+  tracks.stamp=100.;
+  std::vector<Eigen::Vector2d> curve{{0.,0.}};
+  appendReturnSegment(curve,.07,.7,.18368,.35,.37);
+  appendReturnSegment(curve,.14,0.,.18368,.35,.37);
+  if(std::abs(interpolateReturnProfile(curve,.105,0)-2.25)>.0001 ||
+     std::abs(interpolateReturnProfile(curve,2.25,1)-.105)>.0001) return 46;
+  return 0;
+}
+'''
+        folder = Path(self.temporary.name)
+        cpp, binary = folder / 'pass.cpp', folder / 'pass'
+        splice = function(manager, 'if (aiming_at_goal && searching_past_track && !return_knots.empty())')
+        cpp.write_text(interfaces + body + checks.replace('JOIN_PRODUCTION_FORWARD_ARCS', splice))
+        ompl = subprocess.check_output(['pkg-config', '--cflags', '--libs', 'ompl'], text=True).split()
+        native = ROOT / 'src/mm_remani_planner'
+        subprocess.run(['g++', '-std=c++14', '-O0', str(cpp), '-o', str(binary), *ompl,
+                        '-I'+str(native/'traj_utils/include'), '-I'+str(native/'mm_config/include')],
+                       check=True, timeout=60)
+        subprocess.run([str(binary)], check=True, timeout=5)
+
     def test_integration_stages_before_transport_and_invalidates_new_goal(self):
         # These short wiring assertions supplement the executable method tests.
         # They do not stand in for the recovery-transition tests above.
         rebound = function(self.source, 'bool REMANIReplanFSM::callReboundReplan(')
+        self.assertIn('measured_recovery && stopped_recovery', rebound)
+        self.assertIn('!have_local_traj_ && !have_published_trajectory_', rebound)
+        self.assertIn('!reach_horizon && samePublishedGoal(', rebound)
+        publisher = function(self.source, 'void REMANIReplanFSM::sendPolyTrajROSMsg(')
+        self.assertIn('last_published_goal_revision_ = accepted_goal_revision_', publisher)
         staged = rebound.index('perception_recovery_candidate_ready_ = true;')
         delivered = rebound.index('sendPolyTrajROSMsg(')
         self.assertLess(staged, delivered)

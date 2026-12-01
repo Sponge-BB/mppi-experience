@@ -8,6 +8,44 @@
 namespace remani_planner
 {
   namespace {
+    // The unplanned tail is a distance estimate for ranking only. It is
+    // never sent to the controller or used to certify a collision-free path.
+    double remainingBaseLengthToGoal(const SingulTrajData &trajectory, double phase,
+                                     const Eigen::VectorXd &goal)
+    {
+      const int samples = std::max(1, static_cast<int>(std::ceil((trajectory.duration - phase) / 0.10)));
+      Eigen::Vector2d previous = trajectory.getPos(phase).head<2>();
+      double length = 0.0;
+      for (int k = 1; k <= samples; ++k) {
+        const double t = phase + (trajectory.duration - phase) * (double(k) / samples);
+        const Eigen::Vector2d next = trajectory.getPos(t).head<2>();
+        length += (next - previous).norm();
+        previous = next;
+      }
+      return length + (goal.head<2>() - previous).norm();
+    }
+
+    bool worthCheckingDetour(double remaining, double chord)
+    {
+      return chord >= 0.25 && remaining - chord > std::max(0.18, 0.12 * chord);
+    }
+
+    bool sameWholeBodyEndpoint(const SingulTrajData &trajectory, const Eigen::VectorXd &goal, double yaw)
+    {
+      if (trajectory.singul_traj.empty() || goal.size() < 2)
+        return false;
+      const Eigen::VectorXd endpoint = trajectory.getPos(trajectory.duration);
+      const double angle = trajectory.getCarAngle(trajectory.duration) - yaw;
+      return endpoint.size() == goal.size() && (endpoint - goal).cwiseAbs().maxCoeff() <= 0.02 &&
+             std::abs(std::atan2(std::sin(angle), std::cos(angle))) <= 0.04;
+    }
+
+    bool samePublishedGoal(std::uint64_t accepted, std::uint64_t published,
+                           const SingulTrajData &reference, const Eigen::VectorXd &goal, double yaw)
+    {
+      return accepted != 0 && published == accepted && sameWholeBodyEndpoint(reference, goal, yaw);
+    }
+
     void rebaseStoppedTrajectory(SingulTrajData &candidate, const ros::Time &now)
     {
       candidate.start_time = now.toSec();
@@ -52,6 +90,11 @@ namespace remani_planner
     nh.param("fsm/goal_arm_tolerance", goal_arm_tolerance_, 0.12);
     nh.param("fsm/goal_yaw_alignment_timeout", goal_yaw_alignment_timeout_, 8.0);
     nh.param("mppi/enable", mppi_terminal_control_, false);
+    nh.param("dynamic_point_flow/tracked_occupancy_recovery", tracked_route_recovery_, false);
+    double arm_slow_error;
+    nh.param("/mm_controller_node/controller/arm_tracking_slow_error", arm_slow_error, .10);
+    nh.param("/mm_controller_node/controller/arm_tracking_resume_error", mppi_arm_resume_error_, .06);
+    mppi_arm_resume_error_ = std::max(0., std::min(std::max(.01, arm_slow_error), mppi_arm_resume_error_));
     nh.param("fsm/actual_state_collision_check_interval",
              actual_state_collision_check_interval_, 0.05);
     nh.param("fsm/actual_base_emergency_margin",
@@ -349,6 +392,9 @@ namespace remani_planner
         &REMANIReplanFSM::trajectoryProgressCallback, this);
     tracking_fault_sub_ = nh.subscribe(
         "/tracking_fault", 1, &REMANIReplanFSM::trackingFaultCallback, this);
+    if (mppi_terminal_control_ && nh.param<bool>("mppi/use_detour_prefix", false))
+      mppi_detour_prefix_sub_ = nh.subscribe("/planning/mppi_detour_prefix", 1,
+          &REMANIReplanFSM::mppiDetourPrefixCallback, this);
     mppi_refresh_sub_ = nh.subscribe(
         "/planning/mppi_refresh_request", 1, &REMANIReplanFSM::mppiRefreshCallback, this);
 
@@ -361,6 +407,8 @@ namespace remani_planner
     start_pub_ = nh.advertise<std_msgs::Bool>("planning/start", 1);
     reached_pub_ = nh.advertise<std_msgs::Bool>("planning/finish", 1);
     safety_speed_limit_pub_ = nh.advertise<std_msgs::Float64>("/planning/safety_speed_limit", 1, true);
+    if (mppi_terminal_control_ && nh.param<std::string>("grid_map/frame_id", "world") == "world")
+      mppi_base_obstruction_pub_ = nh.advertise<geometry_msgs::PointStamped>("/planning/mppi_base_obstruction", 1);
     dynamic_point_flow_state_pub_ = nh.advertise<std_msgs::Int32>(
         "/planning/dynamic_point_flow_state", 1, true);
     dynamic_point_flow_ttc_pub_ = nh.advertise<std_msgs::Float64>(
@@ -396,6 +444,215 @@ namespace remani_planner
         !hasUnmetRequiredESDF() &&
         !planner_manager_->grid_map_->getOdomDepthTimeout() &&
         perceptionRecoveryReady();
+  }
+
+  bool REMANIReplanFSM::measuredFrozenTerminal(const SingulTrajData &reference,
+                                                const ros::Time &now) const
+  {
+    double phase, scale;
+    if (!mppi_terminal_control_ || target_type_ != TARGET_TYPE::MANUAL_TARGET ||
+        !have_local_traj_ || !have_published_trajectory_ || have_new_target_ ||
+        reference.start_time != last_published_trajectory_.start_time ||
+        reference.traj_id != last_published_trajectory_.traj_id ||
+        measured_base_speed_ > .02 || !goalTerminalFeedbackReady() ||
+        (mm_state_pos_.head<2>()-end_pt_.head<2>()).norm() > goal_position_tolerance_ ||
+        (mm_state_pos_-end_pt_).tail(manipulator_dim_).cwiseAbs().maxCoeff() > goal_arm_tolerance_ ||
+        !currentTrajectoryPhase(reference,now,phase,scale) || scale != 0. ||
+        phase >= reference.duration-.01 ||
+        !samePublishedGoal(accepted_goal_revision_,last_published_goal_revision_,reference,end_pt_,end_yaw_))
+      return false;
+    const Eigen::Vector2d old = reference.getPos(phase).head<2>();
+    const Eigen::Vector2d tangent = reference.getVel(phase).head<2>();
+    if (!measured_recovery::beyondFrozenPhase(mm_state_pos_.head<2>(), old, tangent, goal_position_tolerance_))
+      return false;
+
+    // Check the physical hold, including approaching tracks, before transferring
+    // terminal supervision from the obsolete phase to the final robot pose.
+    const Eigen::Vector3d base(mm_state_pos_.x(),mm_state_pos_.y(),mm_car_yaw_);
+    const Eigen::VectorXd arm = mm_state_pos_.tail(manipulator_dim_);
+    const auto &model = planner_manager_->mm_config_;
+    int type = -1;
+    if (model->checkPlanningCollision(base,arm,false,type) ||
+        model->checkDynamicObstacleCollision(base,arm,false,type))
+      return false;
+    if (dynamic_point_flow_active_mode_) {
+      const auto &map = planner_manager_->grid_map_;
+      const auto snapshot = map->getDynamicPointSnapshot(now);
+      if (!snapshot.valid) return false;
+      if (!snapshot.points.empty()) {
+        const ros::Time end = snapshot.stamp+ros::Duration(map->dynamicPointMaxPredictionTime());
+        if (now < snapshot.stamp || now >= end) return false;
+        for (ros::Time t=now;;t=std::min(end,t+ros::Duration(.05))) {
+          bool valid=false;
+          if (model->checkPredictedDynamicObstacleCollision(base,arm,t,snapshot,false,type,valid) || !valid)
+            return false;
+          if (t == end) break;
+        }
+      }
+    }
+    return true;
+  }
+
+  // When feedback or the old route's hazard owner cannot authorize completion,
+  // ask for a new, guarded reference. Starting recovery never completes a goal.
+  bool REMANIReplanFSM::needsStoppedTerminalRepair(const SingulTrajData &reference,
+                                                   const ros::Time &now) const
+  {
+    double phase, scale;
+    if (!mppi_terminal_control_ || target_type_ != TARGET_TYPE::MANUAL_TARGET ||
+        !have_target_ || have_new_target_ || !have_local_traj_ || !have_published_trajectory_ ||
+        !perceptionRecoveryReady() || hasUnmetRequiredESDF() || tracking_fault_active_ ||
+        tracking_safety_stop_active_ || tracking_recovery_pending_ || perception_recovery_pending_ ||
+        try_plan_after_emergency_ || planner_manager_->grid_map_->getOdomDepthTimeout() ||
+        !currentTrajectoryPhase(reference,now,phase,scale) || scale != 0. ||
+        phase >= reference.duration-.01 ||
+        !moving_handoff::measuredPause(scale, measured_base_speed_, mm_car_yaw_rate_,
+                                       mm_state_vel_.tail(manipulator_dim_).cwiseAbs().maxCoeff()) ||
+        !samePublishedGoal(accepted_goal_revision_,last_published_goal_revision_,reference,end_pt_,end_yaw_))
+      return false;
+    const double distance=(mm_state_pos_-end_pt_).head<2>().norm();
+    if (distance>.85) return false;
+    const Eigen::Vector2d old=reference.getPos(phase).head<2>();
+    return measured_recovery::beyondFrozenPhase(mm_state_pos_.head<2>(),old,
+                                                reference.getVel(phase).head<2>(),goal_position_tolerance_) ||
+        (hasMppiObstacleHandoff() && (mm_state_pos_.head<2>()-old).norm()>.25);
+
+  }
+
+  bool REMANIReplanFSM::buildStoppedTerminalRepair()
+  {
+    drainFeedbackCallbacks();
+    if (!perceptionRecoveryReady() || !moving_handoff::measuredPause(0.,measured_base_speed_,mm_car_yaw_rate_,
+                                    mm_state_vel_.tail(manipulator_dim_).cwiseAbs().maxCoeff()))
+      return false;
+    const Eigen::Vector2d gap=(end_pt_-mm_state_pos_).head<2>();
+    const double chord=gap.norm(), turn=std::remainder(end_yaw_-mm_car_yaw_,2.*M_PI);
+    if (chord>.85) return false;
+    const Eigen::Vector2d h0(std::cos(mm_car_yaw_),std::sin(mm_car_yaw_));
+    const Eigen::Vector2d h1(std::cos(end_yaw_),std::sin(end_yaw_));
+    const bool parked=chord<=std::min(.05,goal_position_tolerance_);
+    const int gear=(!parked && gap.dot(h0)<0. && planner_manager_->allowReverse()) ? -1 : 1;
+    const double arm_delta=(end_pt_-mm_state_pos_).tail(manipulator_dim_).cwiseAbs().maxCoeff();
+    const double base_time=std::max({2.,chord/.10,std::abs(turn)/.30,5.*arm_delta});
+    // If the normal terminal arc would start too close to a predicted obstacle,
+    // a shorter arc can have the same tangents and a collision-free bridge.
+    const std::vector<double> lengths=parked ? std::vector<double>{.015,.003} :
+                                               std::vector<double>{chord};
+    for (const double length : lengths) {
+      for (double duration : {base_time,1.6*base_time,2.5*base_time}) {
+        Eigen::MatrixXd tail=Eigen::MatrixXd::Zero(traj_dim_,4), head=tail;
+        head.col(0)=mm_state_pos_;
+        tail.col(0)=end_pt_;
+        Eigen::VectorXd mid=.5*(head.col(0)+tail.col(0));
+        if (parked) {
+          // A short terminal arc ends exactly at the requested pose. Its initial tangent
+          // matches measured yaw, including when only heading and joints remain.
+          // Verify the small start offset on both stopped-publication snapshots.
+          const double rate=turn/duration, speed=length/duration;
+          const auto remaining=[&](double f) -> Eigen::Vector2d {
+            const double half=(1.-f)*turn/2., angle=end_yaw_-half;
+            const double sinc=std::abs(half)<1e-8 ? 1. : std::sin(half)/half;
+            return (length*(1.-f)*sinc)*Eigen::Vector2d(std::cos(angle),std::sin(angle));
+          };
+          head.col(0).head<2>()=end_pt_.head<2>()-remaining(0.);
+          mid.head<2>()=end_pt_.head<2>()-remaining(.5);
+          for (int i=0;i<2;++i) {
+            auto &boundary=i ? tail : head;
+            const Eigen::Vector2d direction=i ? h1 : h0;
+            boundary.col(1).head<2>()=speed*direction;
+            boundary.col(2).head<2>()=speed*rate*Eigen::Vector2d(-direction.y(),direction.x());
+            boundary.col(3).head<2>()=-speed*rate*rate*direction;
+          }
+        } else {
+          // A single measured-to-goal spline, with body headings at both ends.
+          // Reject a looping fit and let the ordinary search try another route.
+          // Match the derivatives of the same cubic at both ends. Imposing
+          // zero acceleration on a turning head exaggerates the counter-turn.
+          const Eigen::Vector2d first=.27*gear*chord*h0, last=.27*gear*chord*h1;
+          const Eigen::Vector2d middle=gap-first-last;
+          head.col(1).head<2>()=3.*first/duration;
+          tail.col(1).head<2>()=3.*last/duration;
+          head.col(2).head<2>()=6.*(middle-first)/(duration*duration);
+          tail.col(2).head<2>()=6.*(last-middle)/(duration*duration);
+          head.col(3).head<2>()=6.*(first-2.*middle+last)/std::pow(duration,3);
+          tail.col(3).head<2>()=head.col(3).head<2>();
+          mid.head<2>()+=.375*(first-last);
+        }
+        poly_traj::MinSnapOpt<8> fit;
+        fit.reset(head,tail,2);
+        fit.generate(mid,Eigen::Vector2d::Constant(duration/2.));
+        const auto path=fit.getTraj(gear);
+        double previous=mm_car_yaw_, total_turn=0.;
+        const int steps=std::max(20,int(std::ceil(duration/.05)));
+        for (int i=1;i<=steps;++i) {
+          const double yaw=path.getCarAngle(duration*i/steps);
+          total_turn+=std::abs(std::remainder(yaw-previous,2.*M_PI));
+          previous=yaw;
+        }
+        const double bearing=std::atan2(gear*gap.y(),gear*gap.x());
+        const double needed_turn=parked ? std::abs(turn) :
+            std::abs(std::remainder(bearing-mm_car_yaw_,2.*M_PI))+
+            std::abs(std::remainder(end_yaw_-bearing,2.*M_PI));
+        if (!std::isfinite(total_turn) || total_turn>needed_turn+.65) return false;
+        SingulTrajData candidate;
+        candidate.addSingulTraj(path,ros::Time::now().toSec());
+        int type=-1;
+        if (!planner_manager_->ploy_traj_opt_->IsTrajSafe(candidate)) continue;
+        if (!terminalAnchorClear(candidate)) break;
+        const auto snapshot=planner_manager_->grid_map_->getDynamicPointSnapshot(ros::Time::now());
+        if ((!dynamic_point_flow_active_mode_ || validatePredictedDynamicTrajectory(candidate,snapshot,type)) &&
+            (!global_plan_ || (validateStaticTrajectory(candidate,type) && validateDynamicTrajectory(candidate,type)))) {
+          planner_manager_->traj_container_.singul_traj_data=std::move(candidate);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  bool REMANIReplanFSM::terminalAnchorClear(const SingulTrajData &candidate)
+  {
+    // Static validation can take longer than the odometry/joint freshness
+    // window. Consume the latest actual messages before checking the splice.
+    drainFeedbackCallbacks();
+    if (!perceptionRecoveryReady() || !moving_handoff::measuredPause(0.,measured_base_speed_,mm_car_yaw_rate_,
+                                     mm_state_vel_.tail(manipulator_dim_).cwiseAbs().maxCoeff()))
+      return false;
+    const auto start=candidate.getPos(0.);
+    const double dyaw=std::remainder(candidate.getCarAngle(0.)-mm_car_yaw_,2.*M_PI);
+    if ((start-mm_state_pos_).head<2>().norm()>std::min(.065,replan_feedback_position_threshold_) ||
+        std::abs(dyaw)>std::min(goal_yaw_tolerance_,replan_feedback_yaw_threshold_) ||
+        (start-mm_state_pos_).tail(manipulator_dim_).cwiseAbs().maxCoeff()>std::min(.05,replan_feedback_arm_threshold_))
+      return false;
+    // An exact measured start has no spatial bridge. The ordinary timed
+    // validator checks its real hold until activation and then its departure.
+    if ((start-mm_state_pos_).cwiseAbs().maxCoeff()<1e-5 && std::abs(dyaw)<1e-5)
+      return true;
+    const auto now=ros::Time::now();
+    const auto &map=planner_manager_->grid_map_;
+    const auto snapshot=map->getDynamicPointSnapshot(now);
+    const auto end=snapshot.stamp+ros::Duration(map->dynamicPointMaxPredictionTime());
+    if (dynamic_point_flow_active_mode_ && (!snapshot.valid || now<snapshot.stamp || now>=end))
+      return false;
+    const auto &model=planner_manager_->mm_config_;
+    for (int i=0;i<=8;++i) {
+      const double f=i/8.;
+      const Eigen::VectorXd pos=(1.-f)*mm_state_pos_+f*start;
+      const Eigen::Vector3d base(pos.x(),pos.y(),mm_car_yaw_+f*dyaw);
+      const auto arm=pos.tail(manipulator_dim_);
+      int type=-1;
+      if (model->checkPlanningCollision(base,arm,false,type) || model->checkDynamicObstacleCollision(base,arm,false,type))
+        return false;
+      if (dynamic_point_flow_active_mode_ && !snapshot.points.empty()) {
+        for (ros::Time t=now;;t=std::min(end,t+ros::Duration(.05))) {
+          bool valid=false;
+          if (model->checkPredictedDynamicObstacleCollision(base,arm,t,snapshot,false,type,valid) || !valid)
+            return false;
+          if (t==end) break;
+        }
+      }
+    }
+    return true;
   }
 
   bool REMANIReplanFSM::waitForGoalTerminal(
@@ -538,7 +795,7 @@ namespace remani_planner
       perception_retry_after_ = ros::SteadyTime::now() + ros::WallDuration(.5);
       return;
     }
-    sendPolyTrajROSMsg(validation_seq, prediction_seq);
+    sendPolyTrajROSMsg(validation_seq, prediction_seq, transient_obstacle_recovery_);
     perception_recovery_candidate_ready_ = false;
     perception_recovery_pending_ = false;
     transient_obstacle_recovery_ = false;
@@ -609,6 +866,33 @@ namespace remani_planner
       // printFSMExecState();
     }
 
+    // Transfer a failed moving splice to the existing two-phase stop/recovery
+    // protocol on the next tick. Its caller may still be unwinding a map lease.
+    if (gear_conflict_goal_) {
+      const bool same_route = have_target_ && have_published_trajectory_ &&
+          accepted_goal_revision_ == gear_conflict_goal_ &&
+          last_published_trajectory_.start_time == gear_conflict_reference_;
+      gear_conflict_goal_ = 0;
+      if (same_route && (exec_state_ == EXEC_TRAJ || exec_state_ == REPLAN_TRAJ) &&
+          !perception_recovery_pending_ && !tracking_safety_stop_active_ &&
+          !measuredFrozenTerminal(last_published_trajectory_,ros::Time::now())) {
+        ROS_INFO("[FSM] Moving gear conflict: brake before replanning from measured feedback.");
+        beginTransientObstacleRecovery();
+      }
+    }
+    if (exec_state_ == REPLAN_TRAJ &&
+        measuredFrozenTerminal(planner_manager_->traj_container_.singul_traj_data, ros::Time::now()))
+      changeFSMExecState(EXEC_TRAJ, "MEASURED_TERMINAL");
+
+    if ((exec_state_ == REPLAN_TRAJ || exec_state_ == EXEC_TRAJ) &&
+        needsStoppedTerminalRepair(last_published_trajectory_,ros::Time::now()) &&
+        terminal_stalls_.stalled(accepted_goal_revision_,last_published_trajectory_.start_time,ros::Time::now().toSec(),
+                                 mm_state_pos_.head<2>(),mm_car_yaw_) &&
+        !measuredFrozenTerminal(last_published_trajectory_,ros::Time::now())) {
+      ROS_INFO("[FSM] Stationary near final goal with displaced frozen phase; re-anchor through checked stopped recovery.");
+      beginTransientObstacleRecovery();
+    }
+
     switch (exec_state_){
     case INIT:
     {
@@ -616,7 +900,7 @@ namespace remani_planner
         goto force_return; // return;
       }
       if (!planner_manager_->grid_map_->mapReadyForPlanning()){
-        ROS_INFO_THROTTLE(1.0, "[FSM] Waiting for the static global-map ESDF before accepting goals.");
+        ROS_INFO_THROTTLE(1.0, "[FSM] Waiting for a ready planning ESDF and healthy sensor input before accepting goals.");
         goto force_return;
       }
       changeFSMExecState(WAIT_TARGET, "FSM");
@@ -690,6 +974,13 @@ namespace remani_planner
       }
       else
       {
+        if (local_segment_continuation_goal_ != 0 &&
+            local_segment_continuation_goal_ == accepted_goal_revision_)
+        {
+          ROS_WARN("[FSM] Cannot yet reconnect the completed detour segment; retain its global goal and retry from fresh feedback and map.");
+          beginTransientObstacleRecovery();
+          goto force_return;
+        }
         ++new_traj_fail_time_;
         ROS_WARN("[FSM] Failed to generate new trajectory (%d/%d).",
                  new_traj_fail_time_, max_failures);
@@ -726,10 +1017,9 @@ namespace remani_planner
       const bool guarded_zero_speed = dynamic_safety_speed_limit_active_ &&
           std::isfinite(current_safety_speed_limit_) &&
           current_safety_speed_limit_ <= 1e-3;
-      if (!guarded_zero_speed &&
-          !waitForControllerProgress(
-              planner_manager_->traj_container_.singul_traj_data,
-              ros::Time::now()))
+      const auto &executing = planner_manager_->traj_container_.singul_traj_data;
+      const ros::Time progress_now = ros::Time::now();
+      if (!guarded_zero_speed && !waitForControllerProgress(executing, progress_now))
         goto force_return;
 
       if (dynamic_replan_retry_pending_) {
@@ -793,6 +1083,23 @@ namespace remani_planner
         break;
       }
 
+      // A moving repair can consume the last seconds of the still-executing
+      // final curve. Give its normal whole-body arrival checks their turn.
+      if (!guarded_zero_speed && !have_new_target_ && hasMppiObstacleHandoff() &&
+          goalTerminalFeedbackReady() &&
+          executing.start_time == last_published_trajectory_.start_time &&
+          executing.traj_id == last_published_trajectory_.traj_id &&
+          getCurrentTrajectoryTime(executing, progress_now) >= executing.duration - 1e-2 &&
+          samePublishedGoal(accepted_goal_revision_, last_published_goal_revision_,
+                            executing, end_pt_, end_yaw_))
+      {
+        // A failed local candidate may have left its intermediate target in
+        // this field. The published endpoint above is the accepted goal.
+        local_target_pt_ = end_pt_;
+        changeFSMExecState(EXEC_TRAJ, "FINAL_REFERENCE");
+        goto force_return;
+      }
+
       if (!waitForRequiredESDF(
               "ORDINARY_LOCAL_REPLAN",
               /*capture_planning_boundary=*/true))
@@ -814,6 +1121,10 @@ namespace remani_planner
         t_last_Astar_ = ros::Time::now();
         if(replan_fail_time_ >= 20){
           replan_fail_time_ = 0;
+          if (hasMppiObstacleHandoff()) {
+            beginTransientObstacleRecovery();
+            goto force_return;
+          }
           ROS_ERROR("[FSM]:REPLAN fail over 20 times!!!");
           changeFSMExecState(WAIT_TARGET, "FSM");
         }
@@ -831,13 +1142,14 @@ namespace remani_planner
       if (!waitForControllerProgress(*info, now))
         goto force_return;
       double t_cur = getCurrentTrajectoryTime(*info, now);
-      const bool trajectory_finished = t_cur >= info->duration - 1e-2;
+      const bool frozen_terminal = measuredFrozenTerminal(*info,now);
+      const bool trajectory_finished = t_cur >= info->duration - 1e-2 || frozen_terminal;
       bool need_to_plan_next = trajectory_finished;
       bool need_to_gripper = trajectory_finished;
       t_cur = min(info->duration, t_cur);
 
       Eigen::VectorXd pos = info->getPos(t_cur);
-      bool touch_the_goal = ((local_target_pt_ - end_pt_).norm() < 1e-2);
+      bool touch_the_goal = frozen_terminal || ((local_target_pt_ - end_pt_).norm() < 1e-2);
       bool close_to_no_replan_thresh = ((end_pt_ - pos).head(2).norm() < no_replan_thresh_);
       const double actual_goal_position_error =
           (mm_state_pos_.head(2) - end_pt_.head(2)).norm();
@@ -861,9 +1173,19 @@ namespace remani_planner
       {
         if (!goalTerminalFeedbackReady())
           goto force_return;
+        if (frozen_terminal && actual_yaw_at_goal &&
+            !moving_handoff::measuredPause(0.,measured_base_speed_,mm_car_yaw_rate_,
+                                          mm_state_vel_.tail(manipulator_dim_).cwiseAbs().maxCoeff()))
+          goto force_return;
         if (waitForGoalTerminal(now, actual_goal_position_error,
                                 actual_goal_yaw_error, actual_goal_arm_error))
           break;
+        if (frozen_terminal && actual_position_and_arm_at_goal && !actual_yaw_at_goal) {
+          // The bounded MPPI settling window expired. Re-anchor under the
+          // stopped publication protocol, keeping the same accepted goal.
+          beginTransientObstacleRecovery();
+          goto force_return;
+        }
       }else if(trajectory_finished && touch_the_goal &&
          actual_position_and_arm_at_goal && !actual_yaw_at_goal){
         if(goal_yaw_alignment_start_time_.isZero())
@@ -958,6 +1280,8 @@ namespace remani_planner
         // finished polynomial. Re-enter through the measured-state path; any
         // live hazard/freshness guard remains authoritative in GEN_NEW_TRAJ.
         ROS_INFO("[FSM] Dynamic local segment completed; continue toward the global goal from feedback.");
+        if (mppi_terminal_control_ && target_type_ == TARGET_TYPE::MANUAL_TARGET)
+          local_segment_continuation_goal_ = accepted_goal_revision_;
         have_local_traj_ = false;
         changeFSMExecState(GEN_NEW_TRAJ, "LOCAL_SEGMENT_DONE");
         goto force_return;
@@ -968,11 +1292,11 @@ namespace remani_planner
             "(base=%.3f m, yaw=%.3f rad, arm=%.3f rad); replan from feedback.",
             actual_goal_position_error, actual_goal_yaw_error, actual_goal_arm_error);
         have_local_traj_ = false;
-        goal_feedback_recheck_pending_ = mppi_terminal_control_ &&
+        goal_feedback_recheck_pending_ = mppi_terminal_control_ && !frozen_terminal &&
             target_type_ == TARGET_TYPE::MANUAL_TARGET;
         changeFSMExecState(GEN_NEW_TRAJ, "GOAL_FEEDBACK");
         goto force_return;
-      }else if(!trajectory_finished && tryMppiRefresh()){
+      }else if(!trajectory_finished && (tryMppiRefresh() || tryShorterDetour())){
         goto force_return;
       }else if(!close_to_no_replan_thresh && t_cur > replan_thresh_ && (!global_plan_)){
         changeFSMExecState(REPLAN_TRAJ, "FSM");
@@ -1024,6 +1348,11 @@ namespace remani_planner
     exec_timer_.start();
   }
 
+  void REMANIReplanFSM::mppiDetourPrefixCallback(const std_msgs::Float64MultiArray::ConstPtr &msg)
+  {
+    mppi_detour_prefix_ = mppi_detour::decode(msg->data);
+  }
+
   void REMANIReplanFSM::mppiRefreshCallback(
       const std_msgs::Float64MultiArray::ConstPtr &msg)
   {
@@ -1052,11 +1381,90 @@ namespace remani_planner
     // Waiting for the execution clock must not consume this optional event.
     if (!waitForControllerProgress(last_published_trajectory_, now))
       return false;
+    if (mppi_refresh_request_.armHold())
+    {
+      // One proactive stopped recovery per accepted goal. Only a new goal
+      // rearms it; replacing a reference at the same obstacle cannot loop.
+      if (!mppi_terminal_control_ || !enable_fail_safe_ ||
+          arm_hold_recovery_goal_ == accepted_goal_revision_ ||
+          !goalTerminalFeedbackReady() || controller_trajectory_scale_ != 0. ||
+          controller_trajectory_time_ >= last_published_trajectory_.duration - .01)
+        return false;
+      const auto reference = last_published_trajectory_.getPos(controller_trajectory_time_);
+      if (reference.size() != mm_state_pos_.size() || !reference.allFinite() ||
+          (reference.tail(manipulator_dim_) - mm_state_pos_.tail(manipulator_dim_))
+              .cwiseAbs().maxCoeff() <= mppi_arm_resume_error_)
+        return false;
+      arm_hold_recovery_goal_ = accepted_goal_revision_;
+      ROS_WARN("[FSM][ArmHoldRecovery] Persistent frozen arm avoidance; replan from measured state for goal %.9f reference %.9f.",
+               mppi_refresh_request_.goal(), mppi_refresh_request_.reference());
+      beginTransientObstacleRecovery();
+      return true;
+    }
     // One attempt per avoidance episode, even across reference replacements.
     // A failed optional refresh must not enter the ordinary 20-attempt loop.
     mppi_consumed_goal_ = mppi_refresh_request_.goal();
     mppi_consumed_episode_ = mppi_refresh_request_.episode();
     mppi_refresh_attempt_ = steady_now;
+    const bool success = runOptionalMppiReplan(false);
+    ROS_INFO("[FSM][MPPIRefresh] goal=%.9f reference=%.9f episode=%.9f success=%d elapsed_ms=%.2f",
+        mppi_consumed_goal_, mppi_refresh_request_.reference(), mppi_consumed_episode_,
+        success, (ros::SteadyTime::now()-steady_now).toSec()*1000.0);
+    return true;
+  }
+
+  bool REMANIReplanFSM::tryShorterDetour()
+  {
+    const ros::Time now = ros::Time::now();
+    if (!detour_attempts_left_ || now < detour_next_check_ ||
+        !have_target_ || have_new_target_ || !have_local_traj_ || !have_published_trajectory_ ||
+        detour_goal_revision_ != accepted_goal_revision_ ||
+        detour_reference_stamp_ != last_published_trajectory_.start_time ||
+        perception_recovery_pending_ || tracking_fault_active_ || tracking_safety_stop_active_ ||
+        tracking_recovery_pending_ || try_plan_after_emergency_ || dynamic_replan_retry_pending_ ||
+        dynamic_safety_speed_limit_active_ || dynamic_point_flow_hazard_active_ ||
+        dynamic_point_flow_input_unavailable_ || hasUnmetRequiredESDF() || !perceptionRecoveryReady())
+      return false;
+    const auto &map = planner_manager_->grid_map_;
+    detour_next_check_ = now + ros::Duration(std::max(0.4, global_plan_dynamic_clear_hold_time_));
+    const auto version = map->getESDFObservationSeq();
+    if (version <= detour_checked_esdf_ || !waitForControllerProgress(last_published_trajectory_, now) ||
+        !goalTerminalFeedbackReady() || !map->getDynamicPointSnapshot(now).valid)
+      return false;
+    detour_checked_esdf_ = version;
+    const double phase = getCurrentTrajectoryTime(last_published_trajectory_, now);
+    const double length = remainingBaseLengthToGoal(last_published_trajectory_, phase, end_pt_);
+    const double chord = (end_pt_ - mm_state_pos_).head<2>().norm();
+    if (!worthCheckingDetour(length, chord))
+      return false;
+
+    // This inexpensive full-body corridor test only admits an optimization.
+    // Publication still checks the actual timed curve and the moving splice.
+    const double delta_yaw = std::atan2(std::sin(end_yaw_ - mm_car_yaw_), std::cos(end_yaw_ - mm_car_yaw_));
+    const double arm_delta = (end_pt_ - mm_state_pos_).tail(manipulator_dim_).cwiseAbs().maxCoeff();
+    const int samples = static_cast<int>(std::ceil(std::max({chord / map->getResolution(),
+                                                             std::abs(delta_yaw) / 0.05,
+                                                             arm_delta / 0.05, 1.0})));
+    const auto &model = planner_manager_->mm_config_;
+    for (int k = 0; k <= samples; ++k) {
+      const double fraction = double(k) / samples;
+      const Eigen::VectorXd pose = mm_state_pos_ + fraction * (end_pt_ - mm_state_pos_);
+      const Eigen::Vector3d base(pose.x(), pose.y(), mm_car_yaw_ + fraction * delta_yaw);
+      int type = -1;
+      if (model->checkPlanningCollision(base, pose.tail(manipulator_dim_), false, type) ||
+          model->checkDynamicObstacleCollision(base, pose.tail(manipulator_dim_), false, type))
+        return false;
+    }
+    --detour_attempts_left_;
+    detour_next_check_ = now + ros::Duration(1.5);
+    const bool success = runOptionalMppiReplan(true);
+    ROS_INFO("[FSM][DetourRejoin] old=%.3f chord=%.3f esdf=%lu accepted=%d attempts_left=%d",
+             length, chord, static_cast<unsigned long>(version), success, detour_attempts_left_);
+    return true;
+  }
+
+  bool REMANIReplanFSM::runOptionalMppiReplan(bool shorten_detour)
+  {
     auto &global = planner_manager_->traj_container_.global_traj;
     const double old_cursor = global.glb_t_of_lc_tgt;
     const double old_previous = global.last_glb_t_of_lc_tgt;
@@ -1067,7 +1475,7 @@ namespace remani_planner
         planner_manager_->ploy_traj_opt_->getMaxWallTime(), dynamic_astar_replan_wall_time_);
     // Existing initializer and acceptance, including frozen dynamic prediction
     // and late moving-handoff rejection. This event contains no prefix initial guess.
-    const bool success = planFromLocalTraj(false, false, budget, true);
+    const bool success = planFromLocalTraj(shorten_detour, false, budget, true, shorten_detour);
     if (!success)
     {
       // callReboundReplan already restores the last published trajectory.
@@ -1078,10 +1486,7 @@ namespace remani_planner
           have_new_target_) = old_metadata;
       // Do not restore exec_state_ or any safety owner changed during acceptance.
     }
-    ROS_INFO("[FSM][MPPIRefresh] goal=%.9f reference=%.9f episode=%.9f success=%d elapsed_ms=%.2f prefix_used=0",
-        mppi_consumed_goal_, mppi_refresh_request_.reference(), mppi_consumed_episode_,
-        success, (ros::SteadyTime::now()-steady_now).toSec()*1000.0);
-    return true;
+    return success;
   }
 
   void REMANIReplanFSM::trajectoryProgressCallback(
@@ -1140,6 +1545,16 @@ namespace remani_planner
     tracking_recovery_candidate_published_ = false;
     publishSafetySpeedLimit(0.0);
     if (have_target_ && exec_state_ != EMERGENCY_STOP) {
+      if (mppi_terminal_control_)
+      {
+        // MPPI raises this after an externally blocked stop outlasts its
+        // bounded retry, not only for tracking drift. Five immediate GEN_NEW_TRAJ
+        // failures on the same blocked map must not discard the accepted goal:
+        // keep the tracking-owned stop and recover from newer maps/feedback.
+        ROS_ERROR("[FSM] MPPI withdrew the reference; retain the accepted goal and recover from fresh map/feedback.");
+        beginTransientObstacleRecovery();
+        return;
+      }
       tracking_recovery_pending_ = true;
       ROS_ERROR("[FSM] Tracker reported excessive trajectory error; abort old trajectory and replan from odometry.");
       changeFSMExecState(EMERGENCY_STOP, "TRACKING");
@@ -1534,6 +1949,8 @@ namespace remani_planner
       return;
     constexpr double time_step = 0.01;
     double t_cur = getCurrentTrajectoryTime(*info, now);
+    if (measuredFrozenTerminal(*info,now))
+      t_cur = info->duration;  // Local inspection origin; never write the controller clock.
     Eigen::VectorXd p_cur = info->getPos(t_cur);
     double t_temp = 0;
     bool occ = false;
@@ -1679,6 +2096,9 @@ namespace remani_planner
               "stop before using nominal trajectory.",
               actual_coll_type, actual_collision_distance,
               actual_base_min_distance);
+          // The stopped-state recovery uses this observation for the obstacle
+          // hold timer even when the new reference has no raw occupancy hit.
+          last_dynamic_seen_time_ = now;
           dynamic_replan_retry_pending_ = false;
           publishSafetySpeedLimit(0.0);
           changeFSMExecState(EMERGENCY_STOP, "ACTUAL_STATE");
@@ -1855,6 +2275,25 @@ namespace remani_planner
                               coll_type, dynamic_collision_path_distance, t_temp - t_cur);
           }
         }
+        // Steering hint only. Use the measured voxel, never the robot pose at
+        // predicted contact. Bind it to this reference and this immutable
+        // occupancy generation; repeated scans must not renew stale evidence.
+        if (mppi_base_obstruction_pub_ && mppi_base_obstruction_pub_.getNumSubscribers() > 0 &&
+            info->start_time > 0.0 && dynamic_observation_seq > 0) {
+          const auto &hit = live_collision_evidence.hit;
+          const bool blocked = confirmed_dynamic_collision && collision_is_dynamic &&
+              dynamic_coll_type == 0 && hit.valid && hit.center.allFinite();
+          geometry_msgs::PointStamped hint;
+          hint.header.frame_id = "world";
+          hint.header.stamp = map->getReadFusionTime();
+          hint.point.z = blocked ? info->start_time : -info->start_time;
+          if (blocked) {
+            hint.point.x = hit.center.x();
+            hint.point.y = hit.center.y();
+          }
+          if (!hint.header.stamp.isZero())
+            mppi_base_obstruction_pub_.publish(hint);
+        }
         trajectory_safety_scan_complete = true;
       }
     } else {
@@ -1962,6 +2401,17 @@ namespace remani_planner
         resetDynamicReplanEvent();
       }
 
+      // A cleared dynamic event can hand the very next publication to the
+      // ordinary warm replan branch. Key this evidence to the executing
+      // reference, so that branch also recognizes a detour it just created.
+      if (mppi_terminal_control_ && target_type_ == TARGET_TYPE::MANUAL_TARGET &&
+          collision_is_dynamic && coll_type == 0 && have_published_trajectory_)
+        mppi_obstructed_goal_ = accepted_goal_revision_;
+      if (tracked_route_recovery_ && collision_is_dynamic && have_published_trajectory_) {
+        obstructed_reference_stamp_ = info->start_time;
+        route_obstruction_seen_ = now;
+        detour_goal_revision_ = accepted_goal_revision_;
+      }
       if (collision_is_dynamic && dynamic_event_first_detected_steady_.isZero())
         dynamic_event_first_detected_steady_ = ros::SteadyTime::now();
 
@@ -2285,8 +2735,8 @@ namespace remani_planner
     GridMap::ReadScope map_read(*planner_manager_->grid_map_);
     if (!planner_manager_->grid_map_->mapReadyForPlanning()){
       ROS_WARN_THROTTLE(1.0,
-                        "[FSM] Goal ignored because the static global-map ESDF is not ready yet. "
-                        "Please resend the goal after the readiness message.");
+                        "[FSM] Goal ignored: the planning ESDF or required sensor input is not ready. "
+                        "Please resend after the planner enters WAIT_TARGET.");
       return;
     }
 
@@ -2511,6 +2961,7 @@ namespace remani_planner
 
     const double body_vx = msg->twist.twist.linear.x;
     const double body_vy = msg->twist.twist.linear.y;
+    measured_base_speed_ = std::hypot(body_vx, body_vy);
     mm_state_vel_(0) = cos(mm_car_yaw_) * body_vx - sin(mm_car_yaw_) * body_vy;
     mm_state_vel_(1) = sin(mm_car_yaw_) * body_vx + cos(mm_car_yaw_) * body_vy;
     if(mm_state_vel_.head(2).norm() < mobile_base_non_singul_vel_){
@@ -2631,7 +3082,7 @@ namespace remani_planner
   }
 
   void REMANIReplanFSM::sendPolyTrajROSMsg(
-      std::uint64_t validation_seq, std::uint64_t prediction_validation_seq){
+      std::uint64_t validation_seq, std::uint64_t prediction_validation_seq, bool watch_detour){
     auto data = &planner_manager_->traj_container_.singul_traj_data;
     
     for(unsigned int i = 0; i < data->singul_traj.size(); ++i){
@@ -2655,8 +3106,19 @@ namespace remani_planner
     }
     if (!data->singul_traj.empty())
     {
+      // Failed repairs belong to the route they evaluated. Only a fully
+      // published, nonempty replacement opens a new local repair budget.
+      replan_fail_time_ = 0;
+      last_published_goal_revision_ = accepted_goal_revision_;
+      local_segment_continuation_goal_ = 0;
       goal_feedback_recheck_pending_ = false;
       goal_yaw_alignment_start_time_ = ros::Time(0);
+    }
+    if (!terminal_repair_candidate_ && planner_manager_->ploy_traj_opt_->usedTimeoutIterate())
+      ROS_INFO("[FSM] Published validated timeout iterate, reference=%.9f.", data->start_time);
+    if (terminal_repair_candidate_) {
+      ROS_INFO("[FSM] Published checked single-gear terminal approach.");
+      terminal_repair_candidate_ = false;
     }
     have_local_traj_ = true;
     last_published_trajectory_ = *data;
@@ -2664,6 +3126,24 @@ namespace remani_planner
     if (global_plan_)
       last_published_dynamic_validation_seq_ = validation_seq;
     last_published_point_flow_validation_seq_ = prediction_validation_seq;
+
+    // Arm only after actual delivery, including a stopped recovery whose
+    // candidate was staged, re-timed and validated on a later callback.
+    detour_attempts_left_ = 0;
+    if (watch_detour && tracked_route_recovery_ && mppi_terminal_control_ && global_plan_ &&
+        dynamic_point_flow_active_mode_ && target_type_ == TARGET_TYPE::MANUAL_TARGET &&
+        !data->singul_traj.empty()) {
+      const double chord = (data->getPos(0.0) - end_pt_).head<2>().norm();
+      if (!sameWholeBodyEndpoint(*data, end_pt_, end_yaw_) ||
+          worthCheckingDetour(remainingBaseLengthToGoal(*data, 0.0, end_pt_), chord)) {
+        detour_reference_stamp_ = data->start_time;
+        detour_goal_revision_ = accepted_goal_revision_;
+        detour_checked_esdf_ = planner_manager_->grid_map_->getESDFObservationSeq();
+        detour_next_check_ = ros::Time::now() + ros::Duration(std::max(0.4, global_plan_dynamic_clear_hold_time_));
+        detour_attempts_left_ = 3;
+        ROS_INFO("[FSM][DetourRejoin] Watching dynamic repair reference=%.9f.", data->start_time);
+      }
+    }
   }
 
   bool REMANIReplanFSM::isRearDistantGoal() const
@@ -2705,10 +3185,29 @@ namespace remani_planner
     return false;
   }
 
+  bool REMANIReplanFSM::hasMppiObstacleHandoff() const
+  {
+    return mppi_terminal_control_ && have_target_ && have_local_traj_ && have_published_trajectory_ &&
+        target_type_ == TARGET_TYPE::MANUAL_TARGET && accepted_goal_revision_ != 0 &&
+        mppi_obstructed_goal_ == accepted_goal_revision_;
+  }
+
+  bool REMANIReplanFSM::measuredPauseOnReference(const SingulTrajData &executing) const
+  {
+    double phase, scale;
+    return have_published_trajectory_ && have_local_traj_ && have_target_ &&
+        std::abs(last_published_trajectory_.start_time - executing.start_time) < 1e-3 &&
+        last_published_trajectory_.traj_id == executing.traj_id &&
+        !tracking_fault_active_ && !tracking_safety_stop_active_ && !perception_recovery_pending_ &&
+        perceptionRecoveryReady() && currentTrajectoryPhase(executing, ros::Time::now(), phase, scale) &&
+        moving_handoff::measuredPause(scale, measured_base_speed_, mm_car_yaw_rate_,
+                                      mm_state_vel_.tail(manipulator_dim_).cwiseAbs().maxCoeff());
+  }
+
   bool REMANIReplanFSM::planFromLocalTraj(bool flag_use_poly_init,
                                           bool allow_random_retry,
                                           double optimization_wall_time,
-                                          bool dynamic_repair){
+                                          bool dynamic_repair, bool shorten_detour){
     drainFeedbackCallbacks();
     SingulTrajData *info = &planner_manager_->traj_container_.singul_traj_data;
     const bool guarded_dynamic_stop_handoff =
@@ -2716,10 +3215,25 @@ namespace remani_planner
         std::isfinite(current_safety_speed_limit_) &&
         current_safety_speed_limit_ <= 1e-3;
     MovingHandoff moving;
+    boost::optional<double> paused_phase;
+    const bool ordinary_obstacle_repair = !dynamic_repair && hasMppiObstacleHandoff();
+    if (ordinary_obstacle_repair)
+      flag_use_poly_init = true;  // Build the first knot at the captured handoff state.
+    const bool observed_dynamic_pause = dynamic_repair && flag_use_poly_init && dynamic_safety_speed_limit_active_;
+    if (mppi_terminal_control_ && (ordinary_obstacle_repair || observed_dynamic_pause) &&
+        !shorten_detour && !guarded_dynamic_stop_handoff &&
+        measuredPauseOnReference(*info))
+    {
+      paused_phase = controller_trajectory_time_;
+      flag_use_poly_init = true;
+    }
     const bool moving_mppi_handoff = moving_handoff::enabled(
-        mppi_terminal_control_, dynamic_repair, have_local_traj_,
-        guarded_dynamic_stop_handoff || perception_recovery_pending_);
-    if (guarded_dynamic_stop_handoff)
+        mppi_terminal_control_, dynamic_repair || ordinary_obstacle_repair, have_local_traj_,
+        guarded_dynamic_stop_handoff || perception_recovery_pending_ || paused_phase);
+    if (shorten_detour && !moving_mppi_handoff)
+      return false;
+    moving.shorten_detour = shorten_detour;
+    if (guarded_dynamic_stop_handoff || paused_phase)
     {
       // A genuine dynamic-safety zero-speed guard (emergency TTC or raw
       // braking distance) freezes controller progress. Anchor the repair at
@@ -2731,7 +3245,10 @@ namespace remani_planner
       start_jer_.setZero();
       start_yaw_ = mm_car_yaw_;
       start_singul_ = mm_car_singul_;
-      ROS_INFO("[FSM] Dynamic-safety replan handoff anchored at the measured stopped state.");
+      if (paused_phase)
+        ROS_INFO("[FSM] Frozen reference and measured whole-body rest: plan a repair from feedback while MPPI retains the old reference.");
+      else
+        ROS_INFO("[FSM] Dynamic-safety replan handoff anchored at the measured stopped state.");
     }
     else
     {
@@ -2741,7 +3258,7 @@ namespace remani_planner
     const double t_now = getCurrentTrajectoryTime(*info, now);
     const double current_time_scale =
         getCurrentTrajectoryScale(*info, now);
-    const double handoff_time = dynamic_repair ?
+    const double handoff_time = (dynamic_repair || ordinary_obstacle_repair) ?
         dynamic_replan_handoff_time_ : replan_trajectory_time_;
     const double expected_progress = handoff_time * current_time_scale;
     const double t_cur = std::min(info->duration, t_now + expected_progress);
@@ -2798,8 +3315,17 @@ namespace remani_planner
 
     if (position_error.norm() > replan_feedback_position_threshold_ ||
         fabs(yaw_error) > replan_feedback_yaw_threshold_) {
-      start_pos_.head(2) += position_error;
-      start_yaw_ = atan2(sin(start_yaw_ + yaw_error), cos(start_yaw_ + yaw_error));
+      if (moving_mppi_handoff) {
+        moving.base_alignment.emplace(expected_now.head<2>(), mm_state_pos_.head<2>(),
+                                      yaw_error, mm_car_yaw_);
+        const auto &alignment = *moving.base_alignment;
+        alignment.applyBoundary(start_pos_, start_vel_, start_acc_, start_jer_);
+        start_yaw_ = alignment.heading(info->getVel(t_cur).head<2>(), start_singul_,
+                                       mobile_base_non_singul_vel_);
+      } else {
+        start_pos_.head(2) += position_error;
+        start_yaw_ = atan2(sin(start_yaw_ + yaw_error), cos(start_yaw_ + yaw_error));
+      }
       ROS_WARN("[FSM] Replan handoff feedback: pos_error=%.3f m, yaw_error=%.3f rad, predicted_start=(%.3f, %.3f)",
                position_error.norm(), yaw_error, start_pos_(0), start_pos_(1));
     }
@@ -2816,10 +3342,12 @@ namespace remani_planner
     {
       // Match the residual actually used to construct the candidate boundary;
       // do not silently replace it with a different measured-state forecast.
-      moving.position_offset = start_pos_ - info->getPos(t_cur);
-      const double old_yaw = info->getCarAngle(t_cur);
-      moving.yaw_offset = std::atan2(std::sin(start_yaw_ - old_yaw),
-                                    std::cos(start_yaw_ - old_yaw));
+      moving.arm_offset = (start_pos_ - info->getPos(t_cur)).tail(manipulator_dim_);
+      if (!moving.base_alignment) {
+        const double old_yaw = info->getCarAngle(t_cur);
+        moving.uncorrected_yaw_offset = std::atan2(std::sin(start_yaw_ - old_yaw),
+                                                   std::cos(start_yaw_ - old_yaw));
+      }
     }
     }
 
@@ -2827,7 +3355,9 @@ namespace remani_planner
         planner_manager_->ploy_traj_opt_->getMaxWallTime();
     const double original_astar_search_time =
         planner_manager_->ploy_traj_opt_->getAstarMaxSearchTime();
-    if (optimization_wall_time > 0.0)
+    // Repairs anchored to the measured stationary pose have no moving
+    // activation deadline. Use the ordinary bounded optimizer budget there.
+    if (optimization_wall_time > 0.0 && !paused_phase)
       planner_manager_->ploy_traj_opt_->setMaxWallTime(
           optimization_wall_time);
     if (dynamic_repair && flag_use_poly_init)
@@ -2871,11 +3401,11 @@ namespace remani_planner
     const ros::WallTime repair_start = ros::WallTime::now();
     bool success = callReboundReplan(
         flag_use_poly_init, false, dynamic_repair,
-        moving_mppi_handoff ? &moving : nullptr);
+        moving_mppi_handoff ? &moving : nullptr, paused_phase);
     if (!success && allow_random_retry){
       for (int i = 0; i < 1; i++){
         success = callReboundReplan(true, true, dynamic_repair,
-                                  moving_mppi_handoff ? &moving : nullptr);
+                                  moving_mppi_handoff ? &moving : nullptr, paused_phase);
         if (success)
           break;
       }
@@ -3387,7 +3917,8 @@ namespace remani_planner
   bool REMANIReplanFSM::callReboundReplan(bool flag_use_poly_init,
                                            bool flag_randomPolyTraj,
                                            bool dynamic_repair,
-                                           const MovingHandoff *handoff){
+                                           const MovingHandoff *handoff,
+                                           boost::optional<double> paused_phase){
     if (perception_recovery_pending_ &&
         !planner_manager_->grid_map_->mapReadyForPlanning())
       return false;
@@ -3424,17 +3955,21 @@ namespace remani_planner
     // fails, the A* topology fallback gets a genuinely local target projected
     // from the robot's current progress instead of optimizing the remaining
     // global route (global_plan historically changes its horizon to 1000 m).
+    const bool shorten_detour = handoff && handoff->shorten_detour;
     const bool use_dynamic_local_target =
-        dynamic_repair && dynamic_local_replan_enable_ && flag_use_poly_init;
+        !shorten_detour && dynamic_repair && dynamic_local_replan_enable_ && flag_use_poly_init;
     const double target_horizon = use_dynamic_local_target ?
         dynamic_replan_horizon_ : planning_horizen_;
     if (!planner_manager_->getLocalTarget(
             target_horizon, start_pos_, start_yaw_, end_pt_, end_yaw_,
             local_target_pt_, local_target_vel_, local_target_acc_,
             reach_horizon,
-            /*project_from_current=*/use_dynamic_local_target))
+            /*project_from_current=*/use_dynamic_local_target,
+            /*final_goal_only=*/shorten_detour))
       return finish_failed_planning_attempt();
-    if (use_dynamic_local_target && dynamic_replan_hold_arm_)
+    // Hold the arm at an intermediate repair target. When getLocalTarget has
+    // accepted the full global endpoint, keep its collision-checked arm pose.
+    if (use_dynamic_local_target && reach_horizon && dynamic_replan_hold_arm_)
     {
       local_target_pt_.segment(mobile_base_dim_, manipulator_dim_) =
           start_pos_.segment(mobile_base_dim_, manipulator_dim_);
@@ -3457,12 +3992,12 @@ namespace remani_planner
     double desired_start_yaw;
     double desired_start_time;
     const bool guarded_dynamic_stop_handoff =
-        perception_recovery_pending_ ||
+        paused_phase || perception_recovery_pending_ ||
         (dynamic_safety_speed_limit_active_ &&
          std::isfinite(current_safety_speed_limit_) &&
          current_safety_speed_limit_ <= 1e-3);
     const bool moving_mppi_handoff = handoff != nullptr &&
-        moving_handoff::enabled(mppi_terminal_control_, dynamic_repair,
+        moving_handoff::enabled(mppi_terminal_control_, dynamic_repair || hasMppiObstacleHandoff(),
                                 have_local_traj_, guarded_dynamic_stop_handoff);
     if (handoff != nullptr &&
         (!moving_mppi_handoff || !preserve_executing_trajectory ||
@@ -3507,14 +4042,72 @@ namespace remani_planner
       desired_start_singul = start_singul_;
     }
     // std::cout << "desired_start_singul: " << desired_start_singul << std::endl;
-    double init_time, opt_time;
+    double init_time = 0., opt_time = 0.;
+    bool plan_detour_prefix = paused_phase && dynamic_repair && dynamic_event_replan_attempts_ >= 2 &&
+        target_type_ == TARGET_TYPE::MANUAL_TARGET;
+    // A fast-layer withdrawal can race a slow repair. The stopped recovery
+    // then owns the goal and zero-speed guard; it can use the same A* side
+    // waypoint if that tracked obstacle is still in the current input.
+    const bool reconnect_from_side = local_segment_continuation_goal_ != 0 &&
+        local_segment_continuation_goal_ == accepted_goal_revision_ && !have_local_traj_;
+    const bool stopped_recovery = perception_recovery_pending_ && transient_obstacle_recovery_;
+    if (stopped_recovery || reconnect_from_side || paused_phase)
+      drainFeedbackCallbacks();
+    const bool measured_recovery = (stopped_recovery || reconnect_from_side) &&
+        perceptionRecoveryReady() && moving_handoff::measuredPause(
+            0.0, measured_base_speed_, mm_car_yaw_rate_,
+            mm_state_vel_.tail(manipulator_dim_).cwiseAbs().maxCoeff());
+    // After a withdrawal keep only the last publication's goal identity. The
+    // stopped branch constructs an entirely new candidate from measured pose.
+    const bool withdrawn_at_rest = measured_recovery && stopped_recovery &&
+        !have_local_traj_ && !have_published_trajectory_;
+    const bool stopped_on_final = mppi_terminal_control_ && target_type_ == TARGET_TYPE::MANUAL_TARGET &&
+        ((paused_phase && have_local_traj_ && have_published_trajectory_) || withdrawn_at_rest) &&
+        !reach_horizon && samePublishedGoal(accepted_goal_revision_, last_published_goal_revision_,
+                                           last_published_trajectory_, end_pt_, end_yaw_) &&
+        (desired_start_pt - end_pt_).head<2>().norm() <= 0.85;
+    plan_detour_prefix = plan_detour_prefix || stopped_on_final;
+    if (mppi_terminal_control_ && target_type_ == TARGET_TYPE::MANUAL_TARGET && measured_recovery)
+    {
+      const auto snapshot = planner_manager_->grid_map_->getDynamicPointSnapshot(ros::Time::now());
+      plan_detour_prefix = stopped_on_final || (snapshot.valid && !snapshot.points.empty());
+    }
     
-    bool plan_success = planner_manager_->reboundReplan(
+    mppi_detour::Prefix hint;
+    if (moving_mppi_handoff && !shorten_detour && !plan_detour_prefix && !flag_randomPolyTraj &&
+        (std::abs(guided_goal_-mppi_goal_stamp_) >= 1e-6 ||
+         std::abs(guided_reference_-handoff->executing.start_time) >= 1e-6) &&
+        mppi_detour_prefix_.matches(ros::Time::now().toSec(), desired_start_time, mppi_goal_stamp_,
+                                    handoff->executing.start_time))
+      std::swap(hint, mppi_detour_prefix_);  // Consume once, including on a rejected solve.
+    bool prefix_used = false;
+    terminal_repair_candidate_ = stopped_on_final && (withdrawn_at_rest || paused_phase) &&
+        (!paused_phase || (desired_start_pt-end_pt_).head<2>().norm()>.05) &&
+        buildStoppedTerminalRepair();
+    bool plan_success = terminal_repair_candidate_ || planner_manager_->reboundReplan(
         desired_start_pt, desired_start_vel, desired_start_acc,desired_start_jerk, desired_start_yaw, desired_start_singul, gripper_state_,
         desired_start_time, local_target_pt_, local_target_vel_, local_target_acc_, local_target_yaw, local_target_gripper,
         (have_new_target_ || flag_use_poly_init),
         flag_randomPolyTraj, have_local_traj_, init_time, opt_time,
-        /*wait_for_start=*/!moving_mppi_handoff);
+        /*wait_for_start=*/!moving_mppi_handoff, plan_detour_prefix, reconnect_from_side, stopped_on_final,
+        hint.points.empty() ? nullptr : &hint, &prefix_used);
+    if (!plan_success && moving_mppi_handoff && !shorten_detour &&
+        planner_manager_->startGearConflict()) {
+      drainFeedbackCallbacks();
+      double phase, scale;
+      if (perceptionRecoveryReady() && currentTrajectoryPhase(executing_trajectory,ros::Time::now(),phase,scale) &&
+          measured_recovery::retryGearFromFeedback(measured_base_speed_, (mm_state_pos_.head<2>()-
+           executing_trajectory.getPos(phase).head<2>()).norm(), replan_feedback_position_threshold_) &&
+          gear_conflicts_.stalled(accepted_goal_revision_,executing_trajectory.start_time,ros::Time::now().toSec(),
+                                 mm_state_pos_.head<2>(),mm_car_yaw_)) {
+        gear_conflict_goal_ = accepted_goal_revision_;
+        gear_conflict_reference_ = executing_trajectory.start_time;
+      }
+    }
+    if (prefix_used) {
+      guided_goal_ = hint.goal;
+      guided_reference_ = hint.reference;
+    }
     // Solve-time traffic is already queued on the three-feedback inbox. Adopt
     // it before acceptance; it never changes an unpublished candidate/goal.
     drainFeedbackCallbacks();
@@ -3529,7 +4122,12 @@ namespace remani_planner
     }
     have_new_target_ = false;
 
+    const bool stalled_pause = paused_phase && partial_stalls_.stalled(accepted_goal_revision_,
+        executing_trajectory.start_time,ros::Time::now().toSec(),mm_state_pos_.head<2>(),mm_car_yaw_);
     if (plan_success){
+      // Feedback can reach the final pose during a synchronous solve.
+      if (preserve_executing_trajectory && measuredFrozenTerminal(executing_trajectory, ros::Time::now()))
+        return finish_failed_planning_attempt();
       // A* and optimization used one immutable generation. Revalidate the
       // candidate on the newest complete publication, including live occupancy;
       // a successful solve never grants authority to its old map snapshot.
@@ -3537,15 +4135,41 @@ namespace remani_planner
       std::uint64_t prediction_validation_seq = 0;
       SingulTrajData &candidate =
           planner_manager_->traj_container_.singul_traj_data;
+      // A timed-out fit to an intermediate flank waypoint has no verified
+      // continuation to the real goal. Keep the available final reference
+      // while MPPI can still make progress. A confirmed standstill permits
+      // a validated waypoint on the same flank under the normal splice gates.
+      if (paused_phase && planner_manager_->ploy_traj_opt_->usedTimeoutIterate() &&
+          samePublishedGoal(accepted_goal_revision_, last_published_goal_revision_,
+                            executing_trajectory, end_pt_, end_yaw_) &&
+          !sameWholeBodyEndpoint(candidate, end_pt_, end_yaw_)) {
+        const Eigen::Vector2d old=executing_trajectory.getPos(*paused_phase).head<2>();
+        const Eigen::Vector2d forward=end_pt_.head<2>()-old;
+        if (!stalled_pause || forward.norm()<1e-6 || candidate.singul_traj.empty())
+          return finish_failed_planning_attempt();
+        const Eigen::Vector2d side(-forward.y()/forward.norm(),forward.x()/forward.norm());
+        const double occupied_side=(mm_state_pos_.head<2>()-old).dot(side);
+        const double proposed_side=(candidate.getPos(candidate.duration).head<2>()-old).dot(side);
+        if (std::abs(occupied_side)>.10 && proposed_side*std::copysign(1.,occupied_side)<-.10)
+          return finish_failed_planning_attempt();
+      }
+      if (paused_phase && candidate.singul_traj.empty())
+        return finish_failed_planning_attempt();
       if (guarded_dynamic_stop_handoff && !candidate.singul_traj.empty())
       {
         // Optimization is synchronous. A start stamp captured before it ran
         // may already be hundreds of milliseconds old at publication, while
-        // the guarded robot has stayed at trajectory t=0. Rebase only the
-        // wall-clock metadata; the measured-state polynomial is unchanged.
-        rebaseStoppedTrajectory(candidate, ros::Time::now());
+        // a stopped robot has stayed at trajectory t=0. For an observed
+        // pause rather than a zero-speed guard, verify this just before send.
+        // The full live map and prediction pass took 90–100 ms on the
+        // vehicle host. Reserve time for that pass and for delivery of a
+        // still-future reference. Recheck the same timestamp, measured
+        // standstill and pose immediately before publication.
+        const ros::Time stopped_start = ros::Time::now() +
+            ros::Duration(paused_phase ? moving_handoff::paused_validation_lead : 0.0);
+        rebaseStoppedTrajectory(candidate, stopped_start);
       }
-      else if (dynamic_repair && !candidate.singul_traj.empty())
+      else if ((dynamic_repair || moving_mppi_handoff) && !candidate.singul_traj.empty())
       {
         // A moving repair is constructed from a predicted future state. Never
         // publish it after that splice time has already passed; the topology
@@ -3565,6 +4189,14 @@ namespace remani_planner
           return finish_failed_planning_attempt();
         }
       }
+      if (shorten_detour) {
+        const double old_phase = handoff->timing.phaseAt(handoff->timing.activation);
+        const double old_length = remainingBaseLengthToGoal(handoff->executing, old_phase, end_pt_);
+        const double new_length = remainingBaseLengthToGoal(candidate, 0.0, end_pt_);
+        if (!sameWholeBodyEndpoint(candidate, end_pt_, end_yaw_) ||
+            !(new_length + std::max(0.12, 0.08 * old_length) < old_length))
+          return finish_failed_planning_attempt();
+      }
       std::uint64_t validation_seq = 0;
       if (!validateTrajectoryForPublication(candidate, validation_seq,
                                             prediction_validation_seq, handoff))
@@ -3576,6 +4208,8 @@ namespace remani_planner
       {
         // Optimization runs on the callback thread. Yield once so current
         // source-stamped feedback can be processed before final acceptance.
+        if (plan_detour_prefix)
+          local_target_pt_ = candidate.getPos(candidate.duration);
         perception_recovery_candidate_ready_ = true;
         return true;
       }
@@ -3593,8 +4227,48 @@ namespace remani_planner
         ROS_WARN("[FSM] Moving MPPI handoff expired during publication validation; retain the old reference.");
         return finish_failed_planning_attempt();
       }
-      sendPolyTrajROSMsg(validation_seq, prediction_validation_seq);
-
+      if (paused_phase)
+      {
+        // A positive cap still permits the fast layer to move during this
+        // solve. Reject stale stationary assumptions instead of stopping it.
+        drainFeedbackCallbacks();
+        const double yaw_drift = std::remainder(mm_car_yaw_ - start_yaw_, 2.0 * M_PI);
+        const Eigen::VectorXd initial = candidate.getPos(0.0);
+        const double activation_lead = (candidate.start_time_ros - ros::Time::now()).toSec();
+        const bool paused = measuredPauseOnReference(executing_trajectory);
+        const bool valid_start = initial.size() == traj_dim_ && initial.allFinite();
+        const double phase_drift = std::abs(controller_trajectory_time_ - *paused_phase);
+        const double base_drift = valid_start ? (initial.head(2) - mm_state_pos_.head(2)).norm() :
+            std::numeric_limits<double>::infinity();
+        const double arm_drift = valid_start ?
+            (initial.tail(manipulator_dim_) - mm_state_pos_.tail(manipulator_dim_)).cwiseAbs().maxCoeff() :
+            std::numeric_limits<double>::infinity();
+        if (!paused || !valid_start || phase_drift > 1e-3 ||
+            base_drift > std::min(0.02, replan_feedback_position_threshold_) ||
+            std::abs(yaw_drift) > std::min(0.05, replan_feedback_yaw_threshold_) ||
+            arm_drift > std::min(0.05, replan_feedback_arm_threshold_) ||
+            !moving_handoff::canPublishPaused(activation_lead))
+        {
+          ROS_WARN("[FSM] Retain old reference after measured-stop check: paused=%d phase_drift=%.4fs "
+                   "base_drift=%.4fm yaw_drift=%.4frad arm_drift=%.4frad activation_lead=%.4fs.",
+                   paused, phase_drift, base_drift, yaw_drift, arm_drift, activation_lead);
+          return finish_failed_planning_attempt();
+        }
+        ROS_INFO("[FSM] Publishing revalidated measured-stop repair on the still-frozen reference.");
+      }
+      const bool replaced_obstructed_reference = preserve_executing_trajectory &&
+          obstructed_reference_stamp_ == executing_trajectory.start_time &&
+          !route_obstruction_seen_.isZero() && (ros::Time::now() - route_obstruction_seen_).toSec() <= 3.0 &&
+          detour_goal_revision_ == accepted_goal_revision_;
+      sendPolyTrajROSMsg(validation_seq, prediction_validation_seq, !shorten_detour &&
+                         (replaced_obstructed_reference || dynamic_repair || plan_detour_prefix));
+      if (prefix_used)
+        ROS_INFO("[MPPIDetourPrefix] published goal=%.9f source_ref=%.9f new_ref=%.9f hint=%.9f",
+                 hint.goal, hint.reference, candidate.start_time, hint.stamp);
+      // EXEC_TRAJ compares this local endpoint to the accepted global goal
+      // and starts the next segment when the first side leg finishes.
+      if (plan_detour_prefix)
+        local_target_pt_ = candidate.getPos(candidate.duration);
       // vis local traj
       int i_end = floor(planner_manager_->traj_container_.singul_traj_data.duration / 0.02);
       std::vector<Eigen::Vector2d> local_path_list;
@@ -3617,9 +4291,8 @@ namespace remani_planner
       const plan_env::DynamicPointSnapshot *snapshot, int &coll_type) const
   {
     if (handoff.executing.singul_traj.empty() ||
-        handoff.position_offset.size() != mobile_base_dim_ + manipulator_dim_ ||
-        !handoff.position_offset.allFinite() ||
-        !std::isfinite(handoff.yaw_offset))
+        handoff.arm_offset.size() != manipulator_dim_ || !handoff.arm_offset.allFinite() ||
+        !std::isfinite(handoff.uncorrected_yaw_offset))
       return false;
 
     const double step = std::max(0.01, std::min(
@@ -3631,12 +4304,18 @@ namespace remani_planner
     // measured-state collision acceptance on every actual command.
     return moving_handoff::checkBridge(handoff.timing, now.toSec(), step,
         [&](double phase, double wall_time) {
-          const Eigen::VectorXd pos =
-              handoff.executing.getPos(phase) + handoff.position_offset;
-          const double old_yaw = handoff.executing.getCarAngle(phase);
-          const double yaw = std::atan2(
-              std::sin(old_yaw + handoff.yaw_offset),
-              std::cos(old_yaw + handoff.yaw_offset));
+          Eigen::VectorXd pos = handoff.executing.getPos(phase);
+          pos.tail(manipulator_dim_) += handoff.arm_offset;
+          double yaw;
+          if (handoff.base_alignment) {
+            const auto &alignment = *handoff.base_alignment;
+            pos.head<2>() = alignment.position(pos.head<2>());
+            yaw = alignment.heading(handoff.executing.getVel(phase).head<2>(),
+                                    handoff.executing.getSingul(phase), mobile_base_non_singul_vel_);
+          } else {
+            const double angle = handoff.executing.getCarAngle(phase) + handoff.uncorrected_yaw_offset;
+            yaw = std::atan2(std::sin(angle), std::cos(angle));
+          }
           if (!pos.allFinite() || !std::isfinite(yaw))
             return false;
           const Eigen::Vector3d base(pos(0), pos(1), yaw);
@@ -3666,6 +4345,8 @@ namespace remani_planner
     int coll_type = -1;
     if (perception_recovery_pending_ &&
         !planner_manager_->grid_map_->mapReadyForPlanning())
+      return false;
+    if (terminal_repair_candidate_ && !terminalAnchorClear(candidate))
       return false;
     if (global_plan_ && !validateStaticTrajectory(candidate, coll_type)){
       ROS_WARN("[FSM] Rejecting replan candidate: static or swept point-flow planning collision type=%d remains after optimization.", coll_type);

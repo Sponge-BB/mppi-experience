@@ -99,6 +99,8 @@ namespace remani_planner
                                                     std::vector<Eigen::MatrixXd> &optWps_container, 
                                                     std::vector<Eigen::VectorXd> &optT_container,
                                                     std::vector<Eigen::VectorXd> &optEECps_container){
+    last_accepted_x_.resize(0);
+    used_timeout_iterate_ = false;
     traj_num_ = initInnerPts_container.size();
     iniState_container_ = iniState_container;
     finState_container_ = finState_container;
@@ -236,14 +238,27 @@ namespace remani_planner
     }else{
       ROS_INFO("The optimization result is : %s", lbfgs::lbfgs_strerror(result));      
     }
-    if(force_stop_type_ == STOP_FOR_TIMEOUT){
-      ROS_WARN("[Optimizer] Stop after %.2f s wall-time budget.",
-               max_wall_time_);
+    if (force_stop_type_ == STOP_FOR_ERROR || result == lbfgs::LBFGSERR_INVALID_FUNCVAL)
+      return false;
+    const bool timed_out = force_stop_type_ == STOP_FOR_TIMEOUT;
+    if (timed_out && !last_accepted_x_.size()) {
+      ROS_WARN("[Optimizer] Timeout before the first accepted iteration.");
       return false;
     }
-    if(force_stop_type_ == STOP_FOR_ERROR){
-      ROS_ERROR("[Optimizer] Reject trajectory after a non-finite cost or gradient.");
+    const bool failed_search = result == lbfgs::LBFGSERR_MAXIMUMLINESEARCH ||
+        result == lbfgs::LBFGSERR_WIDTHTOOSMALL || result == lbfgs::LBFGSERR_MINIMUMSTEP ||
+        result == lbfgs::LBFGSERR_MAXIMUMSTEP || result == lbfgs::LBFGSERR_INCREASEGRADIENT;
+    if (!timed_out && result < 0 && !failed_search && result != lbfgs::LBFGSERR_MAXIMUMITERATION)
       return false;
+    if (timed_out || failed_search) {
+      // lbfgs restores x on line-search failure, but trial evaluations also
+      // mutate the MINCO coefficients and control points. Rebuild both from
+      // one accepted vector; this is one evaluation, not another search.
+      const Eigen::VectorXd &accepted = timed_out ? last_accepted_x_ : x;
+      Eigen::VectorXd gradient(accepted.size());
+      const double cost = evaluateVariables(this, accepted, gradient);
+      if (force_stop_type_ == STOP_FOR_ERROR || !std::isfinite(cost) || !gradient.allFinite())
+        return false;
     }
 
     // test collision
@@ -254,10 +269,19 @@ namespace remani_planner
       singul_traj_data.addSingulTraj(SnapOpt_container_[i].getTraj(singul_container[i]), traj_start_time);
       traj_start_time = singul_traj_data.singul_traj.back().end_time;
     }
+    if (!std::isfinite(singul_traj_data.duration) || singul_traj_data.duration <= 0. ||
+        ((timed_out || failed_search) &&
+         singul_traj_data.duration > std::max(60.,4.*initT.sum()))) {
+      ROS_WARN("[Optimizer] Discard divergent recovered segment duration.");
+      return false;
+    }
     bool good_traj = true;
     good_traj = IsTrajSafe(singul_traj_data);
-    if(result == lbfgs::LBFGSERR_INVALID_FUNCVAL){
+    if (timed_out && !good_traj)
       return false;
+    if (timed_out) {
+      used_timeout_iterate_ = true;
+      ROS_INFO("[Optimizer] Timeout accepted iterate passed IsTrajSafe.");
     }
 
     optCps_container.clear();
@@ -542,12 +566,19 @@ namespace remani_planner
                                        Eigen::VectorXd &g)
   {
     PolyTrajOptimizer *opt = reinterpret_cast<PolyTrajOptimizer *>(instance);
-    if((ros::WallTime::now() - opt->optimization_start_wall_time_).toSec() >=
-       opt->max_wall_time_){
+    if (opt->force_stop_type_ == DONT_STOP &&
+        (ros::WallTime::now()-opt->optimization_start_wall_time_).toSec() >= opt->max_wall_time_)
       opt->force_stop_type_ = STOP_FOR_TIMEOUT;
+    if (opt->force_stop_type_ != DONT_STOP) {
       g.setZero();
       return 1.0e100;
     }
+    return evaluateVariables(instance, x, g);
+  }
+
+  double PolyTrajOptimizer::evaluateVariables(void *instance, const Eigen::VectorXd &x, Eigen::VectorXd &g)
+  {
+    auto *opt = static_cast<PolyTrajOptimizer *>(instance);
     double total_smoo_cost = 0, total_time_cost = 0;
     Eigen::VectorXd obs_feas_costs(6), total_obs_feas_costs(6); // car-obs mani-obs mm-mm car_feasible mani_feasible quratic_variance
     obs_feas_costs.setZero();
@@ -686,6 +717,13 @@ namespace remani_planner
                                     const int ls)
   {
     PolyTrajOptimizer *opt = reinterpret_cast<PolyTrajOptimizer *>(func_data);
+    if (opt->force_stop_type_ != DONT_STOP)
+      return 1;
+    if (!x.allFinite() || !g.allFinite() || !std::isfinite(fx)) {
+      opt->force_stop_type_ = STOP_FOR_ERROR;
+      return 1;
+    }
+    opt->last_accepted_x_ = x;
     if((ros::WallTime::now() - opt->optimization_start_wall_time_).toSec() >=
        opt->max_wall_time_)
       opt->force_stop_type_ = STOP_FOR_TIMEOUT;
@@ -1372,7 +1410,7 @@ namespace remani_planner
                                                               simple_path_container, yaw_list_container, 
                                                               singul_container, t_list_container);
   
-    if(status == KinoAstar::NO_PATH || status == KinoAstar::START_COLLISION || status == KinoAstar::GOAL_COLLISION){
+    if(status == KinoAstar::START_GEAR_CONFLICT || status == KinoAstar::NO_PATH || status == KinoAstar::START_COLLISION || status == KinoAstar::GOAL_COLLISION){
       return status;
     }
     Eigen::MatrixXd innerPts;

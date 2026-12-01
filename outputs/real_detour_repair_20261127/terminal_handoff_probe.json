@@ -1,0 +1,56 @@
+{
+  "version": "20261127-124223-detour-diagonal-rejoin",
+  "adapter_sha256": "037c5e404b9962518e927feacc962e627f4508d59e25c70c8b9ed42be1284d61",
+  "trial": "outputs/real_detour_repair_20261127/delivery_center_1",
+  "real_hardware": false,
+  "source_sha256": {
+    "planning.bag": "8e0db329b7a2734a6c731949abc032066f1f6119d3c4865477f4487771af6f71",
+    "control_events.jsonl": "b6b16a447c1c16ce37370f5a2007f781a8f1ed60578dc621a210c03515c1f2f7",
+    "runtime_vehicle_params.json": "a8a2662c0c1415cd9945e0471f3b2c80f4b1d77343a8127e3646d6d928279d41"
+  },
+  "goal_xy_m": [
+    3.0,
+    0.0
+  ],
+  "native_duration_s": 9.83542929181267,
+  "frozen_phase_s": 7.6280905178354725,
+  "native_reference_xy_m": [
+    2.900632734519458,
+    -0.03588162985964747
+  ],
+  "native_reference_yaw_rad": 1.0626611484666968,
+  "separation_goal_to_frozen_native_m": 0.10564726598670339,
+  "original_measured_start": [
+    3.0085827136275185,
+    -0.08359233909105926,
+    1.6130929157217593,
+    2.2478429969790313e-18,
+    6.869926650975212e-09
+  ],
+  "counterfactual_start": [
+    3.0045961427499344,
+    -0.04476466767242025,
+    1.6130929157217593,
+    0.0,
+    0.0
+  ],
+  "goal_distance_at_start_m": 0.045000000000000005,
+  "elapsed_s": 40.194999999999936,
+  "computed_cycles": 265,
+  "dual_map_checks_passed": 265,
+  "base_release_position_m": 0.05,
+  "base_release_yaw_rad": 0.15,
+  "simultaneous_release_cycles": 0,
+  "minimum_goal_distance_m": 0.013774830634286804,
+  "minimum_frozen_position_error_m": 0.03272971496473708,
+  "frozen_yaw_error_at_closest_position_rad": 2.2462408980254445,
+  "minimum_frozen_yaw_error_rad": 0.5504317672550627,
+  "last_measured_model_state": [
+    2.9573144300153364,
+    -0.0237083117102722,
+    -2.9464807962028097,
+    -0.010659760983216951,
+    -0.17469200868757231
+  ],
+  "method": "Use a hypothetical resting base 4.5 cm from the goal on the observed approach ray, at its actual measured initial heading, with the recorded native controller still frozen. Suppress the empty pass-tail target. Call the archived original MPPI on this recursively integrated whole-body state at the capture stamp; model the previous command until the recorded latest check, and reject any candidate failing either recorded scan, full lease/braking checks, or 0.03-rad joint lead. The 20ms-bounded base/arm integration between capture stamps assumes successful command dispatch. Monitor the native position/yaw base-release gate using the recorded reference polynomial. This is a local fixed-observation counterfactual of an isolated simulator bag, not a ROS closed loop or a real vehicle validation."
+}

@@ -1,0 +1,989 @@
+{
+  "method": {
+    "mppi": "Goal publication to first recorded terminal scene or duration. Only command_delivered samples. Monotonic wall time through simulated command publication; original logger samples at state changes or after 0.2 s.",
+    "map": "Whole-session GridMap pipeline windows weighted by their sample counts, including startup and any post-contact freeze. Input means were rounded to 0.01 ms before accumulation. Different robot paths may change work.",
+    "slow_layer": "DynamicLatency wall uses ROS WallTime; event_to_result uses SteadyTime and includes preceding wait/retries. First executed reference interval uses simulated ROS time. One run per scene/group/device.",
+    "counts": "Full session counts use all received MPPI statuses, including startup and after contact."
+  },
+  "old": {
+    "trials": {
+      "arm_head_on/native": {
+        "reason": "collision",
+        "goal_reached": false,
+        "collision": true,
+        "first_violation_s": 9.095,
+        "wall_s": 50.759441037000215,
+        "peak_graph_rss_mib": 632.09375,
+        "sampled_delivered_n": 0,
+        "sampled_delivered_p50_ms": null,
+        "sampled_delivered_p95_ms": null,
+        "sampled_delivered_cycle_ms": [],
+        "goal_to_first_reference_sim_ms": 515.0,
+        "full_session_mppi_counts": {},
+        "dynamic_repair_wall": [
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 692.6,
+            "event_to_result_ms": 699.0
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 701.1,
+            "event_to_result_ms": 1755.9
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 706.6,
+            "event_to_result_ms": 2821.5
+          }
+        ],
+        "map": {
+          "windows": 9,
+          "occupancy_n": 399,
+          "occupancy_mean_ms": 9.982,
+          "esdf_n": 51,
+          "esdf_worker_mean_ms": 16.444,
+          "esdf_commit_mean_ms": 5.21
+        }
+      },
+      "arm_head_on/mppi_arm": {
+        "reason": "collision",
+        "goal_reached": false,
+        "collision": true,
+        "first_violation_s": 8.240000000000002,
+        "wall_s": 53.436279558000024,
+        "peak_graph_rss_mib": 762.15234375,
+        "sampled_delivered_n": 33,
+        "sampled_delivered_p50_ms": 39.76,
+        "sampled_delivered_p95_ms": 85.548,
+        "sampled_delivered_cycle_ms": [
+          4.6,
+          7.07,
+          32.76,
+          35.66,
+          31.56,
+          34.23,
+          34.53,
+          45.57,
+          38.76,
+          39.51,
+          36.18,
+          43.67,
+          47.72,
+          39.76,
+          39.21,
+          46.66,
+          43.64,
+          51.34,
+          47.16,
+          44.03,
+          33.09,
+          37.78,
+          49.68,
+          36.68,
+          39.33,
+          36.66,
+          89.34,
+          83.02,
+          63.56,
+          67.22,
+          94.69,
+          77.11,
+          75.31
+        ],
+        "goal_to_first_reference_sim_ms": 535.0,
+        "full_session_mppi_counts": {
+          "waiting_odometry": 1,
+          "\"world\" passed to lookupTransform argument target_frame does not exist. ": 10,
+          "collision_snapshot_unavailable": 17,
+          "command_delivered": 81,
+          "reference_changed_during_plan": 3,
+          "delivery_deadline_exceeded": 1,
+          "planning_deadline_exceeded": 1,
+          "native_reference_cancelled": 370
+        },
+        "dynamic_repair_wall": [
+          {
+            "result": "success",
+            "seed": "astar",
+            "wall_ms": 617.0,
+            "event_to_result_ms": 617.1
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 471.7,
+            "event_to_result_ms": 500.5
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 763.0,
+            "event_to_result_ms": 1641.7
+          }
+        ],
+        "map": {
+          "windows": 9,
+          "occupancy_n": 436,
+          "occupancy_mean_ms": 10.264,
+          "esdf_n": 77,
+          "esdf_worker_mean_ms": 20.072,
+          "esdf_commit_mean_ms": 5.581
+        }
+      },
+      "arm_head_on/mppi_frozen": {
+        "reason": "collision",
+        "goal_reached": false,
+        "collision": true,
+        "first_violation_s": 8.075,
+        "wall_s": 52.318724572000065,
+        "peak_graph_rss_mib": 761.5703125,
+        "sampled_delivered_n": 29,
+        "sampled_delivered_p50_ms": 55.15,
+        "sampled_delivered_p95_ms": 92.082,
+        "sampled_delivered_cycle_ms": [
+          5.76,
+          5.12,
+          6.61,
+          47.0,
+          44.72,
+          45.1,
+          53.16,
+          40.82,
+          43.52,
+          54.14,
+          55.78,
+          53.77,
+          47.76,
+          51.99,
+          55.6,
+          61.07,
+          58.38,
+          66.0,
+          55.15,
+          66.54,
+          63.29,
+          77.2,
+          43.17,
+          71.52,
+          64.43,
+          92.95,
+          90.78,
+          94.47,
+          83.32
+        ],
+        "goal_to_first_reference_sim_ms": 560.0,
+        "full_session_mppi_counts": {
+          "waiting_odometry": 1,
+          "waiting_collision_snapshot": 12,
+          "collision_snapshot_unavailable": 4,
+          "command_delivered": 362,
+          "native_progress_stale": 3,
+          "reference_changed_during_plan": 77,
+          "planning_deadline_exceeded": 10,
+          "delivery_deadline_exceeded": 1
+        },
+        "dynamic_repair_wall": [
+          {
+            "result": "success",
+            "seed": "astar",
+            "wall_ms": 596.5,
+            "event_to_result_ms": 596.6
+          }
+        ],
+        "map": {
+          "windows": 9,
+          "occupancy_n": 435,
+          "occupancy_mean_ms": 9.937,
+          "esdf_n": 75,
+          "esdf_worker_mean_ms": 21.619,
+          "esdf_commit_mean_ms": 4.96
+        }
+      },
+      "multi_crossing/native": {
+        "reason": "collision",
+        "goal_reached": false,
+        "collision": true,
+        "first_violation_s": 7.3050000000000015,
+        "wall_s": 50.67537161800101,
+        "peak_graph_rss_mib": 651.5703125,
+        "sampled_delivered_n": 0,
+        "sampled_delivered_p50_ms": null,
+        "sampled_delivered_p95_ms": null,
+        "sampled_delivered_cycle_ms": [],
+        "goal_to_first_reference_sim_ms": 500.0,
+        "full_session_mppi_counts": {},
+        "dynamic_repair_wall": [
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 7.1
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.4,
+            "event_to_result_ms": 387.0
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 751.7
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.5,
+            "event_to_result_ms": 1170.5
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.4,
+            "event_to_result_ms": 1562.1
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 1911.1
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 2328.5
+          }
+        ],
+        "map": {
+          "windows": 9,
+          "occupancy_n": 431,
+          "occupancy_mean_ms": 13.315,
+          "esdf_n": 66,
+          "esdf_worker_mean_ms": 21.551,
+          "esdf_commit_mean_ms": 5.605
+        }
+      },
+      "multi_crossing/mppi_arm": {
+        "reason": "collision",
+        "goal_reached": false,
+        "collision": true,
+        "first_violation_s": 7.500000000000001,
+        "wall_s": 53.29867296200064,
+        "peak_graph_rss_mib": 756.53515625,
+        "sampled_delivered_n": 31,
+        "sampled_delivered_p50_ms": 43.06,
+        "sampled_delivered_p95_ms": 64.655,
+        "sampled_delivered_cycle_ms": [
+          6.87,
+          5.88,
+          6.68,
+          36.33,
+          42.89,
+          46.11,
+          56.84,
+          43.06,
+          41.42,
+          52.96,
+          53.54,
+          44.82,
+          70.04,
+          54.71,
+          59.27,
+          46.83,
+          51.84,
+          39.81,
+          45.38,
+          40.62,
+          42.79,
+          36.92,
+          44.3,
+          55.87,
+          38.3,
+          37.29,
+          40.37,
+          40.17,
+          44.25,
+          38.52,
+          87.18
+        ],
+        "goal_to_first_reference_sim_ms": 740.0,
+        "full_session_mppi_counts": {
+          "waiting_collision_snapshot": 12,
+          "collision_snapshot_unavailable": 14,
+          "command_delivered": 74,
+          "reference_changed_during_plan": 2,
+          "planning_deadline_exceeded": 2,
+          "native_reference_cancelled": 377
+        },
+        "dynamic_repair_wall": [
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.8,
+            "event_to_result_ms": 1.0
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 434.9
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 890.4
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.4,
+            "event_to_result_ms": 1324.1
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 1775.7
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.5,
+            "event_to_result_ms": 2204.5
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 1.2,
+            "event_to_result_ms": 2677.5
+          }
+        ],
+        "map": {
+          "windows": 9,
+          "occupancy_n": 434,
+          "occupancy_mean_ms": 11.139,
+          "esdf_n": 64,
+          "esdf_worker_mean_ms": 25.481,
+          "esdf_commit_mean_ms": 5.659
+        }
+      },
+      "multi_crossing/mppi_frozen": {
+        "reason": "collision",
+        "goal_reached": false,
+        "collision": true,
+        "first_violation_s": 7.17,
+        "wall_s": 54.189733781999166,
+        "peak_graph_rss_mib": 774.9765625,
+        "sampled_delivered_n": 25,
+        "sampled_delivered_p50_ms": 39.94,
+        "sampled_delivered_p95_ms": 78.054,
+        "sampled_delivered_cycle_ms": [
+          6.63,
+          5.81,
+          29.76,
+          53.85,
+          33.95,
+          43.53,
+          33.07,
+          46.3,
+          37.35,
+          44.5,
+          39.92,
+          54.23,
+          89.77,
+          79.02,
+          38.1,
+          74.19,
+          39.33,
+          53.5,
+          37.48,
+          61.27,
+          38.56,
+          39.94,
+          38.66,
+          47.73,
+          58.13
+        ],
+        "goal_to_first_reference_sim_ms": 635.0,
+        "full_session_mppi_counts": {
+          "waiting_collision_snapshot": 12,
+          "collision_snapshot_unavailable": 2,
+          "command_delivered": 68,
+          "reference_changed_during_plan": 14,
+          "planning_deadline_exceeded": 129,
+          "no_feasible_candidate": 241,
+          "native_progress_stale": 3
+        },
+        "dynamic_repair_wall": [
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.6,
+            "event_to_result_ms": 2.1
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 434.3
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 840.4
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 1288.1
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 1690.4
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.9,
+            "event_to_result_ms": 2149.1
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 2614.2
+          }
+        ],
+        "map": {
+          "windows": 9,
+          "occupancy_n": 418,
+          "occupancy_mean_ms": 10.163,
+          "esdf_n": 63,
+          "esdf_worker_mean_ms": 24.304,
+          "esdf_commit_mean_ms": 5.479
+        }
+      }
+    },
+    "map": {
+      "windows": 54,
+      "occupancy_n": 2553,
+      "occupancy_mean_ms": 10.811,
+      "esdf_n": 396,
+      "esdf_worker_mean_ms": 21.692,
+      "esdf_commit_mean_ms": 5.416
+    }
+  },
+  "new": {
+    "trials": {
+      "arm_head_on/native": {
+        "reason": "collision",
+        "goal_reached": false,
+        "collision": true,
+        "first_violation_s": 8.41,
+        "wall_s": 63.35404266899968,
+        "peak_graph_rss_mib": 635.41015625,
+        "sampled_delivered_n": 0,
+        "sampled_delivered_p50_ms": null,
+        "sampled_delivered_p95_ms": null,
+        "sampled_delivered_cycle_ms": [],
+        "goal_to_first_reference_sim_ms": 235.0,
+        "full_session_mppi_counts": {},
+        "dynamic_repair_wall": [
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 703.4,
+            "event_to_result_ms": 738.9
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 700.5,
+            "event_to_result_ms": 1784.1
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 704.3,
+            "event_to_result_ms": 2843.4
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 691.8,
+            "event_to_result_ms": 691.8
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 295.5,
+            "event_to_result_ms": 1140.1
+          }
+        ],
+        "map": {
+          "windows": 8,
+          "occupancy_n": 167,
+          "occupancy_mean_ms": 5.613,
+          "esdf_n": 53,
+          "esdf_worker_mean_ms": 10.247,
+          "esdf_commit_mean_ms": 3.028
+        }
+      },
+      "arm_head_on/mppi_arm": {
+        "reason": "collision",
+        "goal_reached": false,
+        "collision": true,
+        "first_violation_s": 8.18,
+        "wall_s": 64.17080868299945,
+        "peak_graph_rss_mib": 789.50390625,
+        "sampled_delivered_n": 29,
+        "sampled_delivered_p50_ms": 19.37,
+        "sampled_delivered_p95_ms": 33.458,
+        "sampled_delivered_cycle_ms": [
+          2.84,
+          23.64,
+          17.36,
+          22.22,
+          15.93,
+          20.18,
+          18.26,
+          16.59,
+          20.29,
+          17.66,
+          13.79,
+          24.72,
+          17.96,
+          26.42,
+          17.65,
+          19.6,
+          19.6,
+          20.2,
+          17.76,
+          18.3,
+          19.11,
+          22.2,
+          11.67,
+          16.88,
+          36.22,
+          31.46,
+          34.79,
+          19.37,
+          29.9
+        ],
+        "goal_to_first_reference_sim_ms": 320.0,
+        "full_session_mppi_counts": {
+          "waiting_odometry": 1,
+          "waiting_collision_snapshot": 3,
+          "collision_snapshot_unavailable": 14,
+          "command_delivered": 82,
+          "native_reference_cancelled": 373
+        },
+        "dynamic_repair_wall": [
+          {
+            "result": "success",
+            "seed": "astar",
+            "wall_ms": 350.9,
+            "event_to_result_ms": 369.5
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 311.5,
+            "event_to_result_ms": 311.5
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 255.7,
+            "event_to_result_ms": 917.9
+          }
+        ],
+        "map": {
+          "windows": 9,
+          "occupancy_n": 449,
+          "occupancy_mean_ms": 4.713,
+          "esdf_n": 79,
+          "esdf_worker_mean_ms": 10.602,
+          "esdf_commit_mean_ms": 2.265
+        }
+      },
+      "arm_head_on/mppi_frozen": {
+        "reason": "collision",
+        "goal_reached": false,
+        "collision": true,
+        "first_violation_s": 7.264999999999999,
+        "wall_s": 49.79244632499922,
+        "peak_graph_rss_mib": 764.6796875,
+        "sampled_delivered_n": 28,
+        "sampled_delivered_p50_ms": 16.97,
+        "sampled_delivered_p95_ms": 52.507,
+        "sampled_delivered_cycle_ms": [
+          2.02,
+          12.83,
+          15.36,
+          14.85,
+          20.62,
+          19.45,
+          10.44,
+          16.15,
+          15.5,
+          24.73,
+          18.74,
+          16.39,
+          17.15,
+          15.3,
+          16.79,
+          17.21,
+          14.3,
+          15.06,
+          16.09,
+          14.96,
+          21.62,
+          20.85,
+          19.61,
+          28.78,
+          47.3,
+          51.98,
+          61.43,
+          52.79
+        ],
+        "goal_to_first_reference_sim_ms": 355.0,
+        "full_session_mppi_counts": {
+          "waiting_collision_snapshot": 3,
+          "collision_snapshot_unavailable": 13,
+          "command_delivered": 454,
+          "reference_changed_during_plan": 2
+        },
+        "dynamic_repair_wall": [
+          {
+            "result": "success",
+            "seed": "astar",
+            "wall_ms": 327.3,
+            "event_to_result_ms": 327.4
+          }
+        ],
+        "map": {
+          "windows": 9,
+          "occupancy_n": 437,
+          "occupancy_mean_ms": 5.418,
+          "esdf_n": 70,
+          "esdf_worker_mean_ms": 10.564,
+          "esdf_commit_mean_ms": 2.772
+        }
+      },
+      "multi_crossing/native": {
+        "reason": "completed",
+        "goal_reached": false,
+        "collision": false,
+        "first_violation_s": null,
+        "wall_s": 47.79254412499995,
+        "peak_graph_rss_mib": 614.03515625,
+        "sampled_delivered_n": 0,
+        "sampled_delivered_p50_ms": null,
+        "sampled_delivered_p95_ms": null,
+        "sampled_delivered_cycle_ms": [],
+        "goal_to_first_reference_sim_ms": null,
+        "full_session_mppi_counts": {},
+        "dynamic_repair_wall": [],
+        "map": {
+          "windows": 9,
+          "occupancy_n": 436,
+          "occupancy_mean_ms": 5.961,
+          "esdf_n": 2,
+          "esdf_worker_mean_ms": 24.55,
+          "esdf_commit_mean_ms": 17.95
+        }
+      },
+      "multi_crossing/mppi_arm": {
+        "reason": "collision",
+        "goal_reached": false,
+        "collision": true,
+        "first_violation_s": 11.004999999999999,
+        "wall_s": 49.65487034000034,
+        "peak_graph_rss_mib": 757.76953125,
+        "sampled_delivered_n": 24,
+        "sampled_delivered_p50_ms": 12.69,
+        "sampled_delivered_p95_ms": 38.117,
+        "sampled_delivered_cycle_ms": [
+          2.82,
+          11.28,
+          19.91,
+          14.51,
+          11.18,
+          12.28,
+          10.89,
+          22.12,
+          11.37,
+          11.58,
+          20.63,
+          21.66,
+          12.42,
+          12.61,
+          12.87,
+          18.4,
+          12.77,
+          10.91,
+          11.13,
+          12.83,
+          13.7,
+          10.98,
+          48.56,
+          40.94
+        ],
+        "goal_to_first_reference_sim_ms": 300.0,
+        "full_session_mppi_counts": {
+          "waiting_collision_snapshot": 2,
+          "collision_snapshot_unavailable": 14,
+          "command_delivered": 70,
+          "reference_changed_during_plan": 1,
+          "native_reference_cancelled": 384
+        },
+        "dynamic_repair_wall": [
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 0.2
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 348.9
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 704.3
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 1063.5
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 1429.0
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.3,
+            "event_to_result_ms": 1774.4
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 2127.2
+          }
+        ],
+        "map": {
+          "windows": 9,
+          "occupancy_n": 448,
+          "occupancy_mean_ms": 5.143,
+          "esdf_n": 107,
+          "esdf_worker_mean_ms": 10.864,
+          "esdf_commit_mean_ms": 1.835
+        }
+      },
+      "multi_crossing/mppi_frozen": {
+        "reason": "collision",
+        "goal_reached": false,
+        "collision": true,
+        "first_violation_s": 6.800000000000001,
+        "wall_s": 50.94028011200044,
+        "peak_graph_rss_mib": 763.08984375,
+        "sampled_delivered_n": 27,
+        "sampled_delivered_p50_ms": 22.39,
+        "sampled_delivered_p95_ms": 63.905,
+        "sampled_delivered_cycle_ms": [
+          3.95,
+          10.67,
+          20.9,
+          21.94,
+          18.87,
+          16.01,
+          22.39,
+          19.74,
+          16.71,
+          19.52,
+          17.85,
+          21.23,
+          24.81,
+          30.57,
+          18.01,
+          28.64,
+          29.13,
+          23.35,
+          22.54,
+          19.32,
+          26.15,
+          45.77,
+          63.45,
+          53.25,
+          76.87,
+          47.33,
+          64.1
+        ],
+        "goal_to_first_reference_sim_ms": 350.0,
+        "full_session_mppi_counts": {
+          "waiting_collision_snapshot": 14,
+          "collision_snapshot_unavailable": 13,
+          "command_delivered": 74,
+          "no_feasible_candidate": 380,
+          "reference_changed_during_plan": 2
+        },
+        "dynamic_repair_wall": [
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 0.2
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 356.6
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 717.8
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 1061.8
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 1414.8
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.1,
+            "event_to_result_ms": 1766.8
+          },
+          {
+            "result": "failed",
+            "seed": "astar",
+            "wall_ms": 0.2,
+            "event_to_result_ms": 2116.6
+          }
+        ],
+        "map": {
+          "windows": 9,
+          "occupancy_n": 437,
+          "occupancy_mean_ms": 5.22,
+          "esdf_n": 64,
+          "esdf_worker_mean_ms": 12.789,
+          "esdf_commit_mean_ms": 2.922
+        }
+      }
+    },
+    "map": {
+      "windows": 53,
+      "occupancy_n": 2374,
+      "occupancy_mean_ms": 5.31,
+      "esdf_n": 375,
+      "esdf_worker_mean_ms": 11.067,
+      "esdf_commit_mean_ms": 2.541
+    }
+  },
+  "setup_differences": {
+    "arm_head_on/native": {
+      "parameters": {
+        "/dynamic_rviz_simulator/out": {
+          "old": "/home/l/remani_ws/experiments/rviz_dynamic_sim/results/moving_arm_multi_20261119/arm_head_on/native",
+          "new": "/home/h/remani_ws/experiments/hardware_latency_20261123-164854/ros/trials/arm_head_on/native"
+        },
+        "/robot_description": {
+          "base_mesh_alias_only": true
+        }
+      },
+      "experiment": {}
+    },
+    "arm_head_on/mppi_arm": {
+      "parameters": {
+        "/dynamic_rviz_simulator/out": {
+          "old": "/home/l/remani_ws/experiments/rviz_dynamic_sim/results/moving_arm_multi_20261119/arm_head_on/mppi_arm",
+          "new": "/home/h/remani_ws/experiments/hardware_latency_20261123-164854/ros/trials/arm_head_on/mppi_arm"
+        },
+        "/robot_description": {
+          "base_mesh_alias_only": true
+        }
+      },
+      "experiment": {}
+    },
+    "arm_head_on/mppi_frozen": {
+      "parameters": {
+        "/dynamic_rviz_simulator/out": {
+          "old": "/home/l/remani_ws/experiments/rviz_dynamic_sim/results/moving_arm_multi_20261119/arm_head_on/mppi_frozen",
+          "new": "/home/h/remani_ws/experiments/hardware_latency_20261123-164854/ros/trials/arm_head_on/mppi_frozen"
+        },
+        "/robot_description": {
+          "base_mesh_alias_only": true
+        }
+      },
+      "experiment": {}
+    },
+    "multi_crossing/native": {
+      "parameters": {
+        "/dynamic_rviz_simulator/out": {
+          "old": "/home/l/remani_ws/experiments/rviz_dynamic_sim/results/moving_arm_multi_20261119/multi_crossing/native",
+          "new": "/home/h/remani_ws/experiments/hardware_latency_20261123-164854/ros/trials/multi_crossing/native"
+        },
+        "/robot_description": {
+          "base_mesh_alias_only": true
+        }
+      },
+      "experiment": {}
+    },
+    "multi_crossing/mppi_arm": {
+      "parameters": {
+        "/dynamic_rviz_simulator/out": {
+          "old": "/home/l/remani_ws/experiments/rviz_dynamic_sim/results/moving_arm_multi_20261119/multi_crossing/mppi_arm",
+          "new": "/home/h/remani_ws/experiments/hardware_latency_20261123-164854/ros/trials/multi_crossing/mppi_arm"
+        },
+        "/robot_description": {
+          "base_mesh_alias_only": true
+        }
+      },
+      "experiment": {}
+    },
+    "multi_crossing/mppi_frozen": {
+      "parameters": {
+        "/dynamic_rviz_simulator/out": {
+          "old": "/home/l/remani_ws/experiments/rviz_dynamic_sim/results/moving_arm_multi_20261119/multi_crossing/mppi_frozen",
+          "new": "/home/h/remani_ws/experiments/hardware_latency_20261123-164854/ros/trials/multi_crossing/mppi_frozen"
+        },
+        "/robot_description": {
+          "base_mesh_alias_only": true
+        }
+      },
+      "experiment": {}
+    }
+  }
+}

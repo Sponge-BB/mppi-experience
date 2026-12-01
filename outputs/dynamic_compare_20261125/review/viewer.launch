@@ -1,0 +1,7 @@
+<launch>
+  <node pkg="rviz" type="rviz" name="remani_planning_review" output="screen"
+        args="-d '$(dirname)/planning.rviz'">
+    <env name="ROS_PACKAGE_PATH" value="$(dirname)/assets:$(env ROS_PACKAGE_PATH):$(env HOME)/remani_rviz_sim_20261117/src"/>
+    <env name="DISABLE_ROS1_EOL_WARNINGS" value="1"/>
+  </node>
+</launch>

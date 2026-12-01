@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import yaml
@@ -45,6 +46,59 @@ def kernel(model, profile, lower, upper):
         (lower, upper, profile['arm_velocity'], profile['arm_acceleration']),
         profile['postures'], horizon=profile['horizon'], step=1./profile['rate_hz'],
         random_samples=profile['random_samples'], config=profile.get('standby', {}))
+
+
+class StandbyHoldTests(unittest.TestCase):
+    class Scene:
+        def __init__(self, gap):
+            self.gap = gap
+
+        def query(self, spheres, times):
+            return np.full(len(times), self.gap), np.zeros(len(times))
+
+    def setUp(self):
+        profile = yaml.safe_load((PACKAGE/'config'/'mppi.yaml').read_text())
+        profile['horizon'] = 30
+        self.planner = kernel(ClearConfiguration(), profile, np.full(6, -3.), np.full(6, 3.))
+        self.state = np.zeros(17)
+        self.reference = np.zeros((2, 4))
+        self.arm_reference = np.zeros(6)
+
+    def test_settled_clear_pose_checks_full_3s_hold_without_evasive_search(self):
+        with patch.object(self.planner, 'proposals', wraps=self.planner.proposals) as proposals:
+            result, info = self.planner.plan(self.state, self.reference, self.arm_reference,
+                                             self.Scene(1.), 100.)
+        proposals.assert_not_called()
+        controls, states = result
+        self.assertEqual(controls.shape, (30, 8))
+        self.assertEqual(states.shape, (31, 17))
+        np.testing.assert_array_equal(controls, 0.)
+        self.assertEqual(info['mode'], 'standby_hold')
+        self.assertFalse(info['intervention'])
+        self.assertGreaterEqual(info['structured_checked_duration_s'][0], 3.05)
+
+    def test_nearby_or_future_obstacle_keeps_full_evasive_search(self):
+        for scene in (self.Scene(.05), ApproachingObstacle()):
+            with self.subTest(scene=scene):
+                self.setUp()
+                with patch.object(self.planner, 'proposals', wraps=self.planner.proposals) as proposals:
+                    _, info = self.planner.plan(self.state, self.reference, self.arm_reference,
+                                                scene, 100.)
+                proposals.assert_called_once()
+                self.assertEqual(info['mode'], 'standby_extension')
+                self.assertEqual(info['sample_dimensions'], 8)
+                self.assertTrue(info['intervention'])
+
+    def test_recovery_error_or_unsettled_motion_cannot_take_hold_shortcut(self):
+        for index in (0, 2, 3, 5, 11):
+            with self.subTest(index=index):
+                self.setUp()
+                self.state[index] = .05
+                with patch.object(self.planner, 'proposals', wraps=self.planner.proposals) as proposals:
+                    _, info = self.planner.plan(self.state, self.reference, self.arm_reference,
+                                                self.Scene(1.), 100.)
+                proposals.assert_called_once()
+                self.assertEqual(info['mode'], 'standby_extension')
 
 
 class StandbyTailTests(unittest.TestCase):

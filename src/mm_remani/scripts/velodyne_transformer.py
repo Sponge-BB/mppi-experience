@@ -69,6 +69,104 @@ def outside_self_spheres(points, spheres, padding=.01, chunk_size=2048):
     return keep
 
 
+def front_mount_echo_indices(points, world, base_rotation, base_position):
+    """Suppress the front mount's rear-upper pocket in both scan and chassis frames."""
+    # This is the compact near-field volume inspected in real-vehicle replays.
+    # Cover the whole pocket, including the gap between the old echo strips.
+    # The front half-space and the space above the mount stay visible.
+    x, y, z = points.T
+    candidates = np.flatnonzero((x >= -.13) & (x <= -.05) & (np.abs(y) <= .055)
+                                & (z >= .055) & (z <= .13))
+    local = (world[candidates] - base_position) @ base_rotation
+    inner = ((local[:, 0] >= .15) & (local[:, 0] <= .245) &
+             (np.abs(local[:, 1]) <= .065) &
+             (local[:, 2] >= -.01) & (local[:, 2] <= .20))
+    return candidates[inner]
+
+
+class NearReturnEvidence:
+    """Resolve repeated isolated weak hits against measured free rays in the same native voxel."""
+
+    def __init__(self):
+        # Only ambiguous, very near voxels are stored, for at most two seconds.
+        self.history = {}
+        self.stamp = None
+
+    def reset(self):
+        self.history.clear()
+        self.stamp = None
+
+    def mapping_mask(self, xyz, intensity, world, sensor, resolution, origin, projected, stamp):
+        keep = np.ones(len(xyz), dtype=bool)
+        if not projected.any() or (self.stamp is not None and stamp <= self.stamp):
+            self.reset()
+            return keep
+        # The real MID360 produces a scan every 0.10 s. Do not bridge a lost scan.
+        if self.stamp is not None and stamp-self.stamp > .15:
+            self.reset()
+        self.stamp = stamp
+        for key, (last, old_sensor, _) in list(self.history.items()):
+            if stamp-last > 2. or np.linalg.norm(sensor-old_sensor) > .5*resolution:
+                del self.history[key]
+        x, y, z = xyz.T
+        roi = np.flatnonzero(projected & (x > 0.) & (x <= .17) & (z >= .04)
+                             & (y >= .80*x) & (y <= 1.5*x) & (intensity >= 0.)
+                             & (intensity <= 6.))
+        roi = roi[np.einsum('ij,ij->i', xyz[roi], xyz[roi]) <= .17**2]
+        if not len(roi) and not self.history:
+            return keep
+
+        # The mapper discards below-floor and out-of-projection endpoints.
+        # Use actual distant hit voxels; a missing near hit alone is no free ray.
+        squared = np.einsum('ij,ij->i', xyz, xyz)
+        near = np.flatnonzero(squared <= .23**2)
+        near_keys = np.floor((world[near]-origin)*(1./resolution)).astype(np.int64)
+        far = np.flatnonzero(projected & (squared >= .27**2) & (squared <= 1.5**2))
+        far_keys = np.floor((world[far]-origin)*(1./resolution)).astype(np.int64)
+        if len(far):
+            _, first = np.unique(far_keys, axis=0, return_index=True)
+            far = far[first]
+        rays = world[far]-sensor
+        lengths = np.linalg.norm(rays, axis=1)
+        inverse = 1./np.where(np.abs(rays)>1.e-12, rays, np.copysign(1.e-12, rays))
+        cells = {}
+        for i, key in zip(roi, np.floor((world[roi]-origin)*(1./resolution)).astype(np.int64)):
+            cells.setdefault(tuple(key), []).append(i)
+        for key in self.history.keys() | cells.keys():
+            lo = origin+np.asarray(key)*resolution-sensor
+            first_face, last_face = lo*inverse, (lo+resolution)*inverse
+            enter = np.maximum(0., np.minimum(first_face, last_face).max(axis=1))
+            leave = np.minimum(1., np.maximum(first_face, last_face).min(axis=1))
+            # Exclude rays just grazing a face and duplicates of the same endpoint cell.
+            crossed = np.count_nonzero((leave-enter)*lengths >= .2*resolution) >= 2
+            ids = cells.get(key, [])
+            if not ids:
+                same = (near_keys == key).all(axis=1) & projected[near]
+                if np.any(same):
+                    self.history.pop(key, None)
+                elif crossed:
+                    last, position, _ = self.history[key]
+                    self.history[key] = (last, position, True)
+                continue
+
+            supported = False
+            for i in ids:
+                distances = np.linalg.norm(xyz[near]-xyz[i], axis=1)
+                # Other strong returns and spatially distinct weak returns at
+                # similar range support an actual nearby surface on its first scan.
+                distinct = (distances > .008) & (distances < .05)
+                similar_depth = np.abs(np.sqrt(squared[near])-np.sqrt(squared[i])) < .02
+                strong_neighbor = (distances < .05) & (intensity[near] > 6.)
+                if np.any(strong_neighbor | (distinct & similar_depth)):
+                    supported = True
+                    break
+            prior = self.history.get(key)
+            if not supported and crossed and prior is not None and prior[2]:
+                keep[ids] = False
+            self.history[key] = (stamp, sensor.copy(), False)
+        return keep
+
+
 def rigid_transform(transform):
     """Validate an exact TF and return its rotation/translation without fallback."""
     t, q = transform.transform.translation, transform.transform.rotation
@@ -151,18 +249,31 @@ def mapping_xyz_cloud(msg, indices):
 
 
 class CloudTransformer:
+    front_mount_echo_frame = ''
+    near_returns = None
+    mapping_sparse = True
+    joint_feedback_max_age = .15
+
     def __init__(self):
         rospy.init_node('velodyne_transformer')
         self.tf_buffer = tf2_ros.Buffer()
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer)
         self.filter_self = rospy.get_param('~filter_self', False)
+        self.joint_feedback_max_age = float(rospy.get_param('~joint_feedback_max_age', .15))
+        if not math.isfinite(self.joint_feedback_max_age) or not 0. < self.joint_feedback_max_age < .30:
+            raise ValueError('joint_feedback_max_age must be positive and below the 300ms driver stop')
         if type(self.filter_self) is not bool:
             raise ValueError('filter_self must be a boolean')
         mapping_sparse = rospy.get_param('~mapping_sparse', False)
         if type(mapping_sparse) is not bool or (mapping_sparse and not self.filter_self):
             raise ValueError('mapping_sparse requires boolean and physical self filtering')
+        self.mapping_sparse = mapping_sparse
+        near_evidence = rospy.get_param('~mapping_near_return_evidence', False)
+        if type(near_evidence) is not bool or (near_evidence and not self.filter_self):
+            raise ValueError('mapping_near_return_evidence requires physical self filtering')
+        self.near_returns = NearReturnEvidence() if near_evidence else None
         self.mapping_pub = None
-        if mapping_sparse:
+        if mapping_sparse or near_evidence:
             grid = '/remani_planner_node/grid_map/'
             self.mapping_resolution = float(rospy.get_param(grid+'resolution'))
             self.mapping_size = np.asarray([rospy.get_param(grid+'map_size_'+axis)
@@ -182,6 +293,9 @@ class CloudTransformer:
             self.mapping_pub = rospy.Publisher('~mapping_output', PointCloud2, queue_size=1)
         self.target_frame = rospy.get_param('~target_frame', 'livox_frame' if self.filter_self else 'world')
         if self.filter_self:
+            self.front_mount_echo_frame = rospy.get_param('~front_mount_echo_frame', '')
+            if not isinstance(self.front_mount_echo_frame, str):
+                raise ValueError('front_mount_echo_frame must name an optical frame or be empty')
             sys.path.insert(0, str(Path(__file__).resolve().parent/'mppi'))
             from active_arm_model import PiperArmModel
             self.model = PiperArmModel.from_parameters(rospy.get_param('/remani_planner_node'))
@@ -215,7 +329,7 @@ class CloudTransformer:
                 raise ValueError('duplicate self-filter joint names')
             q = np.asarray([msg.position[i] for i in ids], dtype=float)
             if (not np.isfinite(q).all() or not math.isfinite(stamp) or stamp <= 0. or
-                    not -.005 <= rospy.get_time()-stamp <= .15 or
+                    not -.005 <= rospy.get_time()-stamp <= self.joint_feedback_max_age or
                     np.any(q < self.model.lower) or np.any(q > self.model.upper)):
                 raise ValueError('invalid or stale self-filter joints')
             with self.joint_lock:
@@ -243,7 +357,7 @@ class CloudTransformer:
                 current_now = now+elapsed
                 history = list(self.joint_history)
                 if (self.q is None or not history or
-                        not -.005 <= current_now-self.joint_stamp <= .15):
+                        not -.005 <= current_now-self.joint_stamp <= self.joint_feedback_max_age):
                     raise ValueError('self-filter joint feedback unavailable or stale')
                 if scan_stamp-history[-1][0] <= .02+1e-9:
                     break
@@ -272,7 +386,7 @@ class CloudTransformer:
             if abs(selected[0][0]-scan_stamp) > .02+1e-9:
                 raise ValueError('self-filter has no joint sample within 20 ms of scan')
             q = selected[0][1].copy()
-        if any(not -.005 <= now-stamp <= .15 or abs(scan_stamp-stamp) > .15
+        if any(not -.005 <= now-stamp <= self.joint_feedback_max_age or abs(scan_stamp-stamp) > .15
                for stamp, _ in selected):
             raise ValueError('self-filter interpolation source samples expired')
         return q, min(stamp for stamp, _ in selected)
@@ -312,12 +426,16 @@ class CloudTransformer:
             xyz = [indices[name] for name in ('x', 'y', 'z')]
             mapping_active = (getattr(self, 'mapping_pub', None) is not None and
                               self.mapping_pub.get_num_connections() > 0)
+            if not mapping_active and self.near_returns is not None:
+                self.near_returns.reset()
             kept_world = []
             kept = []; batch = []
             def filter_batch(rows):
                 points = np.asarray([[row[i] for i in xyz] for row in rows], dtype=float)
                 world = points @ rotation.T+translation
                 mask = outside_self_spheres(world, spheres, padding=padding)
+                if self.front_mount_echo_frame and source_frame == self.front_mount_echo_frame:
+                    mask[front_mount_echo_indices(points, world, base_rotation, base_position)] = False
                 kept.extend(row for row, keep in zip(rows, mask) if keep)
                 if mapping_active:
                     kept_world.append(world[mask])
@@ -341,7 +459,7 @@ class CloudTransformer:
             with self.joint_lock:
                 feedback_valid = self.q is not None
             if (not feedback_valid or not -.005 <= end-stamp <= .15 or
-                    not -.005 <= end-joint_stamp <= .15):
+                    not -.005 <= end-joint_stamp <= self.joint_feedback_max_age):
                 raise ValueError('self-filter feedback expired before cloud publication')
             self.pub.publish(result)
             if mapping_active:
@@ -359,20 +477,44 @@ class CloudTransformer:
                         mapping_sensor_origin = output_translation
                     projection_mask = (np.all(np.abs(output_xyz) < self.mapping_local_range, axis=1) &
                                        (world[:, 2] >= self.mapping_origin[2]+.15))
-                    indices = mapping_voxel_indices(
-                        world, mapping_sensor_origin, self.mapping_resolution, self.mapping_origin,
-                        self.mapping_size, self.mapping_max_ray_length, projection_mask)
+                    use_evidence = (self.near_returns is not None and self.front_mount_echo_frame
+                                    and self.front_mount_echo_frame == self.target_frame == source_frame)
+                    indices = slice(None)
+                    if use_evidence:
+                        field = next((f for f in result.fields if f.name == 'intensity'), None)
+                        if field is not None and field.count == 1 and field.datatype == PointField.FLOAT32:
+                            intensity = np.ndarray((result.width,), buffer=result.data,
+                                dtype='>f4' if result.is_bigendian else '<f4',
+                                offset=field.offset if result.width else 0, strides=(result.point_step,))
+                            keep = self.near_returns.mapping_mask(
+                                output_xyz, intensity, world, mapping_sensor_origin, self.mapping_resolution,
+                                self.mapping_origin, projection_mask, stamp)
+                            if not np.all(keep):
+                                indices = np.flatnonzero(keep)
+                        else:
+                            self.near_returns.reset()
+                    elif self.near_returns is not None:
+                        self.near_returns.reset()
+                    if self.mapping_sparse:
+                        representatives = mapping_voxel_indices(
+                            world[indices], mapping_sensor_origin, self.mapping_resolution, self.mapping_origin,
+                            self.mapping_size, self.mapping_max_ray_length, projection_mask[indices])
+                        indices = representatives if isinstance(indices, slice) else indices[representatives]
                     mapping = mapping_xyz_cloud(result, indices)
                     end = rospy.get_time()
                     with self.joint_lock:
                         feedback_valid = self.q is not None
                     if (not feedback_valid or not -.005 <= end-stamp <= .15 or
-                            not -.005 <= end-joint_stamp <= .15):
+                            not -.005 <= end-joint_stamp <= self.joint_feedback_max_age):
                         raise ValueError('mapping self-filter evidence expired before publication')
                     self.mapping_pub.publish(mapping)
                 except (ValueError, IndexError, TypeError, tf2_ros.TransformException) as exc:
+                    if self.near_returns is not None:
+                        self.near_returns.reset()
                     rospy.logwarn_throttle(2., 'Mapping cloud suppressed: %s', exc)
         except (ValueError, KeyError, IndexError, TypeError, tf2_ros.TransformException) as exc:
+            if self.near_returns is not None:
+                self.near_returns.reset()
             rospy.logwarn_throttle(2., 'Robot self-filter suppressed cloud: %s', exc)
 
     def cloud_cb(self, msg):

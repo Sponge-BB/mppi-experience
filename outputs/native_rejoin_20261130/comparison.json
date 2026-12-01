@@ -1,0 +1,2598 @@
+{
+  "baseline": "20261130-173741-mppi-diagonal-obstruction-arcs",
+  "immediate_parent": "20261130-180609-before-native-rejoin-publication",
+  "hardware_test": false,
+  "max_abs_yaw_definition": "完整 state.csv 所有采样，abs(atan2(sin(yaw),cos(yaw))) 的最大值，单位为度。三组路线的初始车头和终点朝向均为世界系 +X。",
+  "local_gear_definition": "将发布的多项式按参考时间戳合并各档段，末端平面位置距真实目标超过 0.025 m 计为局部终点。分开统计以倒挡结束的局部/全局参考，以及局部轨迹任意位置的倒挡段。",
+  "measured_reverse_definition": "用最近已下发且不超过 0.30 秒的 nominal/native_polynomial 指令匹配原参考时钟，以速度低于 -0.01 m/s 的采样间平面距离计入对应倒车段。total_measured_reverse_m 含快层退让等所有模式。",
+  "regression_tests": 493,
+  "moving_handoff_native_tests": 2,
+  "release_selection": "保留同一程序已完成横穿、偏侧及重复正中到点验证的版本。直接初始化移动重接的试验分支一次正中复跑未到点，未纳入交付。",
+  "identical_production_safety_functions": {
+    "validateStaticTrajectory": "f497c6434c96d278bcddd0da96736085e345a219064ca30642207d68b5cbfa81",
+    "validateDynamicTrajectory": "6832c0d79619ec45193d4f7edfad30d9ea8a8959c4e54f6f03b8b2ddbbf180af",
+    "validatePredictedDynamicTrajectory": "0b9332d755e72435ca4644e17ce6f77dff2b2719ceb0aae114c034552d181111",
+    "validateMovingHandoffBridge": "a1c6e7e4a3580b84c5eaeb3396cf79931a60e1a23f06d44335e0521480117411",
+    "validateTrajectoryForPublication": "c1b7ebaa553dc2798708b92e148d0b8b5831964f378b9e37b8c9d1a0444f1456",
+    "planFromLocalTraj": "0ca01f1b4d6e4a833d5184ebc7ac0b9f8fe7d2afaf304b877cbe6991e9a35da8",
+    "goalTerminalFeedbackReady": "5a26ebd5955449aa6db2656d57d2894eb22db37d6f91f0ce4f4dff8f7300e49f",
+    "waitForGoalTerminal": "ab9118a40a79710eaecea8a90ee1494cba34bee190722c769aaa9b4769f3eb58"
+  },
+  "release_sha256": "6d75e1888373b6a0b302bfc568ccffa697a031a4bfbcf6c42bd9d5d809b7587c",
+  "before": [
+    {
+      "trial": "verified_crossing",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 69.04,
+      "peak_signed_deg": 69.04,
+      "peak_t_s": 21.31,
+      "peak_xy": [
+        2.589,
+        -0.237
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1009.509999999,
+      "phase": 14.027594778253517,
+      "gear": 1,
+      "reference_yaw_deg": 67.80702961555869,
+      "issued_age_s": 0.005,
+      "goal_xy": [
+        3.2,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.023680392582064332,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.3,
+      "routes": [
+        {
+          "ref": 1003.025,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1009.51,
+          "gears": [
+            1,
+            -1
+          ],
+          "endpoint": [
+            2.621,
+            0.0
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.128,
+          "measured_reverse_m": 0.125
+        },
+        {
+          "ref": 1029.995,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.11,
+        "reference_wait_hold": 6.24,
+        "nominal": 69.04,
+        "whole_body_fallback": 16.83,
+        "standby_extension": 0.09
+      },
+      "deployment_sha256": "296b020cbaac81d5cd0379f9c467dda8f39e1b2df5d79b704e24c6067cff4eab",
+      "horizon_m": 2.0,
+      "native_terminal_reverse_local": 1,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.131,
+      "planner_finish": [
+        {
+          "ros_time": 1034.46,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 1,
+      "local_measured_reverse_m": 0.125,
+      "rejoin_log": []
+    },
+    {
+      "trial": "verified_side",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 126.0,
+      "peak_signed_deg": 126.0,
+      "peak_t_s": 50.155,
+      "peak_xy": [
+        3.053,
+        0.16
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1043.625,
+      "phase": 5.899715337365933,
+      "gear": -1,
+      "reference_yaw_deg": 123.41592856830094,
+      "issued_age_s": 0.185,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.036610818656220956,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.479,
+      "routes": [
+        {
+          "ref": 1002.91,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1034.25,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            2.941,
+            0.428
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1043.625,
+          "gears": [
+            1,
+            -1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.569,
+          "measured_reverse_m": 0.564
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 7.1,
+        "reference_wait_hold": 0.06,
+        "nominal": 126.0,
+        "whole_body_fallback": 125.53,
+        "arm_only": 125.34,
+        "terminal_pose_alignment": 11.93,
+        "standby_extension": 7.06
+      },
+      "deployment_sha256": "296b020cbaac81d5cd0379f9c467dda8f39e1b2df5d79b704e24c6067cff4eab",
+      "horizon_m": 2.0,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 1,
+      "native_final_measured_reverse_m": 0.564,
+      "total_measured_reverse_m": 0.743,
+      "planner_finish": [
+        {
+          "ros_time": 1059.325,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0.0,
+      "rejoin_log": []
+    },
+    {
+      "trial": "verified_center",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 179.76,
+      "peak_signed_deg": -179.76,
+      "peak_t_s": 87.395,
+      "peak_xy": [
+        3.132,
+        0.614
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1085.515,
+      "phase": 3.4860776989623536,
+      "gear": -1,
+      "reference_yaw_deg": 173.35383509913012,
+      "issued_age_s": 0.235,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.04676726228736797,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.389,
+      "routes": [
+        {
+          "ref": 1002.96,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1057.515,
+          "gears": [
+            -1,
+            1
+          ],
+          "endpoint": [
+            2.959,
+            1.016
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.061,
+          "measured_reverse_m": 0.061
+        },
+        {
+          "ref": 1067.525,
+          "gears": [
+            -1,
+            1
+          ],
+          "endpoint": [
+            2.989,
+            0.517
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.087,
+          "measured_reverse_m": 0.086
+        },
+        {
+          "ref": 1085.515,
+          "gears": [
+            -1
+          ],
+          "endpoint": [
+            3.0,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.883,
+          "measured_reverse_m": 0.883
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 118.68,
+        "nominal": 179.76,
+        "whole_body_fallback": 67.88,
+        "arm_only": 122.74,
+        "terminal_pose_alignment": 8.03,
+        "standby_extension": 6.03
+      },
+      "deployment_sha256": "296b020cbaac81d5cd0379f9c467dda8f39e1b2df5d79b704e24c6067cff4eab",
+      "horizon_m": 2.0,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 1,
+      "native_final_measured_reverse_m": 0.883,
+      "total_measured_reverse_m": 1.332,
+      "planner_finish": [
+        {
+          "ros_time": 1106.204999999,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 2,
+      "local_measured_reverse_m": 0.147,
+      "rejoin_log": []
+    }
+  ],
+  "release": [
+    {
+      "trial": "checked_crossing",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 40.87,
+      "peak_signed_deg": 40.87,
+      "peak_t_s": 21.625,
+      "peak_xy": [
+        2.75,
+        -0.299
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1010.265,
+      "phase": 13.376022370396957,
+      "gear": 1,
+      "reference_yaw_deg": 40.00732210214114,
+      "issued_age_s": 0.03,
+      "goal_xy": [
+        3.2,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.013334171607872779,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.28,
+      "routes": [
+        {
+          "ref": 1002.985,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1005.98,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1010.265,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 1.14,
+        "reference_wait_hold": 3.86,
+        "nominal": 40.87,
+        "whole_body_fallback": 30.56,
+        "standby_extension": 2.11
+      },
+      "deployment_sha256": "6d75e1888373b6a0b302bfc568ccffa697a031a4bfbcf6c42bd9d5d809b7587c",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.0,
+      "planner_finish": [
+        {
+          "ros_time": 1028.23,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": [
+        "Watching dynamic repair reference=1010.265000000."
+      ]
+    },
+    {
+      "trial": "checked_side",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 49.38,
+      "peak_signed_deg": -49.38,
+      "peak_t_s": 37.44,
+      "peak_xy": [
+        2.823,
+        0.106
+      ],
+      "mode": "arm_only",
+      "source": "native_polynomial",
+      "ref": 1038.305,
+      "phase": 1.3430710615890107,
+      "gear": 1,
+      "reference_yaw_deg": -46.53541272348069,
+      "issued_age_s": 0.055,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.01846643846770138,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.501,
+      "routes": [
+        {
+          "ref": 1003.17,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1032.78,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1038.305,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 3.83,
+        "reference_wait_hold": 0.0,
+        "nominal": 49.37,
+        "whole_body_fallback": 45.72,
+        "arm_only": 49.38,
+        "standby_extension": 3.78
+      },
+      "deployment_sha256": "6d75e1888373b6a0b302bfc568ccffa697a031a4bfbcf6c42bd9d5d809b7587c",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.13,
+      "planner_finish": [
+        {
+          "ros_time": 1042.575,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": []
+    },
+    {
+      "trial": "checked_center",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 179.56,
+      "peak_signed_deg": 179.56,
+      "peak_t_s": 87.445,
+      "peak_xy": [
+        3.08,
+        0.651
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1085.91,
+      "phase": 3.078976844223928,
+      "gear": -1,
+      "reference_yaw_deg": -179.27249202937085,
+      "issued_age_s": 0.135,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.046487581470370604,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.414,
+      "routes": [
+        {
+          "ref": 1002.955,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1056.365,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            2.96,
+            1.122
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1067.025,
+          "gears": [
+            -1,
+            1
+          ],
+          "endpoint": [
+            2.996,
+            0.545
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.069,
+          "measured_reverse_m": 0.069
+        },
+        {
+          "ref": 1085.91,
+          "gears": [
+            -1
+          ],
+          "endpoint": [
+            3.0,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.807,
+          "measured_reverse_m": 0.807
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 118.5,
+        "nominal": 179.56,
+        "whole_body_fallback": 86.74,
+        "arm_only": 114.91,
+        "terminal_pose_alignment": 10.15,
+        "standby_extension": 8.39
+      },
+      "deployment_sha256": "6d75e1888373b6a0b302bfc568ccffa697a031a4bfbcf6c42bd9d5d809b7587c",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 1,
+      "native_final_measured_reverse_m": 0.807,
+      "total_measured_reverse_m": 1.153,
+      "planner_finish": [
+        {
+          "ros_time": 1105.555,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 1,
+      "local_measured_reverse_m": 0.069,
+      "rejoin_log": [
+        "Checked inward pass waypoint (2.35, 0.98), yaw -0.54 rad.",
+        "Watching dynamic repair reference=1056.365000000.",
+        "old=1.406 chord=1.071 esdf=606 accepted=0 attempts_left=2",
+        "Watching dynamic repair reference=1067.025000000.",
+        "Watching dynamic repair reference=1085.910000000.",
+        "old=0.921 chord=0.572 esdf=854 accepted=0 attempts_left=2",
+        "old=0.850 chord=0.635 esdf=869 accepted=0 attempts_left=1"
+      ]
+    },
+    {
+      "trial": "checked_center_repeat",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 179.77,
+      "peak_signed_deg": 179.77,
+      "peak_t_s": 90.975,
+      "peak_xy": [
+        3.141,
+        0.638
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1089.25,
+      "phase": 3.4150303518943543,
+      "gear": -1,
+      "reference_yaw_deg": 171.72322206572883,
+      "issued_age_s": 0.14,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.03977679827625324,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.373,
+      "routes": [
+        {
+          "ref": 1003.03,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1060.79,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            2.967,
+            1.122
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1071.42,
+          "gears": [
+            -1,
+            1
+          ],
+          "endpoint": [
+            2.999,
+            0.554
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.076,
+          "measured_reverse_m": 0.075
+        },
+        {
+          "ref": 1089.25,
+          "gears": [
+            -1
+          ],
+          "endpoint": [
+            3.0,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.873,
+          "measured_reverse_m": 0.868
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 118.47,
+        "nominal": 179.77,
+        "whole_body_fallback": 86.37,
+        "arm_only": 116.96,
+        "terminal_pose_alignment": 7.85,
+        "standby_extension": 6.81
+      },
+      "deployment_sha256": "6d75e1888373b6a0b302bfc568ccffa697a031a4bfbcf6c42bd9d5d809b7587c",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 1,
+      "native_final_measured_reverse_m": 0.868,
+      "total_measured_reverse_m": 1.359,
+      "planner_finish": [
+        {
+          "ros_time": 1108.89,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 1,
+      "local_measured_reverse_m": 0.075,
+      "rejoin_log": [
+        "Watching dynamic repair reference=1060.789999999.",
+        "old=1.426 chord=1.092 esdf=650 accepted=0 attempts_left=2",
+        "Watching dynamic repair reference=1071.420000000.",
+        "Watching dynamic repair reference=1089.250000000.",
+        "old=0.924 chord=0.563 esdf=887 accepted=0 attempts_left=2",
+        "old=0.864 chord=0.606 esdf=902 accepted=0 attempts_left=1"
+      ]
+    },
+    {
+      "trial": "direct_side",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 47.35,
+      "peak_signed_deg": 47.35,
+      "peak_t_s": 14.975,
+      "peak_xy": [
+        0.973,
+        0.09
+      ],
+      "mode": "whole_body_fallback",
+      "source": "native_polynomial",
+      "ref": 1003.19,
+      "phase": 5.526645860468593,
+      "gear": 1,
+      "reference_yaw_deg": 0.0,
+      "issued_age_s": 0.05,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.006303512629079009,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.509,
+      "routes": [
+        {
+          "ref": 1003.19,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1036.945,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.91,
+        "reference_wait_hold": 0.0,
+        "nominal": 47.0,
+        "whole_body_fallback": 47.35,
+        "arm_only": 46.64,
+        "standby_extension": 3.19
+      },
+      "deployment_sha256": "6d75e1888373b6a0b302bfc568ccffa697a031a4bfbcf6c42bd9d5d809b7587c",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.105,
+      "planner_finish": [
+        {
+          "ros_time": 1047.97,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": [
+        "Checked inward pass waypoint (2.36, 0.31), yaw -0.39 rad.",
+        "Joined checked forward arcs through the flank to the true goal."
+      ]
+    }
+  ],
+  "other_offline_iterations": [
+    {
+      "trial": "center_1",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 55.59,
+      "peak_signed_deg": 55.59,
+      "peak_t_s": 16.015,
+      "peak_xy": [
+        0.828,
+        0.126
+      ],
+      "mode": "whole_body_fallback",
+      "source": "native_polynomial",
+      "ref": 1003.029999999,
+      "phase": 5.466259053692745,
+      "gear": 1,
+      "reference_yaw_deg": 0.0,
+      "issued_age_s": 0.02,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": false,
+      "goal_error_m": 0.263027502969977,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.417,
+      "routes": [
+        {
+          "ref": 1003.03,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1064.17,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 0.0,
+        "nominal": 52.03,
+        "whole_body_fallback": 55.59,
+        "arm_only": 50.15
+      },
+      "deployment_sha256": "a5bfbfd3ca06c4d250ea864341d111956624073660593228d04f4836d910dcba",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.149,
+      "planner_finish": [],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": []
+    },
+    {
+      "trial": "center_2",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 179.88,
+      "peak_signed_deg": -179.88,
+      "peak_t_s": 83.39,
+      "peak_xy": [
+        3.148,
+        0.799
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1081.16,
+      "phase": 3.7597178238144875,
+      "gear": -1,
+      "reference_yaw_deg": 169.80562623706288,
+      "issued_age_s": 0.025,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.039230189157939827,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.238,
+      "routes": [
+        {
+          "ref": 1003.0,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1057.295,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            2.969,
+            1.215
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1066.09,
+          "gears": [
+            -1,
+            1
+          ],
+          "endpoint": [
+            2.987,
+            0.613
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.086,
+          "measured_reverse_m": 0.085
+        },
+        {
+          "ref": 1081.16,
+          "gears": [
+            -1
+          ],
+          "endpoint": [
+            3.0,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.961,
+          "measured_reverse_m": 0.961
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 108.95,
+        "nominal": 179.88,
+        "whole_body_fallback": 74.97,
+        "arm_only": 111.53,
+        "standby_extension": 2.29
+      },
+      "deployment_sha256": "4844a516a474caff1436fb2e3763ef9fe541271fbb248f513a46bd56b4ab5972",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 1,
+      "native_final_measured_reverse_m": 0.961,
+      "total_measured_reverse_m": 1.708,
+      "planner_finish": [
+        {
+          "ros_time": 1099.64,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 1,
+      "local_measured_reverse_m": 0.085,
+      "rejoin_log": [
+        "Watching dynamic repair reference=1066.089999999."
+      ]
+    },
+    {
+      "trial": "center_3",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 134.69,
+      "peak_signed_deg": -134.69,
+      "peak_t_s": 70.13,
+      "peak_xy": [
+        2.318,
+        1.04
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1071.349999999,
+      "phase": 1.16500000100011,
+      "gear": -1,
+      "reference_yaw_deg": -133.23423960373745,
+      "issued_age_s": 0.1,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.006451510256590156,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.413,
+      "routes": [
+        {
+          "ref": 1002.9,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1071.35,
+          "gears": [
+            -1,
+            1
+          ],
+          "endpoint": [
+            2.548,
+            1.002
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.214,
+          "measured_reverse_m": 0.213
+        },
+        {
+          "ref": 1081.81,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            2.945,
+            0.979
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1088.395,
+          "gears": [
+            1,
+            -1
+          ],
+          "endpoint": [
+            3.0,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.556,
+          "measured_reverse_m": 0.551
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 130.32,
+        "nominal": 134.69,
+        "whole_body_fallback": 130.35,
+        "arm_only": 130.47,
+        "standby_extension": 3.08
+      },
+      "deployment_sha256": "e0f1837203639d8eff6918f81c6a705e72436e9ff0b8e2020f7eb0a7ccbc839d",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 1,
+      "native_final_measured_reverse_m": 0.551,
+      "total_measured_reverse_m": 1.528,
+      "planner_finish": [
+        {
+          "ros_time": 1103.41,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 1,
+      "local_measured_reverse_m": 0.213,
+      "rejoin_log": [
+        "Checked inward pass waypoint (2.57, 0.97), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.79), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.80), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.98), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.55, 1.00), yaw -0.79 rad.",
+        "Watching dynamic repair reference=1071.349999999.",
+        "Watching dynamic repair reference=1081.809999999.",
+        "old=1.261 chord=0.993 esdf=828 accepted=0 attempts_left=2"
+      ]
+    },
+    {
+      "trial": "crossing_1",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 39.61,
+      "peak_signed_deg": 39.61,
+      "peak_t_s": 21.66,
+      "peak_xy": [
+        2.702,
+        -0.317
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1010.02,
+      "phase": 13.135382461787689,
+      "gear": 1,
+      "reference_yaw_deg": 38.79507096786952,
+      "issued_age_s": 0.095,
+      "goal_xy": [
+        3.2,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.019638373811712174,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.299,
+      "routes": [
+        {
+          "ref": 1003.0,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1006.0,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1010.02,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 3.2,
+        "reference_wait_hold": 16.11,
+        "nominal": 39.61,
+        "whole_body_fallback": 30.74,
+        "standby_extension": 3.28
+      },
+      "deployment_sha256": "a5bfbfd3ca06c4d250ea864341d111956624073660593228d04f4836d910dcba",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.0,
+      "planner_finish": [
+        {
+          "ros_time": 1028.535,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": [
+        "Watching long dynamic repair reference=1010.020000000."
+      ]
+    },
+    {
+      "trial": "crossing_2",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 53.95,
+      "peak_signed_deg": 53.95,
+      "peak_t_s": 21.34,
+      "peak_xy": [
+        2.903,
+        -0.299
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1009.57,
+      "phase": 14.20999999999974,
+      "gear": 1,
+      "reference_yaw_deg": 52.703690120700855,
+      "issued_age_s": 0.065,
+      "goal_xy": [
+        3.2,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.014612445675253612,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.338,
+      "routes": [
+        {
+          "ref": 1002.935,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1005.93,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1009.57,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 2.62,
+        "reference_wait_hold": 12.55,
+        "nominal": 53.95,
+        "whole_body_fallback": 13.36,
+        "standby_extension": 3.36
+      },
+      "deployment_sha256": "4844a516a474caff1436fb2e3763ef9fe541271fbb248f513a46bd56b4ab5972",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.0,
+      "planner_finish": [
+        {
+          "ros_time": 1027.92,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": [
+        "Watching dynamic repair reference=1009.570000000."
+      ]
+    },
+    {
+      "trial": "crossing_3",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 49.64,
+      "peak_signed_deg": -49.64,
+      "peak_t_s": 15.9,
+      "peak_xy": [
+        1.304,
+        -0.133
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1011.025,
+      "phase": 6.135634392767244,
+      "gear": 1,
+      "reference_yaw_deg": -48.990892709151844,
+      "issued_age_s": 0.055,
+      "goal_xy": [
+        3.2,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.026252697047810105,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.239,
+      "routes": [
+        {
+          "ref": 1002.975,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1005.975,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1010.11,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1011.025,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 3.24,
+        "reference_wait_hold": 35.8,
+        "nominal": 49.64,
+        "whole_body_fallback": 31.9,
+        "standby_extension": 3.23
+      },
+      "deployment_sha256": "617a1151ea886ba0d76cdef30eb377d6394fe7b111b0f0a4d9fb8879cb45ca0e",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.0,
+      "planner_finish": [
+        {
+          "ros_time": 1031.74,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": [
+        "Watching dynamic repair reference=1010.109999999.",
+        "Watching dynamic repair reference=1011.025000000.",
+        "old=1.873 chord=1.666 esdf=190 accepted=0 attempts_left=2"
+      ]
+    },
+    {
+      "trial": "direct_center",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 119.57,
+      "peak_signed_deg": 119.57,
+      "peak_t_s": 71.305,
+      "peak_xy": [
+        3.051,
+        0.549
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1065.095,
+      "phase": 6.692706108880637,
+      "gear": -1,
+      "reference_yaw_deg": 117.57838767924083,
+      "issued_age_s": 0.01,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.018678187471214164,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.411,
+      "routes": [
+        {
+          "ref": 1003.12,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1054.175,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            2.945,
+            1.019
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1065.095,
+          "gears": [
+            1,
+            -1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.668,
+          "measured_reverse_m": 0.663
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 0.01,
+        "nominal": 119.57,
+        "whole_body_fallback": 55.85,
+        "arm_only": 116.53,
+        "standby_extension": 4.61
+      },
+      "deployment_sha256": "46d3c49781d8049740c41e00f59dba070229d6f8f50fffd415cec44121a92d1d",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 1,
+      "native_final_measured_reverse_m": 0.663,
+      "total_measured_reverse_m": 1.37,
+      "planner_finish": [
+        {
+          "ros_time": 1080.71,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0.0,
+      "rejoin_log": [
+        "Checked inward pass waypoint (2.36, 0.89), yaw -0.54 rad.",
+        "Watching dynamic repair reference=1054.174999999."
+      ]
+    },
+    {
+      "trial": "direct_center_repeat",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 69.1,
+      "peak_signed_deg": -69.1,
+      "peak_t_s": 51.35,
+      "peak_xy": [
+        2.262,
+        1.139
+      ],
+      "mode": "whole_body_fallback",
+      "source": "native_polynomial",
+      "ref": 1002.985,
+      "phase": 5.454769768815754,
+      "gear": 1,
+      "reference_yaw_deg": 0.0,
+      "issued_age_s": 0.035,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": false,
+      "goal_error_m": 1.3302434877054337,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.439,
+      "routes": [
+        {
+          "ref": 1002.985,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1056.465,
+          "gears": [
+            -1,
+            1
+          ],
+          "endpoint": [
+            2.952,
+            1.12
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 0.0,
+        "nominal": 0.0,
+        "whole_body_fallback": 69.1
+      },
+      "deployment_sha256": "46d3c49781d8049740c41e00f59dba070229d6f8f50fffd415cec44121a92d1d",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.24,
+      "planner_finish": [],
+      "local_reverse_segments": 1,
+      "local_measured_reverse_m": 0.0,
+      "rejoin_log": [
+        "Checked inward pass waypoint (2.35, 0.97), yaw -0.54 rad.",
+        "Checked inward pass waypoint (2.36, 0.98), yaw -0.54 rad.",
+        "Watching dynamic repair reference=1056.464999999."
+      ]
+    },
+    {
+      "trial": "direct_crossing",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 40.66,
+      "peak_signed_deg": 40.66,
+      "peak_t_s": 20.69,
+      "peak_xy": [
+        2.745,
+        -0.289
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1009.45,
+      "phase": 13.273881193409752,
+      "gear": 1,
+      "reference_yaw_deg": 39.75061034516175,
+      "issued_age_s": 0.135,
+      "goal_xy": [
+        3.2,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.02066334103151394,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.275,
+      "routes": [
+        {
+          "ref": 1002.965,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1009.45,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 3.85,
+        "reference_wait_hold": 15.99,
+        "nominal": 40.66,
+        "whole_body_fallback": 25.3,
+        "standby_extension": 3.84
+      },
+      "deployment_sha256": "46d3c49781d8049740c41e00f59dba070229d6f8f50fffd415cec44121a92d1d",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.0,
+      "planner_finish": [
+        {
+          "ros_time": 1027.25,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": [
+        "Watching dynamic repair reference=1009.450000000."
+      ]
+    },
+    {
+      "trial": "final_center",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 80.45,
+      "peak_signed_deg": -80.45,
+      "peak_t_s": 66.86,
+      "peak_xy": [
+        2.886,
+        0.663
+      ],
+      "mode": "whole_body_fallback",
+      "source": "native_polynomial",
+      "ref": 1002.97,
+      "phase": 5.476651126664569,
+      "gear": 1,
+      "reference_yaw_deg": 0.0,
+      "issued_age_s": 0.025,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": false,
+      "goal_error_m": 0.4126604672995536,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.418,
+      "routes": [
+        {
+          "ref": 1002.97,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 0.0,
+        "nominal": 0.0,
+        "whole_body_fallback": 80.45
+      },
+      "deployment_sha256": "1ad2668d40f2e3651ce7694fd7eea20fe91920ceda27a675fbabcadb450681dc",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.126,
+      "planner_finish": [],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": [
+        "Checked inward pass waypoint (2.57, 0.97), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 1.01), yaw -0.79 rad."
+      ]
+    },
+    {
+      "trial": "final_crossing",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 42.05,
+      "peak_signed_deg": -42.05,
+      "peak_t_s": 12.86,
+      "peak_xy": [
+        1.005,
+        -0.17
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1010.035,
+      "phase": 4.0985713069077105,
+      "gear": 1,
+      "reference_yaw_deg": -41.46016729107348,
+      "issued_age_s": 0.13,
+      "goal_xy": [
+        3.2,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.017327596485459472,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.399,
+      "routes": [
+        {
+          "ref": 1002.855,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1005.865,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1010.035,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 3.34,
+        "reference_wait_hold": 17.4,
+        "nominal": 42.05,
+        "whole_body_fallback": 30.97,
+        "standby_extension": 3.35
+      },
+      "deployment_sha256": "1ad2668d40f2e3651ce7694fd7eea20fe91920ceda27a675fbabcadb450681dc",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.0,
+      "planner_finish": [
+        {
+          "ros_time": 1029.21,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": [
+        "Watching dynamic repair reference=1010.035000000."
+      ]
+    },
+    {
+      "trial": "final_side",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 53.88,
+      "peak_signed_deg": -53.88,
+      "peak_t_s": 40.08,
+      "peak_xy": [
+        2.371,
+        0.524
+      ],
+      "mode": "whole_body_fallback",
+      "source": "native_polynomial",
+      "ref": 1003.159999999,
+      "phase": 6.334158615146014,
+      "gear": 1,
+      "reference_yaw_deg": 0.0,
+      "issued_age_s": 0.045,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.015313380062473144,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.513,
+      "routes": [
+        {
+          "ref": 1003.16,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1046.675,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 1.97,
+        "reference_wait_hold": 0.0,
+        "nominal": 41.95,
+        "whole_body_fallback": 53.88,
+        "arm_only": 41.97,
+        "standby_extension": 3.28
+      },
+      "deployment_sha256": "1ad2668d40f2e3651ce7694fd7eea20fe91920ceda27a675fbabcadb450681dc",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.098,
+      "planner_finish": [
+        {
+          "ros_time": 1052.67,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": []
+    },
+    {
+      "trial": "release_center",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 99.61,
+      "peak_signed_deg": -99.61,
+      "peak_t_s": 69.59,
+      "peak_xy": [
+        3.143,
+        0.358
+      ],
+      "mode": "whole_body_fallback",
+      "source": "native_polynomial",
+      "ref": 1051.529999999,
+      "phase": 9.57063436928628,
+      "gear": 1,
+      "reference_yaw_deg": -52.58356644445222,
+      "issued_age_s": 4.235,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": false,
+      "goal_error_m": 0.3856270748720624,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.407,
+      "routes": [
+        {
+          "ref": 1004.145,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1051.53,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 0.0,
+        "nominal": 16.95,
+        "whole_body_fallback": 92.89,
+        "arm_only": 18.19
+      },
+      "deployment_sha256": "7839c6fa7b45f2f956128a4b171e03f006df1a4515ff7597de0f20e07b5f583f",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.154,
+      "planner_finish": [],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": [
+        "Checked inward pass waypoint (2.57, 0.97), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.97), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.73), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.97), yaw -0.79 rad.",
+        "Watching dynamic repair reference=1051.529999999."
+      ]
+    },
+    {
+      "trial": "release_crossing",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 58.9,
+      "peak_signed_deg": 58.9,
+      "peak_t_s": 23.11,
+      "peak_xy": [
+        2.79,
+        -0.44
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1009.525,
+      "phase": 15.212621063390731,
+      "gear": 1,
+      "reference_yaw_deg": 57.838238090824234,
+      "issued_age_s": 0.1,
+      "goal_xy": [
+        3.2,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.017723635658515577,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.313,
+      "routes": [
+        {
+          "ref": 1003.075,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1005.965,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1009.525,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 3.53,
+        "reference_wait_hold": 3.24,
+        "nominal": 58.9,
+        "whole_body_fallback": 20.68,
+        "standby_extension": 3.59
+      },
+      "deployment_sha256": "7839c6fa7b45f2f956128a4b171e03f006df1a4515ff7597de0f20e07b5f583f",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.0,
+      "planner_finish": [
+        {
+          "ros_time": 1030.49,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": [
+        "Watching dynamic repair reference=1009.525000000.",
+        "old=2.061 chord=1.674 esdf=168 accepted=0 attempts_left=2",
+        "old=1.734 chord=1.493 esdf=183 accepted=0 attempts_left=1"
+      ]
+    },
+    {
+      "trial": "repeat_center",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 179.56,
+      "peak_signed_deg": 179.56,
+      "peak_t_s": 108.435,
+      "peak_xy": [
+        3.123,
+        0.617
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1107.154999999,
+      "phase": 3.1981661252992915,
+      "gear": -1,
+      "reference_yaw_deg": 178.973236379452,
+      "issued_age_s": 0.06,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": false,
+      "goal_error_m": 0.15797949556728022,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.375,
+      "routes": [
+        {
+          "ref": 1003.01,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1077.605,
+          "gears": [
+            -1,
+            1
+          ],
+          "endpoint": [
+            2.94,
+            1.093
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.03,
+          "measured_reverse_m": 0.028
+        },
+        {
+          "ref": 1088.37,
+          "gears": [
+            -1,
+            1
+          ],
+          "endpoint": [
+            2.977,
+            0.541
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.082,
+          "measured_reverse_m": 0.082
+        },
+        {
+          "ref": 1107.155,
+          "gears": [
+            -1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.771,
+          "measured_reverse_m": 0.771
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 118.01,
+        "nominal": 179.56,
+        "whole_body_fallback": 68.78,
+        "arm_only": 116.55
+      },
+      "deployment_sha256": "1ad2668d40f2e3651ce7694fd7eea20fe91920ceda27a675fbabcadb450681dc",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 1,
+      "native_final_measured_reverse_m": 0.771,
+      "total_measured_reverse_m": 1.089,
+      "planner_finish": [],
+      "local_reverse_segments": 2,
+      "local_measured_reverse_m": 0.11,
+      "rejoin_log": [
+        "Checked inward pass waypoint (2.56, 0.97), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.67, 0.82), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.67, 0.82), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.67, 0.82), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.67, 0.82), yaw -0.79 rad.",
+        "Watching dynamic repair reference=1077.605000000.",
+        "old=1.445 chord=1.160 esdf=818 accepted=0 attempts_left=2",
+        "Watching dynamic repair reference=1088.369999999.",
+        "Watching dynamic repair reference=1107.154999999.",
+        "old=0.951 chord=0.547 esdf=1066 accepted=0 attempts_left=2",
+        "old=0.886 chord=0.596 esdf=1081 accepted=0 attempts_left=1"
+      ]
+    },
+    {
+      "trial": "side_1",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 46.51,
+      "peak_signed_deg": 46.51,
+      "peak_t_s": 16.205,
+      "peak_xy": [
+        0.997,
+        0.117
+      ],
+      "mode": "whole_body_fallback",
+      "source": "native_polynomial",
+      "ref": 1002.99,
+      "phase": 6.280544772415473,
+      "gear": 1,
+      "reference_yaw_deg": 0.0,
+      "issued_age_s": 0.03,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.01656870908615518,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.479,
+      "routes": [
+        {
+          "ref": 1002.99,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1030.78,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.87,
+        "reference_wait_hold": 0.0,
+        "nominal": 42.48,
+        "whole_body_fallback": 46.51,
+        "arm_only": 42.13,
+        "standby_extension": 1.5
+      },
+      "deployment_sha256": "a5bfbfd3ca06c4d250ea864341d111956624073660593228d04f4836d910dcba",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.16,
+      "planner_finish": [
+        {
+          "ros_time": 1043.565,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": []
+    },
+    {
+      "trial": "side_2",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 67.96,
+      "peak_signed_deg": -67.96,
+      "peak_t_s": 41.405,
+      "peak_xy": [
+        2.82,
+        0.226
+      ],
+      "mode": "arm_only",
+      "source": "native_polynomial",
+      "ref": 1035.049999999,
+      "phase": 6.970469444306998,
+      "gear": 1,
+      "reference_yaw_deg": -66.5657693078865,
+      "issued_age_s": 0.115,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.01736220608591876,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.512,
+      "routes": [
+        {
+          "ref": 1003.05,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1035.05,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 1.99,
+        "reference_wait_hold": 0.0,
+        "nominal": 67.73,
+        "whole_body_fallback": 47.27,
+        "arm_only": 67.96,
+        "standby_extension": 2.79
+      },
+      "deployment_sha256": "e0f1837203639d8eff6918f81c6a705e72436e9ff0b8e2020f7eb0a7ccbc839d",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.143,
+      "planner_finish": [
+        {
+          "ros_time": 1048.345,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": []
+    },
+    {
+      "trial": "verified_center",
+      "full_samples": 2400,
+      "max_abs_yaw_deg": 102.05,
+      "peak_signed_deg": -102.05,
+      "peak_t_s": 114.85,
+      "peak_xy": [
+        2.181,
+        1.003
+      ],
+      "mode": "arm_only",
+      "source": "native_polynomial",
+      "ref": 1116.944999999,
+      "phase": 0.0,
+      "gear": -1,
+      "reference_yaw_deg": -100.05639580629575,
+      "issued_age_s": 0.135,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": false,
+      "goal_error_m": 1.3979792254976102,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.416,
+      "routes": [
+        {
+          "ref": 1002.985,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1116.945,
+          "gears": [
+            -1,
+            1
+          ],
+          "endpoint": [
+            2.591,
+            1.003
+          ],
+          "local": true,
+          "tracked_reverse_m": 0.087,
+          "measured_reverse_m": 0.087
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 0.0,
+        "reference_wait_hold": 0.0,
+        "nominal": 99.8,
+        "whole_body_fallback": 100.62,
+        "arm_only": 102.05
+      },
+      "deployment_sha256": "7e08504cc9bae25a99845b3b00f39afa01e96467dfcc68270416f05d983bf403",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.676,
+      "planner_finish": [],
+      "local_reverse_segments": 1,
+      "local_measured_reverse_m": 0.087,
+      "rejoin_log": [
+        "Checked inward pass waypoint (2.57, 0.97), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.97), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.97), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.79), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.78), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.77), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 1.01), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.76), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.76), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.80), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.76), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.57, 0.79), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.59, 0.76), yaw -0.79 rad.",
+        "Checked inward pass waypoint (2.59, 1.00), yaw -0.79 rad.",
+        "Watching dynamic repair reference=1116.944999999.",
+        "Checked inward pass waypoint (2.59, 0.85), yaw -0.79 rad."
+      ]
+    },
+    {
+      "trial": "verified_crossing",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 43.62,
+      "peak_signed_deg": 43.62,
+      "peak_t_s": 22.675,
+      "peak_xy": [
+        2.819,
+        -0.265
+      ],
+      "mode": "nominal",
+      "source": "native_polynomial",
+      "ref": 1009.339999999,
+      "phase": 14.519908837484543,
+      "gear": 1,
+      "reference_yaw_deg": 43.02439038326255,
+      "issued_age_s": 0.04,
+      "goal_xy": [
+        3.2,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.025148411772293176,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.265,
+      "routes": [
+        {
+          "ref": 1002.8,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1005.795,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1009.34,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.2,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 3.28,
+        "reference_wait_hold": 30.95,
+        "nominal": 43.62,
+        "whole_body_fallback": 30.95,
+        "standby_extension": 4.05
+      },
+      "deployment_sha256": "7e08504cc9bae25a99845b3b00f39afa01e96467dfcc68270416f05d983bf403",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.0,
+      "planner_finish": [
+        {
+          "ros_time": 1028.795,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": [
+        "Watching dynamic repair reference=1009.339999999."
+      ]
+    },
+    {
+      "trial": "verified_side",
+      "full_samples": 1400,
+      "max_abs_yaw_deg": 52.68,
+      "peak_signed_deg": -52.68,
+      "peak_t_s": 30.5,
+      "peak_xy": [
+        2.382,
+        0.532
+      ],
+      "mode": "whole_body_fallback",
+      "source": "native_polynomial",
+      "ref": 1002.995,
+      "phase": 5.5084130527008375,
+      "gear": 1,
+      "reference_yaw_deg": 0.0,
+      "issued_age_s": 0.035,
+      "goal_xy": [
+        3.0,
+        0.0
+      ],
+      "goal": true,
+      "goal_error_m": 0.02004853366980987,
+      "collision": false,
+      "violation": null,
+      "min_external_gap_m": 0.505,
+      "routes": [
+        {
+          "ref": 1002.995,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        },
+        {
+          "ref": 1037.24,
+          "gears": [
+            1
+          ],
+          "endpoint": [
+            3.0,
+            -0.0
+          ],
+          "local": false,
+          "tracked_reverse_m": 0.0,
+          "measured_reverse_m": 0.0
+        }
+      ],
+      "max_abs_yaw_by_delivered_mode_deg": {
+        "standby_hold": 1.2,
+        "reference_wait_hold": 0.0,
+        "nominal": 46.39,
+        "whole_body_fallback": 52.68,
+        "arm_only": 46.62,
+        "standby_extension": 2.77
+      },
+      "deployment_sha256": "7839c6fa7b45f2f956128a4b171e03f006df1a4515ff7597de0f20e07b5f583f",
+      "horizon_m": 3.2,
+      "native_terminal_reverse_local": 0,
+      "native_terminal_reverse_global": 0,
+      "native_final_measured_reverse_m": 0.0,
+      "total_measured_reverse_m": 0.137,
+      "planner_finish": [
+        {
+          "ros_time": 1045.21,
+          "kind": "planner_finish",
+          "data": true
+        }
+      ],
+      "local_reverse_segments": 0,
+      "local_measured_reverse_m": 0,
+      "rejoin_log": []
+    }
+  ]
+}

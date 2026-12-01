@@ -1,0 +1,105 @@
+{
+  "trial": "arm_head_on/mppi_arm",
+  "integration_step_s": 0.005,
+  "duration_s": 20.0,
+  "method": "Numerical counterfactual from logged appearance. Apply the arm target immediately, use the first native polynomial speed on its straight path, and propagate the box at its logged velocity. A signed gap below zero means contact. Values after first contact are hypothetical penetration.",
+  "scope": "Two predetermined targets. This does not exhaust all possible joint trajectories.",
+  "arm_speed_limits_rad_s": [
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15
+  ],
+  "arm_acceleration_limits_rad_s2": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
+  ],
+  "initial_state": [
+    0.46711339905743793,
+    0.0,
+    0.0,
+    0.2358568714198396,
+    0.0,
+    -0.018537459100910775,
+    0.5382561680792934,
+    -1.0570205614006731,
+    -0.013249710032311582,
+    0.9456278861092166,
+    0.003702582090505137,
+    -0.015766822752535534,
+    0.014693381289258236,
+    -0.006790306033307104,
+    -0.011239699169585244,
+    -0.0013889807584451742,
+    0.003104654544378648
+  ],
+  "box_velocity_m_s": [
+    -0.1,
+    -0.0,
+    0.0
+  ],
+  "static_witness": {
+    "scope": "sampled geometric witness only; never passed to controllers",
+    "appearance": {
+      "fixed_min_gap_m": 0.24235430408958894,
+      "arm_min_gap_m": -0.12580000423606338,
+      "configuration_valid": true
+    },
+    "retract": {
+      "fixed_min_gap_m": 0.24235430408958894,
+      "arm_min_gap_m": 0.05534021505374523,
+      "configuration_valid": true
+    },
+    "arm_only_geometry_available": true
+  },
+  "immediate_retract": {
+    "target_deg": [
+      0,
+      140,
+      -60,
+      0,
+      15,
+      0
+    ],
+    "first_arm_contact_after_appearance_s": 2.7,
+    "min_arm_gap_m": -0.09644864708385256,
+    "time_of_min_arm_gap_s": 3.495,
+    "min_base_gap_m": 0.24235430408958894,
+    "min_configuration_gap_m": 0.00299999999999985,
+    "max_abs_joint_speed_rad_s": 0.1499999999999997,
+    "max_abs_joint_acceleration_rad_s2": 0.35,
+    "joints_within_position_limits": true,
+    "final_base_xy_m": [
+      3.028063544881813,
+      0.0
+    ]
+  },
+  "immediate_side_swing": {
+    "target_deg": [
+      95,
+      30,
+      -60,
+      0,
+      54,
+      0
+    ],
+    "first_arm_contact_after_appearance_s": 3.145,
+    "min_arm_gap_m": -0.12345080098414549,
+    "time_of_min_arm_gap_s": 4.355,
+    "min_base_gap_m": 0.24235430408958894,
+    "min_configuration_gap_m": 0.0029999999999998916,
+    "max_abs_joint_speed_rad_s": 0.1499999999999997,
+    "max_abs_joint_acceleration_rad_s2": 0.35,
+    "joints_within_position_limits": true,
+    "final_base_xy_m": [
+      3.028063544881813,
+      0.0
+    ]
+  }
+}

@@ -83,24 +83,40 @@ class SnapshotHistory:
 
 def prepare(args):
     out = args.out.resolve(); out.mkdir(parents=True, exist_ok=False)
+    profile = yaml.safe_load((ROOT/'src/mm_remani/config/mppi.yaml').read_text())
     config = roslaunch.ROSLaunchConfig()
+    # Keep the simulation's predictive-obstacle profile independent of the
+    # real robot's occupancy-only / longer-horizon trial.
     roslaunch.XmlLoader().load(str(ROOT/'src/mm_remani/launch/exp0_real.launch'), config,
-                              argv=['use_mppi:=true', 'hardware_enabled:=false'], verbose=False)
+                              argv=['use_mppi:=true', 'hardware_enabled:=false',
+                                    'enable_dynamic_tracker_shadow:=true',
+                                    'enable_dynamic_avoidance:=true',
+                                    'mppi_rate_hz:='+str(profile['rate_hz']),
+                                    'mppi_deadline_s:='+str(profile['deadline_s']),
+                                    'mppi_horizon:='+str(profile['horizon'])], verbose=False)
     prefixes = ('/remani_planner_node/', '/mm_controller_node/', '/whole_body_mppi/',
                 '/dynamic_obstacle_tracker/', '/real_base_tracker/', '/joint_cmd_bridge/')
     params = {k: v.value for k, v in config.params.items() if k.startswith(prefixes)}
+    params['/robot_description'] = config.params['/robot_description'].value
     # grid_map offsets are relative to base_link, not ground. The original
     # localization bridge places that planar frame 0.115 m above ground.
     base_z = float(config.params['/fastlio_to_odom/base_z'].value)
     lidar_offset = [float(params['/remani_planner_node/grid_map/lidar_offset_'+axis]) for axis in 'xyz']
-    bridge_offset = [float(config.params['/fastlio_to_odom/lidar_offset_'+axis].value) for axis in 'xyz']
-    if not np.isfinite([base_z, *lidar_offset]).all() or not np.allclose(lidar_offset, bridge_offset, rtol=0., atol=1e-12):
-        raise ValueError('planner and localization lidar geometry must agree')
+    if not np.isfinite([base_z, *lidar_offset]).all():
+        raise ValueError('invalid base height or lidar mount position')
+    rpy_name = '/remani_lidar_mount/rpy_deg'
+    mount_rpy_deg = np.asarray(config.params[rpy_name].value, dtype=float)
+    if mount_rpy_deg.shape != (3,) or not np.isfinite(mount_rpy_deg).all():
+        raise ValueError('expected three finite lidar mount angles in degrees')
+    params[rpy_name] = mount_rpy_deg.tolist()
     params['/use_sim_time'] = True
-    profile = yaml.safe_load((ROOT/'src/mm_remani/config/mppi.yaml').read_text())
+    initial_state = (params['/remani_planner_node/fsm/init_state']
+                     if getattr(args, 'native_standby', False)
+                     else [0.,0.,0.,110.,-60.,0.,30.,0.])
+    initial_arm = np.deg2rad(initial_state[2:]).tolist()
     overrides = {}
     for name in ('remani_planner_node', 'mm_controller_node'):
-        for key, val in {'fsm/target_type': 1, 'fsm/init_state': [0.,0.,0.,110.,-60.,0.,30.,0.],
+        for key, val in {'fsm/target_type': 1, 'fsm/init_state': initial_state,
                          'fsm/init_gripper_close': False, 'fsm/capture_startup_standby': False}.items():
             overrides['/'+name+'/'+key] = val
     for key, val in {'grid_map/map_size_x':4., 'grid_map/map_size_y':4., 'grid_map/map_size_z':2.5,
@@ -136,6 +152,7 @@ def prepare(args):
         overrides['/real_base_tracker/'+key] = value
     for key, value in dict(out=str(out), scene=args.scene, duration=args.duration,
                            sensor_model=args.sensor_model, base_z=base_z, lidar_offset=lidar_offset,
+                           initial_arm=initial_arm,
                            goal=[] if args.goal_x is None else [args.goal_x,0.,0.],
                            realtime_factor=args.realtime_factor, base_limits=limits,
                            arm_velocity=profile['arm_velocity'],
@@ -149,14 +166,15 @@ def prepare(args):
     metadata = dict(group=args.group, seed=args.seed, scene=args.scene,
         source='current main project; native control means MPPI disabled, not untouched upstream',
         physical_base_locked=False, controller_profile=profile, duration_s=args.duration,
+        initial_arm_rad=initial_arm,
         navigation_goal=None if args.goal_x is None else [args.goal_x,0.,0.],
         uncertainty_scale=args.uncertainty_scale,
         arm_execution_model=args.arm_execution_model,
         sensor_model=args.sensor_model,
         sensor_geometry=dict(base_link_ground_z_m=base_z, base_to_lidar_xyz_m=lidar_offset,
-            lidar_ground_z_m=base_z+lidar_offset[2], base_to_lidar_rpy_rad=[0.,0.,0.],
+            lidar_ground_z_m=base_z+lidar_offset[2], base_to_lidar_rpy_rad=np.deg2rad(mount_rpy_deg).tolist(),
             source_parameters=['/fastlio_to_odom/base_z', '/remani_planner_node/grid_map/lidar_offset_{x,y,z}',
-                               '/fastlio_to_odom/lidar_offset_{x,y,z}'],
+                               rpy_name],
             elevation_deg=[-7.,52.] if args.sensor_model=='mid360' else None,
             minimum_range_m=.1 if args.sensor_model=='mid360' else None,
             cylinder_occlusion=args.sensor_model=='mid360', robot_occlusion=False,

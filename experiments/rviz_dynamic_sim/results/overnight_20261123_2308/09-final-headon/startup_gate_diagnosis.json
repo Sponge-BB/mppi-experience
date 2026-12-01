@@ -1,0 +1,119 @@
+{
+  "trial": "09-final-headon",
+  "category": "infrastructure_startup_failure",
+  "valid_headon_trial": false,
+  "goal_sent_ros_s": 1001.085,
+  "first_reference_stamp_ros_ns": 1001399999999,
+  "first_reference_observed_ros_s": 1001.414999999,
+  "first_controller_cmd_ctrl_ros_s": 1001.804999999,
+  "progress_samples": 357,
+  "progress_first_last_ros_s": [
+    1001.804999999,
+    1038.934999999
+  ],
+  "all_reference_ids_zero": true,
+  "motion_anchor_s": null,
+  "appearance_time_s": null,
+  "path_m": 0.0,
+  "ros_master_controller_trajectory_registration_wall": "2026-11-23 23:31:34,135: +SUB [/planning/trajectory] /mm_controller_node",
+  "cause": "The goal sender only tested how many clients subscribe to the goal. The native controller does not consume goals; it opens its polynomial subscriber after a startup sleep and first runs the fresh-feedback controller loop after another sleep. Earliest non-latched polynomial reached the recorder before the controller entered CMD_CTRL. No positive controller reference ID was ever observed. The exact per-subscriber TCP handshake at publication was not recorded in 09.",
+  "production_source": [
+    "src/mm_controller/src/mm_controller_node.cpp:7",
+    "src/mm_controller/src/mm_controller_fsm.cpp:147",
+    "src/mm_controller/src/controller_utils.cpp:6",
+    "src/mm_remani/scripts/run_dynamic_rviz_sim.py:360"
+  ],
+  "experiment_only_fix": "Read a recent native controller progress packet with reference=0, emitted only after fresh measured odometry and joint state pass process(), and confirm the planner outbound /planning/trajectory TCPROS connection to both mm_controller and MPPI. Recheck before the one original goal and record the controller source stamp and connected readers.",
+  "rerun_mapping": {
+    "09": {
+      "final": "14-vehicle-headon-final",
+      "matched_baseline": "15-vehicle-headon-before"
+    }
+  },
+  "other_trial_checks_at_audit": {
+    "04-vehicle-before": {
+      "first_reference": 1001.754999999,
+      "first_reference_clock_progress_ros_s": 1001.82,
+      "actor_appeared": true,
+      "source_gate_at_goal": null
+    },
+    "05-vehicle-intermediate": {
+      "first_reference": 1001.6449999990001,
+      "first_reference_clock_progress_ros_s": 1001.884999999,
+      "actor_appeared": true,
+      "source_gate_at_goal": null
+    },
+    "06-final-person-a": {
+      "first_reference": 1001.754999999,
+      "first_reference_clock_progress_ros_s": 1001.889999999,
+      "actor_appeared": true,
+      "source_gate_at_goal": null
+    },
+    "07-final-person-b": {
+      "first_reference": 1001.7500000000001,
+      "first_reference_clock_progress_ros_s": 1001.909999999,
+      "actor_appeared": true,
+      "source_gate_at_goal": null
+    },
+    "08-final-longstay": {
+      "first_reference": 1001.57,
+      "first_reference_clock_progress_ros_s": 1001.87,
+      "actor_appeared": true,
+      "source_gate_at_goal": null
+    },
+    "09-final-headon": {
+      "first_reference": 1001.3999999990001,
+      "first_reference_clock_progress_ros_s": null,
+      "actor_appeared": false,
+      "source_gate_at_goal": null
+    },
+    "10-final-empty": {
+      "first_reference": 1001.695,
+      "first_reference_clock_progress_ros_s": 1001.815,
+      "actor_appeared": null,
+      "source_gate_at_goal": null
+    },
+    "11-repeat-before": {
+      "first_reference": 1001.629999999,
+      "first_reference_clock_progress_ros_s": 1001.875,
+      "actor_appeared": true,
+      "source_gate_at_goal": null
+    },
+    "12-near-withdraw-before": {
+      "first_reference": 1001.735,
+      "first_reference_clock_progress_ros_s": 1001.815,
+      "actor_appeared": true,
+      "source_gate_at_goal": null
+    },
+    "13-near-withdraw-final": {
+      "first_reference": 1002.1599999990001,
+      "first_reference_clock_progress_ros_s": 1002.24,
+      "actor_appeared": true,
+      "source_gate_at_goal": {
+        "progress_source_s": 1001.82,
+        "checked_sim_s": 1001.825,
+        "reference": 0.0,
+        "trajectory_tcp_readers": [
+          "/dynamic_rviz_session",
+          "/mm_controller_node",
+          "/whole_body_mppi"
+        ]
+      }
+    },
+    "14-vehicle-headon-final": {
+      "first_reference": 1002.1349999990001,
+      "first_reference_clock_progress_ros_s": 1002.205,
+      "actor_appeared": true,
+      "source_gate_at_goal": {
+        "progress_source_s": 1001.815,
+        "checked_sim_s": 1001.82,
+        "reference": 0.0,
+        "trajectory_tcp_readers": [
+          "/dynamic_rviz_session",
+          "/mm_controller_node",
+          "/whole_body_mppi"
+        ]
+      }
+    }
+  }
+}

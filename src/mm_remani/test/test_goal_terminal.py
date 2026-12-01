@@ -42,7 +42,17 @@ public:
   bool waitForGoalTerminal(const ros::Time&,double,double,double);
   void finishManualGoal();
   void generationTerminalStep();
-''').replace(
+  void completePublication(SingulTrajData *data);
+  bool terminalReplanStep(const SingulTrajData& executing, bool guarded_zero_speed);
+  bool have_new_target_=false, obstacle_handoff=true;
+  SingulTrajData last_published_trajectory_;
+  Eigen::VectorXd local_target_pt_=Eigen::VectorXd::Constant(8, .3);
+  double phase=2.99;
+  bool hasMppiObstacleHandoff() const{return obstacle_handoff;}
+  double getCurrentTrajectoryTime(const SingulTrajData&,const ros::Time&)const{return phase;}
+  int replan_fail_time_=0;
+  std::uint64_t last_published_goal_revision_=0, local_segment_continuation_goal_=0;
+''').replace('struct SingulTrajData {','struct SingulTrajData {int traj_id=1;').replace(
     'void changeFSMExecState(State next,const char*){state=next;}',
     'void changeFSMExecState(State next,const char*){state=exec_state_=next;}')
 
@@ -57,7 +67,54 @@ void tick(double seconds){ros::wall_now+=seconds;ros::steady_now+=seconds;}
 void REMANIReplanFSM::recoverPerceptionStop(){++perception_recoveries;}
 void run(const std::string& name){
   REMANIReplanFSM f;ready(f);
-  if(name=="bounded_settle"){
+  if(name=="terminal_curve_completes_during_repair"){
+    for(int guard=0;guard<11;++guard){
+      REMANIReplanFSM g;ready(g);
+      g.accepted_goal_revision_=g.last_published_goal_revision_=7;
+      SingulTrajData exec=g.last_published_trajectory_;
+      if(guard==1)g.have_new_target_=true;
+      if(guard==2)g.obstacle_handoff=false;
+      if(guard==3)g.tracking_safety_stop_active_=true;
+      if(guard==4)exec.start_time+=.1;
+      if(guard==5)++exec.traj_id;
+      if(guard==6)g.phase-=.01;
+      if(guard==7)++g.accepted_goal_revision_;
+      if(guard==8)exec.first(2)=.1;
+      if(guard==9)exec.final_yaw=.3;
+      bool authorized=g.terminalReplanStep(exec,guard==10);
+      require(authorized==(guard==0),"unsafe or missed transfer to ordinary terminal handling");
+      require(g.have_target_ && g.reached_pub_.values.empty(),"transfer directly declared arrival");
+      require((g.local_target_pt_-g.end_pt_).norm()==0. ? authorized : !authorized,
+              "changed a mismatching route or failed to restore final endpoint");
+    }
+  }else if(name=="new_route_retry_budget"){
+    SingulTrajData data;
+    f.accepted_goal_revision_=7;
+    f.replan_fail_time_=21;
+    data.singul_traj.clear();
+    f.completePublication(&data);
+    require(f.replan_fail_time_==21 && f.last_published_goal_revision_==0,
+        "empty candidate renewed repair budget");
+    data.singul_traj.emplace_back();
+    f.completePublication(&data);
+    require(f.replan_fail_time_==0 && f.last_published_goal_revision_==7,
+        "published recovery curve inherited failures of the old route");
+  }else if(name=="repair_arm_target"){
+    Eigen::VectorXd goal(8),start(8);
+    goal << 3.,0.,0.,.521,-1.049,0.,.947,0.;
+    start << 1.17,-.09,-.1467,.506,-1.105,.09,.8612,.0148;
+    for(bool intermediate : {false,true}){
+      for(bool hold : {false,true}){
+        Eigen::VectorXd target=goal;
+        if(intermediate)target(0)=2.;
+        const Eigen::VectorXd expected=target;
+        applyRepairArmTarget(true,intermediate,hold,start,target);
+        require(target.head(2)==expected.head(2),"arm hold changed the base target");
+        require(target.tail(6)==(intermediate && hold ? start.tail(6) : goal.tail(6)),
+            "repair replaced the accepted final arm pose or lost intermediate arm hold");
+      }
+    }
+  }else if(name=="bounded_settle"){
     require(f.waitForGoalTerminal(ros::Time::now(),.14,.25,.20),
         "near final state skipped bounded yaw/arm settling");
     const double start=f.goal_yaw_alignment_start_time_.toSec();
@@ -185,8 +242,28 @@ class GoalTerminalTests(unittest.TestCase):
         generation_method = ('void REMANIReplanFSM::generationTerminalStep(){\n' +
                              prefix + '\nforce_return:;\n}\n')
         program = PREAMBLE + '\n'.join(recovery.function(cls.source, s) for s in signatures)
+        hold = recovery.function(cls.source, 'if (use_dynamic_local_target &&')
+        target_method = '''
+void applyRepairArmTarget(bool use_dynamic_local_target,bool reach_horizon,bool dynamic_replan_hold_arm_,
+                          const Eigen::VectorXd& start_pos_,Eigen::VectorXd& local_target_pt_){
+  const int mobile_base_dim_=2,manipulator_dim_=6;
+  Eigen::VectorXd local_target_vel_=Eigen::VectorXd::Zero(8),local_target_acc_=local_target_vel_;
+''' + hold + '\n}\n'
         cpp = folder / 'terminal.cpp'
-        cpp.write_text(program + generation_method + CASES)
+        publish = recovery.function(cls.source, 'void REMANIReplanFSM::sendPolyTrajROSMsg(')
+        commit = recovery.function(publish, 'if (!data->singul_traj.empty())')
+        assert publish.index('poly_traj_pub_.publish(msg)') < publish.index(commit)
+        publication_method = ('void REMANIReplanFSM::completePublication(SingulTrajData *data){' +
+                              commit + '}\n')
+        phase_guard = recovery.function(execute, 'if (!guarded_zero_speed && !have_new_target_')
+        assert execute.index('!waitForControllerProgress(executing, progress_now)') < execute.index(phase_guard)
+        transfer_method = ('bool REMANIReplanFSM::terminalReplanStep(const SingulTrajData& executing,'
+                           'bool guarded_zero_speed){const ros::Time progress_now=ros::Time::now();' +
+                           phase_guard + 'return false;force_return:return true;}')
+        goal_match = '\n'.join(recovery.function(cls.source, name)
+                              for name in ('bool sameWholeBodyEndpoint(', 'bool samePublishedGoal('))
+        cpp.write_text(program + generation_method + target_method + publication_method +
+                       goal_match + transfer_method + CASES)
         result = subprocess.run(
             ['g++', '-std=c++14', '-O0', '-g0', '-DEIGEN_DONT_VECTORIZE',
              '-I/usr/include/eigen3', str(cpp), '-o', str(cls.binary)],
@@ -196,7 +273,7 @@ class GoalTerminalTests(unittest.TestCase):
             raise AssertionError('Terminal harness compilation failed:\n'+result.stderr)
 
     def test_production_terminal_transitions(self):
-        for case in ('bounded_settle', 'capture_envelope', 'source_validity',
+        for case in ('terminal_curve_completes_during_repair', 'new_route_retry_budget', 'repair_arm_target', 'bounded_settle', 'capture_envelope', 'source_validity',
                      'stop_owners', 'late_arrival_recheck', 'recheck_scope_and_timeout'):
             with self.subTest(case=case):
                 result = subprocess.run([str(self.binary), case], capture_output=True,

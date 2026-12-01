@@ -44,6 +44,14 @@ class JointFeedbackFreshnessTests(unittest.TestCase):
         self.assertEqual(self.node.joint_stamp, 100.)
         self.assertEqual(self.node.input_errors, {})
 
+    def test_200ms_profile_accepts_180ms_source_without_restamping_it(self):
+        self.node.joint_feedback_max_age = .20
+        self.node.joint_stamp = 99.7
+        self.feed(joint_message(99.82))
+        self.assertEqual(self.node.joint_stamp, 99.82)
+        self.feed(joint_message(99.79))
+        self.assertEqual(self.node.joint_stamp, 99.82)
+
     def test_discarded_packet_does_not_refresh_already_expired_feedback(self):
         self.node.joint_stamp = 99.7
         self.feed(joint_message(99.8))
@@ -89,6 +97,14 @@ class ExecutionGateTests(unittest.TestCase):
         self.assertFalse(self.ready(100.02))
         self.feed(message(99.9, until=100.04), now=100.01)
         self.assertEqual(self.node.execution_valid_until, 100.02)
+
+    def test_200ms_permission_keeps_driver_expiry_and_rejects_extension(self):
+        self.node.joint_feedback_max_age = .20
+        self.feed(message(99.82, until=100.02))
+        self.assertTrue(self.ready(100.))
+        self.assertFalse(self.ready(100.021))
+        self.feed(message(100., until=100.201))
+        self.assertFalse(self.ready(100.))
 
     def test_stop_without_new_can_frame_latches_and_stops_base(self):
         self.feed(message(100.))
@@ -234,6 +250,45 @@ class ExecutionDeliveryTests(unittest.TestCase):
         self.assertEqual(arm.position[0], .01)
         self.assertEqual(base.linear.x, .02)
         self.assertTrue(self.node.sent_command)
+
+    def test_actual_delivered_command_and_emergency_stop_update_detour_history(self):
+        self.node.continue_observed_detour = True
+        self.node.reference.navigation = NS(last_published_base=None)
+        self.feed(message(100.))
+        self.cycle()
+        self.assertEqual(self.node.reference.navigation.last_published_base, (100., (.02, 0.)))
+        with patch('whole_body_mppi.rospy.get_time', return_value=100.02):
+            self.node.stop_base()
+        self.assertEqual(self.node.reference.navigation.last_published_base, (100.02, (0., 0.)))
+
+    def test_200ms_joint_and_permission_profile_delivers_at_180ms(self):
+        self.node.joint_feedback_max_age = .20
+        self.node.joint_stamp = 99.82
+        self.feed(message(99.82, until=100.02))
+        self.cycle()
+        self.node.arm_pub.publish.assert_called_once()
+        self.assertEqual(self.node.base_pub.publish.call_args.args[0].linear.x, .02)
+
+    def test_joint_expiry_during_final_check_still_rejects_at_201ms(self):
+        self.node.joint_feedback_max_age = .20
+        self.node.joint_stamp = 99.82
+        self.feed(message(100., until=100.2))
+        def check(*_):
+            self.now = 100.021
+            return self.checked
+        with patch('whole_body_mppi.rospy.get_time', side_effect=lambda: self.now), \
+                patch('whole_body_mppi.checked_first_step', side_effect=check):
+            self.node.cycle()
+        self.assert_no_motion_delivery()
+        self.assertIn('inputs_expired_before_delivery', self.node.info_pub.publish.call_args.args[0].data)
+
+    def test_200ms_joint_profile_does_not_relax_odometry(self):
+        self.node.joint_feedback_max_age = .20
+        self.node.base_stamp = 99.82
+        self.feed(message(100., until=100.2))
+        self.cycle()
+        self.assert_no_motion_delivery()
+        self.assertIn('state_feedback_stale', self.node.info_pub.publish.call_args.args[0].data)
 
     def test_old_command_becoming_healthy_hold_during_solve_allows_new_delivery(self):
         self.feed(message(100., command_active=True))

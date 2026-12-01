@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <map>
 #include <vector>
 #include <string>
 
@@ -51,6 +52,21 @@ Eigen::Vector3d estimateStableMotionCenter(
     bool *used_stable_core = nullptr,
     std::vector<Eigen::Vector3f> *motion_surface = nullptr);
 
+struct ClusterDetection
+{
+  DynamicDetection tracking_detection;
+  std::vector<Eigen::Vector3f> points;
+  float lowest_z = 0.0f, highest_z = 0.0f;
+  bool has_body_support = false;
+  Eigen::Vector2d torso_anchor = Eigen::Vector2d::Zero();
+};
+
+// World z is measured from the level floor in the real pedestrian trial.
+// Only the torso supplies motion evidence. Detached foot/leg returns may
+// enlarge one unambiguous body surface but never supply its motion vector.
+void groupPedestrianSurfaces(std::vector<ClusterDetection> &clusters,
+                             const StableMotionCenterParameters &parameters);
+
 struct TrackedDetection
 {
   std::size_t detection_index = 0;
@@ -66,6 +82,32 @@ struct TrackedDetection
   // after its motion classification clears. This does not predict missing
   // observations or admit a never-moving background track.
   bool ever_motion_qualified = false;
+};
+
+// Separate from legacy tracking so initial motion admission and the tracker
+// ABI used by other workspace binaries stay unchanged.
+class PedestrianMotionTracker
+{
+public:
+  void update(const std::vector<ClusterDetection> &clusters,
+              std::vector<TrackedDetection> &tracked, double stamp,
+              double max_dt, double min_duration, double min_speed, double max_speed);
+
+private:
+  struct Sample
+  {
+    double stamp_seconds;
+    Eigen::Vector2d torso_anchor;
+  };
+  struct BodyHistory
+  {
+    double last_seen = 0.0;
+    std::deque<Sample> samples;
+  };
+  std::map<std::uint32_t, BodyHistory> histories_;
+  double last_scan_stamp_ = -1.0;
+  Eigen::Vector3d velocity(const std::deque<Sample> &history,
+                           double min_duration, double min_speed, double max_speed) const;
 };
 
 // Read-only evidence of predicates already evaluated by update(). Keeping it

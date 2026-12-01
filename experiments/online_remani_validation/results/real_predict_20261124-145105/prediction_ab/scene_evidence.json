@@ -1,0 +1,326 @@
+{
+  "time": "source and bag stamps, Asia/Shanghai local; event timings from recorder",
+  "first_goal": "14:55:04.664",
+  "first_overload": "14:55:12.799",
+  "production_logs": {
+    "protocol": "Throttled /rosout_agg qualification summaries include up to 8 visible clusters per log entry. Counts are nonexclusive sampled cluster observations, not a per-person census or all 10 Hz frames.",
+    "sampled": {
+      "30s_before_goal": {
+        "start": "14:54:34.664",
+        "end": "14:55:04.664",
+        "sampled_log_rows": 29,
+        "cluster_observations_shown": 217,
+        "total_cluster_observations_in_these_rows": 217,
+        "overlapping_reasons": {
+          "efficiency": 174,
+          "direction": 174,
+          "step_speed": 6,
+          "background_anchor": 199,
+          "net_displacement": 172,
+          "net_speed": 160,
+          "motion_steps": 53,
+          "history_duration": 53,
+          "cluster_points": 31,
+          "hits": 27,
+          "new_track": 18
+        }
+      },
+      "first_goal_to_overload": {
+        "start": "14:55:04.664",
+        "end": "14:55:12.799",
+        "sampled_log_rows": 8,
+        "cluster_observations_shown": 63,
+        "total_cluster_observations_in_these_rows": 63,
+        "overlapping_reasons": {
+          "net_displacement": 44,
+          "net_speed": 36,
+          "efficiency": 38,
+          "direction": 38,
+          "background_anchor": 28,
+          "cluster_points": 11,
+          "motion_steps": 32,
+          "history_duration": 32,
+          "hits": 24,
+          "new_track": 10,
+          "step_speed": 1
+        }
+      },
+      "overload_to_capture_end": {
+        "start": "14:55:12.799",
+        "end": "14:56:41.338",
+        "sampled_log_rows": 76,
+        "cluster_observations_shown": 547,
+        "total_cluster_observations_in_these_rows": 547,
+        "overlapping_reasons": {
+          "new_track": 476,
+          "hits": 542,
+          "motion_steps": 68,
+          "history_duration": 68,
+          "net_displacement": 65,
+          "net_speed": 34,
+          "background_anchor": 36,
+          "cluster_points": 20,
+          "efficiency": 21,
+          "direction": 22
+        }
+      }
+    },
+    "full_rate_surface_diagnostics": [
+      {
+        "time": "14:54:26.602",
+        "source_message": "[SurfaceEvidence] source_stamp=1795503266.5827961 id=3 xyz=0.089047176297754049  -2.6176375647385917  0.54494076470534003 first=1795503266.1829443 last=1795503266.5827961 previous_points=53 current_points=32 dx=-0.26768275077502507 dy=0.053573017701124215 tolerance=0.050000000000000003 accepted=0 forward={evaluated=1,samples=53,stationary_squared=0.0016474752919748425,translated_squared=0.006622598972171545,stationary_distinct=0,translated_close=0,translation_improves=0} reverse={evaluated=0,samples=0,stationary_squared=-1,translated_squared=-1,stationary_distinct=0,translated_close=0,translation_improves=0}"
+      },
+      {
+        "time": "14:54:54.214",
+        "source_message": "[SurfaceEvidence] source_stamp=1795503294.1823554 id=146 xyz=0.037188919906371409  -2.6874350139072964  0.52930390919957837 first=1795503293.7822454 last=1795503294.1823554 previous_points=68 current_points=49 dx=-0.28391485935800509 dy=0.016291978103773808 tolerance=0.050000000000000003 accepted=0 forward={evaluated=1,samples=64,stationary_squared=0.00099033850710839033,translated_squared=0.002460801973938942,stationary_distinct=0,translated_close=1,translation_improves=0} reverse={evaluated=0,samples=0,stationary_squared=-1,translated_squared=-1,stationary_distinct=0,translated_close=0,translation_improves=0}"
+      }
+    ],
+    "observation": "Both actual SurfaceEvidence events before the first goal rejected the hypothesis that the earlier point surface translated as a whole. No such event was recorded from goal 1 to first overload. During operating intervals the 568 source point clouds all had zero points with movement classification. Frequent resets interrupted histories after the overload."
+  },
+  "independent_world_cloud": {
+    "source_topic": "/velodyne_points",
+    "scans_transformed": 1497,
+    "lost_tf_for_recorded_scans": 0,
+    "frames": "world<-map<-camera_init<-body<-livox_frame; translation linearly and orientation spherically interpolated at original scan stamp",
+    "range_filters": "Distance to lidar <=3 m, world z from .15 to 1.75 m, voxel size .08/.08/.16 m; blob centers/occupied voxels restricted to 0.40–2.85m horizontal distance from lidar. The analysis searches large-ish moving foreground structures in the near field, not all objects.",
+    "method": "Offline sensitivity comparison. Build world-coordinate backgrounds with nearest-neighbour dilation 3x3x1 using source data before driving or during late stop as listed below. Every 0.5s group remaining return-containing voxels over a ~0.6s window, 8-connected XY after 1-cell dilation, support >=20 scan-voxel hits, >=5 XY cells, XY spans <=1.35m, height >=0.48m. Match groups at adjacent sample times by one-to-one distance to extrapolated centers and distance jump <=0.46m. Candidate windows need >=1.5s duration, >=0.38m net center displacement, >=0.16m/s average net speed and net displacement/path length >=0.75. The range/size and background settings can miss partly seen or occluded people.",
+    "timing_relative_to_first_goal_s": true,
+    "check_windows_s": [
+      -8,
+      90
+    ],
+    "configurations": {
+      "before": {
+        "background_windows": [
+          [
+            -33,
+            -10
+          ]
+        ],
+        "minimum_bg_hits": [
+          6
+        ],
+        "foreground_half_window_s": 0.3,
+        "during_first_goal_before_overload": {
+          "overlapping_window_count": 3,
+          "strongest_example_if_any": {
+            "st": 4.0,
+            "et": 6.5,
+            "disp": 0.406,
+            "walk": 0.418,
+            "c0": [
+              -0.34,
+              -3.16
+            ],
+            "c1": [
+              -0.65,
+              -3.42
+            ],
+            "extent_height": [
+              0.64,
+              [
+                0.56,
+                0.36
+              ]
+            ],
+            "min_points": 74,
+            "path": [
+              [
+                -0.34,
+                -3.16
+              ],
+              [
+                -0.34,
+                -3.16
+              ],
+              [
+                -0.35,
+                -3.16
+              ],
+              [
+                -0.38,
+                -3.17
+              ],
+              [
+                -0.39,
+                -3.22
+              ],
+              [
+                -0.65,
+                -3.42
+              ]
+            ]
+          }
+        },
+        "after_overload": {
+          "overlapping_window_count": 0,
+          "strongest_example_if_any": null
+        }
+      },
+      "after": {
+        "background_windows": [
+          [
+            64,
+            93
+          ]
+        ],
+        "minimum_bg_hits": [
+          7
+        ],
+        "foreground_half_window_s": 0.3,
+        "during_first_goal_before_overload": {
+          "overlapping_window_count": 1,
+          "strongest_example_if_any": {
+            "st": 5.5,
+            "et": 7.0,
+            "disp": 0.47,
+            "walk": 0.494,
+            "c0": [
+              -2.12,
+              0.85
+            ],
+            "c1": [
+              -1.91,
+              0.43
+            ],
+            "extent_height": [
+              1.6,
+              [
+                0.68,
+                0.8
+              ]
+            ],
+            "min_points": 20,
+            "path": [
+              [
+                -2.12,
+                0.85
+              ],
+              [
+                -2.04,
+                0.57
+              ],
+              [
+                -1.92,
+                0.48
+              ],
+              [
+                -1.91,
+                0.43
+              ]
+            ]
+          }
+        },
+        "after_overload": {
+          "overlapping_window_count": 0,
+          "strongest_example_if_any": null
+        }
+      },
+      "both": {
+        "background_windows": [
+          [
+            -33,
+            -10
+          ],
+          [
+            64,
+            93
+          ]
+        ],
+        "minimum_bg_hits": [
+          9,
+          10
+        ],
+        "foreground_half_window_s": 0.34,
+        "during_first_goal_before_overload": {
+          "overlapping_window_count": 16,
+          "strongest_example_if_any": {
+            "st": 1.5,
+            "et": 5.5,
+            "disp": 1.021,
+            "walk": 1.297,
+            "c0": [
+              -1.42,
+              -0.05
+            ],
+            "c1": [
+              -2.09,
+              0.73
+            ],
+            "extent_height": [
+              1.6,
+              [
+                1.04,
+                1.2
+              ]
+            ],
+            "min_points": 27,
+            "path": [
+              [
+                -1.42,
+                -0.05
+              ],
+              [
+                -1.66,
+                -0.03
+              ],
+              [
+                -1.84,
+                0.07
+              ],
+              [
+                -1.93,
+                0.21
+              ],
+              [
+                -2.03,
+                0.42
+              ],
+              [
+                -2.05,
+                0.55
+              ],
+              [
+                -2.0,
+                0.5
+              ],
+              [
+                -2.02,
+                0.61
+              ],
+              [
+                -2.09,
+                0.73
+              ]
+            ]
+          }
+        },
+        "after_overload": {
+          "overlapping_window_count": 0,
+          "strongest_example_if_any": null
+        }
+      },
+      "loose": {
+        "background_windows": [
+          [
+            -33,
+            -10
+          ]
+        ],
+        "minimum_bg_hits": [
+          12
+        ],
+        "foreground_half_window_s": 0.26,
+        "during_first_goal_before_overload": {
+          "overlapping_window_count": 0,
+          "strongest_example_if_any": null
+        },
+        "after_overload": {
+          "overlapping_window_count": 0,
+          "strongest_example_if_any": null
+        }
+      }
+    },
+    "interpretation": "No moving association met the independent detector criteria after the first overload in any of the 4 background/foreground settings through goal+90s. Before overload, different settings yielded different short associations at different positions; none replicated across all 4 settings. This does not demonstrate absence of people, and counts of empty tracked messages must not be interpreted as confirmed misses of a person. A separately measurable crossing such as the morning bag is required for scoring identity or directional tracking. Not a manual video ground truth."
+  }
+}

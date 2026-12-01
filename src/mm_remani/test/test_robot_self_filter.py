@@ -20,7 +20,7 @@ PACKAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE/'scripts'))
 sys.path.insert(0, str(PACKAGE/'scripts/mppi'))
 from active_arm_model import PiperArmModel
-from velodyne_transformer import CloudTransformer, outside_self_spheres
+from velodyne_transformer import CloudTransformer, front_mount_echo_indices, outside_self_spheres
 
 
 def transform(stamp, translation=(0., 0., 0.), yaw=0.):
@@ -100,6 +100,68 @@ class RobotSelfFilterTests(unittest.TestCase):
         self.deliver([spheres[3, :3], external])
         output = self.output(); self.assertEqual(len(output), 1)
         np.testing.assert_allclose(output[0, :3]+self.sensor_translation, external, atol=1e-7)
+
+    def test_front_mount_pocket_rotates_with_the_vehicle_and_preserves_open_space(self):
+        # Samples span the full pocket: earlier echoes, the gap between the old
+        # strips and a point off their fitted slope. All coordinates are metres.
+        hidden = np.array([[-.08154, .01318, .07732], [-.07910, -.01211, .07665],
+                           [-.09329, -.01376, .08485], [-.08820, .02602, .09615],
+                           [-.09419, .01194, .09951], [-.082, 0., .080],
+                           [-.100, -.014, .071], [-.068, .013, .104]])
+        visible = np.array([[.073, .085, .014], [-.082, .057, .080],
+                            [-.164, .026, .155], [-.094, .011, .135],
+                            [-.085, .010, .050], [-.045, 0., .08]])
+        source = np.vstack((hidden, visible))
+        yaw = .91
+        rotation = np.array([[np.cos(yaw), -np.sin(yaw), 0.],
+                             [np.sin(yaw), np.cos(yaw), 0.], [0., 0., 1.]])
+        chassis = np.array([1.2, -1.9, .115])
+        for offset, expected in (([.28, 0., .004], np.arange(len(hidden))),
+                                 ([.42, 0., .004], []), ([.28, .28, .004], []),
+                                 ([.28, 0., .25], [])):
+            with self.subTest(offset=offset):
+                world = (source + offset) @ rotation.T + chassis
+                np.testing.assert_array_equal(front_mount_echo_indices(source, world, rotation, chassis), expected)
+
+    def test_recorded_front_mount_fringe_returns(self):
+        # Four 25 November endpoints and the 28 November long-stop endpoint.
+        echoes = np.array([[-.09015381, -.01777796, .10614445],
+                           [-.08816111, -.00870365, .10226829],
+                           [-.08477306,  .03582996, .09750663],
+                           [-.08444834,  .03937195, .09912933],
+                           [-.08841622,  .01360244, .11388430]])
+        origin = np.array([.28, 0., .004])
+        np.testing.assert_array_equal(
+            front_mount_echo_indices(echoes, echoes + origin, np.eye(3), np.zeros(3)),
+            np.arange(len(echoes)))
+        self.assertEqual(front_mount_echo_indices(
+            echoes, echoes + [.34, 0., .004], np.eye(3), np.zeros(3)).size, 0)
+
+    def test_front_mount_rule_is_opt_in_and_feeds_full_and_mapping_outputs(self):
+        # Both points are outside the old 67 spheres at this measured height.
+        source = np.array([[-.08154, .01318, .07732], [.08, .06, .15]])
+        self.sensor_translation = np.array([.28, 0., .121])
+        self.node.mapping_pub = Mock()
+        self.node.mapping_pub.get_num_connections.return_value = 1
+        self.node.mapping_resolution = .05
+        self.node.mapping_size = np.array([15., 10., 3.])
+        self.node.mapping_origin = np.array([-7.5, -5., 0.])
+        self.node.mapping_max_ray_length = 4.
+        self.node.mapping_local_range = np.array([2., 2., 2.])
+        for frame, expected in (('', [0, 1]), ('other_sensor', [0, 1]), ('livox_frame', [1])):
+            with self.subTest(frame=frame):
+                self.node.front_mount_echo_frame = frame
+                self.node.pub.reset_mock()
+                self.node.mapping_pub.reset_mock()
+                self.deliver(source + self.sensor_translation)
+                full = self.output()
+                np.testing.assert_allclose(full[:, :3], source[expected], atol=1.e-7)
+                np.testing.assert_array_equal(full[:, 3], np.array(expected)+10)
+                self.node.mapping_pub.publish.assert_called_once()
+                mapping = self.node.mapping_pub.publish.call_args.args[0]
+                self.assertEqual(mapping.header.stamp, rospy.Time.from_sec(self.scan_stamp))
+                self.assertEqual(mapping.header.frame_id, 'livox_frame')
+                np.testing.assert_allclose(list(point_cloud2.read_points(mapping)), source[expected], atol=1.e-7)
 
     def test_scan_joint_interpolation_uses_bracketing_source_times(self):
         later = self.q_a.copy(); later[0] += .01
@@ -267,6 +329,28 @@ class RobotSelfFilterTests(unittest.TestCase):
         self.deliver([[1., 0., .5]])
         self.node.pub.publish.assert_not_called()
         self.node.tf_buffer.lookup_transform.assert_not_called()
+
+    def test_200ms_joint_profile_preserves_scan_alignment_and_source_stamp(self):
+        self.now = self.scan_stamp + .145
+        self.node.joint_stamp = self.scan_stamp - .019
+        self.node.joint_history = deque([(self.node.joint_stamp, self.q_a.copy())], maxlen=64)
+        self.deliver([[1., 0., .5]])
+        self.node.pub.publish.assert_not_called()
+        self.node.joint_feedback_max_age = .20
+        self.deliver([[1., 0., .5]])
+        self.node.pub.publish.assert_called_once()
+        cloud = self.node.pub.publish.call_args.args[0]
+        self.assertAlmostEqual(cloud.header.stamp.to_sec(), self.scan_stamp)
+        self.now = self.scan_stamp + .151
+        self.deliver([[1., 0., .5]])
+        self.node.pub.publish.assert_called_once()  # Scan age is still limited to 150ms.
+
+    def test_200ms_joint_profile_still_rejects_201ms_feedback(self):
+        self.node.joint_feedback_max_age = .20
+        self.node.joint_stamp = self.now - .201
+        self.node.joint_history = deque([(self.node.joint_stamp, self.q_a.copy())], maxlen=64)
+        with self.assertRaisesRegex(ValueError, 'feedback unavailable or stale'):
+            self.node.joints_at_scan(self.scan_stamp, self.now)
 
     def test_wait_time_is_charged_to_original_scan_age_budget(self):
         # This synthetic combination probes the deadline calculation directly;

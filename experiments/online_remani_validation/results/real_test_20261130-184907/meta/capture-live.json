@@ -1,0 +1,76 @@
+{
+  "time": "2026-11-30T18:52:03.202933+08:00",
+  "master": "http://192.168.137.107:11311",
+  "recorder_nodes": [
+    "/rt_core_20261130_184907",
+    "/rt_geometry_20261130_184907",
+    "/rt_planning_20261130_184907"
+  ],
+  "topics": {
+    "/odom": {
+      "publishers": [
+        "/fastlio_to_odom"
+      ],
+      "recorders": [
+        "/rt_core_20261130_184907"
+      ]
+    },
+    "/cmd_vel": {
+      "publishers": [
+        "/whole_body_mppi"
+      ],
+      "recorders": [
+        "/rt_core_20261130_184907"
+      ]
+    },
+    "/mppi/status": {
+      "publishers": [
+        "/whole_body_mppi"
+      ],
+      "recorders": [
+        "/rt_core_20261130_184907"
+      ]
+    },
+    "/planning/trajectory": {
+      "publishers": [
+        "/remani_planner_node"
+      ],
+      "recorders": [
+        "/rt_core_20261130_184907"
+      ]
+    },
+    "/mm_controller_node/trajectory_progress": {
+      "publishers": [
+        "/mm_controller_node"
+      ],
+      "recorders": [
+        "/rt_core_20261130_184907"
+      ]
+    },
+    "/dynamic_points": {
+      "publishers": [
+        "/dynamic_obstacle_tracker"
+      ],
+      "recorders": [
+        "/rt_core_20261130_184907"
+      ]
+    },
+    "/livox/lidar": {
+      "publishers": [
+        "/livox_lidar_publisher2"
+      ],
+      "recorders": [
+        "/rt_geometry_20261130_184907"
+      ]
+    }
+  },
+  "planner": {
+    "uri": "http://slave2:39007/",
+    "pid": 66440,
+    "executable": "/home/h/remani_ws/devel/lib/remani_planner/remani_planner_node",
+    "sha256": "6d75e1888373b6a0b302bfc568ccffa697a031a4bfbcf6c42bd9d5d809b7587c",
+    "archive_match": true,
+    "fsm/dynamic_replan_horizon": 3.2,
+    "mppi/use_detour_prefix": true
+  }
+}

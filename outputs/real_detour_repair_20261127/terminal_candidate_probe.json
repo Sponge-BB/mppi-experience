@@ -1,0 +1,45 @@
+{
+  "版本": "20261127-124223-detour-diagonal-rejoin",
+  "部署此次末端候选": false,
+  "输入实验": "delivery_center_1",
+  "来源": "同一次中央停人仿真录包的地图、轨迹、限速、进度消息以及第一拍机器人状态",
+  "方法": "从原包已静止的机器人状态开始。既有 final_gear_goal_at 核验通过后，临时候选改用同一末档的真实终点。进入 5 厘米后清除平行绕行提示并交回原生跟踪。用生产 MPPI、采集和发令两张地图及完整刹停检查；按实际消息间隔、每小步不超过 20 毫秒积分移动和机械臂。仿真期间继续使用录包中的观测和冻结相位，每步核对是否满足控制器合法解冻的位姿和朝向条件；一旦满足会终止局部验证。",
+  "限制": "离线固定观测的局部闭环，不是带传感器生成、慢层重规划与控制器全部反馈的新实车或完整ROS闭环。",
+  "begin_ros_s": 1077.035,
+  "end_ros_s": 1117.23,
+  "period_s_approx": 40.2,
+  "start_xy_yaw": [
+    3.00858271,
+    -0.08359234,
+    1.61309292
+  ],
+  "goal_xy_yaw": [
+    3.0,
+    0.0,
+    0.0
+  ],
+  "native_route_start_ros_s": 1063.164999999,
+  "native_duration_s": 9.83542929181267,
+  "native_frozen_phase_s": 7.6280905178354725,
+  "frozen_reference_xy_yaw": [
+    2.90063273,
+    -0.03588163,
+    1.06266115
+  ],
+  "required_resume_distance_m": 0.05,
+  "required_resume_yaw_rad": 0.15,
+  "safe_issued_cycles": 265,
+  "examined_cycles": 265,
+  "temporary_terminal_guidance_cycles": 4,
+  "minimum_goal_distance_m_rounded": 0.0107,
+  "minimum_frozen_reference_distance_m_rounded": 0.0204,
+  "minimum_frozen_reference_yaw_error_rad_rounded": 0.5504,
+  "resume_conditions_met_together": false,
+  "raw_log": "terminal_candidate_probe.log",
+  "source_sha256": {
+    "control_events.jsonl": "b6b16a447c1c16ce37370f5a2007f781a8f1ed60578dc621a210c03515c1f2f7",
+    "planning.bag": "8e0db329b7a2734a6c731949abc032066f1f6119d3c4865477f4487771af6f71",
+    "runtime_vehicle_params.json": "a8a2662c0c1415cd9945e0471f3b2c80f4b1d77343a8127e3646d6d928279d41",
+    "terminal_candidate_probe.log": "584c434b855ca69f108f20c593539a6dc2cc18f00020873bef85220253ccc0a3"
+  }
+}

@@ -27,8 +27,8 @@ from tf.transformations import quaternion_from_euler  # 用于欧拉角到四元
 
 ARM_JOINT_NAMES = tuple('joint%d' % i for i in range(1, 7))
 SDK_JOINT_GROUPS = ('ArmJoint_12', 'ArmJoint_34', 'ArmJoint_56')
-# Fresh feedback still grants control for only 150 ms. A short loss of that
-# permission holds the existing finite MOVE J target; 300 ms latches a stop.
+# Fresh feedback defaults to 150 ms; launch may override that validity window.
+# A short loss holds the finite MOVE J target; 300 ms still latches a stop.
 FEEDBACK_VALID_AGE = .15
 FEEDBACK_STOP_AGE = .30
 
@@ -42,6 +42,8 @@ def check_ros_master():
 
 class C_PiperRosNode():
     """机械臂ros节点（固定关节速度）"""
+    feedback_valid_age = FEEDBACK_VALID_AGE
+
     def __init__(self) -> None:
         check_ros_master()
         rospy.init_node('piper_ctrl_single_node', anonymous=True)
@@ -101,6 +103,10 @@ class C_PiperRosNode():
         # Optional MPPI command lease; zero preserves native enable behaviour.
         self.command_timeout = float(rospy.get_param('~command_timeout', 0.0))
         self.max_command_age = float(rospy.get_param('~max_command_age', 0.30))
+        self.feedback_valid_age = float(rospy.get_param('~feedback_valid_age', FEEDBACK_VALID_AGE))
+        if (not math.isfinite(self.feedback_valid_age) or
+                not 0 < self.feedback_valid_age < FEEDBACK_STOP_AGE):
+            raise ValueError('feedback_valid_age must be positive and below the 300ms stop limit')
         if (not math.isfinite(self.command_timeout) or self.command_timeout < 0 or
                 not math.isfinite(self.max_command_age) or
                 (self.command_timeout > 0 and self.max_command_age <= 0)):
@@ -127,6 +133,9 @@ class C_PiperRosNode():
         self._execution_source_stamp = 0.0
         self._previous_feedback = None
         self._watchdog_done = threading.Event()
+        self._expiry_warning = threading.Event()
+        self._expiry_warning_count = 0
+        self._last_expiry_wall_time = 0.0
         self.block_ctrl_flag = False
         self._configure_native_startup()
         if self.command_timeout > 0:
@@ -170,6 +179,7 @@ class C_PiperRosNode():
             self.piper.ConnectPort(piper_init=False)
             rospy.loginfo("Piper CAN feedback uses selective SDK dispatch; source freshness checks unchanged.")
             self._configure_command_transport()
+            threading.Thread(target=self._log_command_expiries, daemon=True).start()
             threading.Thread(target=self._command_watchdog, daemon=True).start()
             rospy.on_shutdown(self._shutdown_commands)
         else:
@@ -528,15 +538,14 @@ class C_PiperRosNode():
         deadline = self._source_deadline(stamp, (arrival,)) if count > 0 else 0.
         return message, stamp, count, time.time() < deadline, deadline
 
-    @staticmethod
-    def _source_deadline(stamp, arrivals):
+    def _source_deadline(self, stamp, arrivals):
         """Preserve both CAN wall time and each SDK receive-time age limit."""
         wall, steady = time.time(), time.perf_counter()
         if (not math.isfinite(stamp) or stamp <= 0 or stamp > wall or
                 not arrivals or any(not math.isfinite(t) or t < 0 or t > steady for t in arrivals)):
             return 0.
-        return min(stamp+FEEDBACK_VALID_AGE,
-                   wall+FEEDBACK_VALID_AGE-max(steady-t for t in arrivals))
+        return min(stamp+self.feedback_valid_age,
+                   wall+self.feedback_valid_age-max(steady-t for t in arrivals))
 
     def _arm_status_normal_fresh(self):
         message, _, _, fresh, _ = self._arm_status_sample()
@@ -599,11 +608,11 @@ class C_PiperRosNode():
         reason = None
         if any(n <= old for n, old in zip(counts, self._last_joint_counts)):
             reason = 'triplet_not_advanced'
-        elif time.perf_counter() - min(arrivals) > 0.15:
+        elif time.perf_counter() - min(arrivals) > self.feedback_valid_age:
             reason = 'sdk_arrival_stale'
         elif max(arrivals) - min(arrivals) > 0.05:
             reason = 'pair_spread'
-        elif not math.isfinite(stamp) or not 0 <= time.time() - stamp < 0.15:
+        elif not math.isfinite(stamp) or not 0 <= time.time() - stamp < self.feedback_valid_age:
             reason = 'source_age'
         elif stamp <= self._feedback_stamp:
             reason = 'source_not_advanced'
@@ -658,7 +667,7 @@ class C_PiperRosNode():
             self._feedback_path_call('joint_sample', self._refresh_joint_feedback)
             return (self._feedback_position is not None and
                     time.time() < self._source_deadline(self._feedback_stamp, self._feedback_arrivals) and
-                    0 <= time.monotonic() - self._feedback_monotonic < 0.15)
+                    0 <= time.monotonic() - self._feedback_monotonic < self.feedback_valid_age)
 
     def _joint_feedback_timeout_reason(self):
         stamp, counts, arrivals, _ = self._read_joint_feedback()
@@ -695,8 +704,8 @@ class C_PiperRosNode():
             steady = time.perf_counter()
             diagnostics.update(
                 fresh=fresh, received=received, enabled=enabled,
-                disabled_fresh=(0 <= wall-stamp < FEEDBACK_VALID_AGE and
-                    any(known and not on and 0 <= steady-arrival < FEEDBACK_VALID_AGE
+                disabled_fresh=(0 <= wall-stamp < self.feedback_valid_age and
+                    any(known and not on and 0 <= steady-arrival < self.feedback_valid_age
                         for known, on, arrival in zip(received, enabled, arrivals))),
                 update_age_ms=tuple(round((steady-t)*1000., 3) for t in arrivals),
                 source_age_ms=(wall-stamp)*1000.,
@@ -736,7 +745,7 @@ class C_PiperRosNode():
             self._stop_commands(motor_reason)
             return False
         wall = time.time()
-        grace = FEEDBACK_STOP_AGE - FEEDBACK_VALID_AGE
+        grace = FEEDBACK_STOP_AGE - self.feedback_valid_age
         joint_deadline = self._source_deadline(self._feedback_stamp, self._feedback_arrivals)
         reason = None
         if not joint_fresh and (self._feedback_position is None or
@@ -753,9 +762,9 @@ class C_PiperRosNode():
         if not healthy:
             if not self._feedback_hold:
                 rospy.logwarn('Piper feedback temporarily stale; no new targets, retaining last '
-                              'finite target and motor enable (150ms validity / 300ms stop). '
+                              'finite target and motor enable (%.0fms validity / 300ms stop). '
                               'joint_fresh=%s status_fresh=%s motor_fresh=%s',
-                              joint_fresh, status_fresh, motor_fresh)
+                              self.feedback_valid_age*1000., joint_fresh, status_fresh, motor_fresh)
             self._feedback_hold = True
             return False
         if self._feedback_hold:
@@ -803,8 +812,28 @@ class C_PiperRosNode():
                         # accepted source stamp: a new plan can span this benign
                         # hold if its own age, ordering and feedback checks pass.
                         self._command_deadline = None
-                        rospy.logwarn('Piper command stream expired; retaining last bounded joint '
-                                      'target, awaiting a new source-stamped command. Motors remain enabled.')
+                        self._expiry_warning_count += 1
+                        self._last_expiry_wall_time = time.time()
+                        self._expiry_warning.set()
+
+    def _log_command_expiries(self):
+        # ROS logging can block. Both the watchdog and the joint callback
+        # check for expiration under the command lock.
+        while True:
+            self._expiry_warning.wait()
+            with self._command_lock:
+                self._expiry_warning.clear()
+                if self._watchdog_done.is_set():
+                    return
+                count = self._expiry_warning_count
+                last_expiry = self._last_expiry_wall_time
+                self._expiry_warning_count = 0
+            try:
+                rospy.logwarn('Piper command stream expired; retaining last bounded joint '
+                              'target, awaiting a new source-stamped command. Motors remain enabled. '
+                              'occurrences=%d last_expiry_wall=%.6f', count, last_expiry)
+            except Exception:
+                pass  # Logging cannot affect motor authority or stop the worker.
 
     def _command_watchdog(self):
         while not self._watchdog_done.wait(0.02):
@@ -820,6 +849,7 @@ class C_PiperRosNode():
             if self.__enable_flag:
                 self._stop_commands('node shutdown')
         self._watchdog_done.set()
+        self._expiry_warning.set()
 
     def _request_enable(self, enabled):
         with self._command_lock:

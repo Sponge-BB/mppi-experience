@@ -1,0 +1,882 @@
+{
+  "time": "2026-11-24T10:17:16.321014+08:00",
+  "host": "h-NUC12WSH-B",
+  "workspace_root": "/home/h/remani_ws",
+  "workspace_version": "20261124-094023-foreground-sim-launch",
+  "last_change_to_driving_stack": "20261123-232724-preserve-final-arm-goal",
+  "prior_real_run": "experiments/online_remani_validation/results/real_dynamic_20261123-210530",
+  "prior_inventory": "experiments/online_remani_validation/results/real_dynamic_20261123-210530/code_and_inputs.json",
+  "pre_fix_version": "20261123-231221-before-overnight-avoidance",
+  "baseline_manifest": "rollback/20261123-231221-before-overnight-avoidance/manifest.json",
+  "baseline_inventory": "rollback/20261123-231221-before-overnight-avoidance/files.json",
+  "previous_speed_parameter_evidence": {
+    "path": "experiments/online_remani_validation/results/real_dynamic_20261123-210530/live_default_graph_params.json",
+    "key": "/piper_ctrl_single_node/fixed_vel",
+    "actual": 1
+  },
+  "default_current_speed_parameter": {
+    "launch_arg": "mppi_piper_speed_percent",
+    "default_percent": 2,
+    "expanded_ros_parameter": "/piper_ctrl_single_node/fixed_vel",
+    "expanded_value": 2
+  },
+  "launch_default_parameters": {
+    "/remani_planner_node/mppi/enable": true,
+    "/mm_controller_node/controller/yaw_hold_speed": 0.04,
+    "/mm_controller_node/controller/curvature_ff_start_speed": 0.04,
+    "/mm_controller_node/controller/curvature_ff_full_speed": 0.1,
+    "/mm_controller_node/controller/max_feedforward_omega": 0.55,
+    "/mm_controller_node/controller/odom_timeout": 0.25,
+    "/mm_controller_node/controller/virtual_time_min_reference_speed": 0.05,
+    "/mm_controller_node/controller/virtual_time_scale_rise_rate": 0.8,
+    "/mm_controller_node/controller/virtual_time_scale_fall_rate": 2.0,
+    "/mm_controller_node/controller/terminal_yaw_sample_window": 1.0,
+    "/mm_controller_node/controller/terminal_yaw_min_speed": 0.01,
+    "/piper_ctrl_single_node/fixed_vel": 2,
+    "/mm_controller_node/controller/base_tracking_slow_distance": 0.08,
+    "/mm_controller_node/controller/base_tracking_stop_distance": 0.16,
+    "/mm_controller_node/controller/base_tracking_resume_distance": 0.05,
+    "/mm_controller_node/controller/base_tracking_slow_yaw": 0.25,
+    "/mm_controller_node/controller/base_tracking_stop_yaw": 0.55,
+    "/mm_controller_node/controller/base_tracking_resume_yaw": 0.15,
+    "/mm_controller_node/controller/base_tracking_min_time_scale": 0.1,
+    "/mm_controller_node/controller/arm_tracking_slow_error": 0.1,
+    "/mm_controller_node/controller/arm_tracking_stop_error": 0.25,
+    "/mm_controller_node/controller/arm_tracking_resume_error": 0.06,
+    "/mm_controller_node/controller/arm_tracking_min_time_scale": 0.1,
+    "/mm_controller_node/controller/arm_tracking_joint_timeout": 0.25,
+    "/mm_controller_node/controller/use_mppi_execution_limits": true,
+    "/whole_body_mppi/rate_hz": 6.666666666666667,
+    "/whole_body_mppi/deadline_s": 0.14,
+    "/whole_body_mppi/horizon": 20,
+    "/whole_body_mppi/random_samples": 4,
+    "/whole_body_mppi/base_limits/vmax": 0.25,
+    "/whole_body_mppi/base_limits/wmax": 0.35,
+    "/whole_body_mppi/base_limits/accel": 0.25,
+    "/whole_body_mppi/base_limits/angular_accel": 0.8,
+    "/whole_body_mppi/base_limits/track": 0.37,
+    "/whole_body_mppi/base_limits/wheel_v": 0.25,
+    "/whole_body_mppi/base_limits/wheel_a": 0.2975,
+    "/whole_body_mppi/arm_velocity": [
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.15
+    ],
+    "/whole_body_mppi/arm_acceleration": [
+      0.35,
+      0.35,
+      0.35,
+      0.35,
+      0.35,
+      0.35
+    ],
+    "/whole_body_mppi/postures": [
+      [
+        0.0,
+        2.4434609528,
+        -1.0471975512,
+        0.0,
+        0.2617993878,
+        0.0
+      ]
+    ],
+    "/whole_body_mppi/execute": true,
+    "/whole_body_mppi/native_arm_startup": true,
+    "/whole_body_mppi/joint_feedback_max_age": 0.2,
+    "/real_base_controller/read_timeout": 0.02,
+    "/real_base_controller/write_timeout": 0.05,
+    "/real_base_controller/send_rate": 50.0,
+    "/real_base_controller/feedback_publish_rate": 50.0,
+    "/real_base_controller/command_timeout": 0.3,
+    "/piper_ctrl_single_node/can_port": "can1",
+    "/piper_ctrl_single_node/auto_enable": false,
+    "/piper_ctrl_single_node/auto_enable_timeout": 10.0,
+    "/piper_ctrl_single_node/exit_on_enable_timeout": false,
+    "/piper_ctrl_single_node/auto_reenable_on_drop": false,
+    "/piper_ctrl_single_node/auto_reenable_interval": 1.0,
+    "/piper_ctrl_single_node/gripper_val_mutiple": 1,
+    "/piper_ctrl_single_node/command_timeout": 0.3,
+    "/piper_ctrl_single_node/max_command_age": 0.3,
+    "/piper_ctrl_single_node/feedback_valid_age": 0.2,
+    "/piper_ctrl_single_node/native_startup_to_standby": true,
+    "/piper_ctrl_single_node/gripper_exist": false
+  },
+  "default_launch_node_resolution": {
+    "filter_joint_states": [
+      "src/mm_remani/scripts/filter_joint_states.py"
+    ],
+    "remani_planner_node": [
+      "devel/lib/remani_planner/remani_planner_node"
+    ],
+    "mm_controller_node": [
+      "devel/lib/mm_controller/mm_controller_node"
+    ],
+    "world_to_map_broadcaster": [
+      "/opt/ros/noetic/lib/tf2_ros/static_transform_publisher"
+    ],
+    "real_arm_joint_bridge": [
+      "src/mm_remani/scripts/real_arm_joint_bridge.py"
+    ],
+    "whole_body_mppi": [
+      "src/mm_remani/scripts/whole_body_mppi.py"
+    ],
+    "static_fr_wheel": [
+      "/opt/ros/noetic/lib/tf2_ros/static_transform_publisher"
+    ],
+    "static_fl_wheel": [
+      "/opt/ros/noetic/lib/tf2_ros/static_transform_publisher"
+    ],
+    "static_br_wheel": [
+      "/opt/ros/noetic/lib/tf2_ros/static_transform_publisher"
+    ],
+    "static_bl_wheel": [
+      "/opt/ros/noetic/lib/tf2_ros/static_transform_publisher"
+    ],
+    "robot_state_publisher": [
+      "/opt/ros/noetic/lib/robot_state_publisher/robot_state_publisher"
+    ],
+    "mppi_prediction_visualizer": [
+      "src/mm_remani/scripts/mppi_prediction_visualizer.py"
+    ],
+    "real_base_controller": [
+      "src/mm_controller/scripts/base_control.py"
+    ],
+    "laserMapping": [
+      "devel/lib/fast_lio/fastlio_mapping"
+    ],
+    "fastlio_to_odom": [
+      "src/mm_remani/scripts/fastlio_to_odom.py"
+    ],
+    "map_to_camera_init": [
+      "/opt/ros/noetic/lib/tf2_ros/static_transform_publisher"
+    ],
+    "camera_init_to_odom": [
+      "/opt/ros/noetic/lib/tf2_ros/static_transform_publisher"
+    ],
+    "piper_ctrl_single_node": [
+      "src/piper_ros/src/piper/scripts/piper_ctrl_single_node.py"
+    ],
+    "pcl_manager_filter": [
+      "/opt/ros/noetic/lib/nodelet/nodelet"
+    ],
+    "passthrough_z": [
+      "/opt/ros/noetic/lib/nodelet/nodelet"
+    ],
+    "robot_self_filter": [
+      "src/mm_remani/scripts/velodyne_transformer.py"
+    ]
+  },
+  "project_shared_library_resolution": {
+    "devel/lib/remani_planner/remani_planner_node": [
+      "devel/lib/libvis_utils.so",
+      "devel/lib/libtraj_opt.so",
+      "devel/lib/libmm_config.so",
+      "devel/lib/libplan_env.so",
+      "devel/lib/libpath_searching.so"
+    ],
+    "devel/lib/mm_controller/mm_controller_node": [
+      "devel/lib/libcontroller_utils.so"
+    ],
+    "devel/lib/mm_remani/dynamic_obstacle_tracker_node": [
+      "devel/lib/libdynamic_obstacle_tracker_core.so"
+    ]
+  },
+  "files": {
+    "/etc/udev/rules.d/99-remani-base-serial.rules": {
+      "bytes": 290,
+      "sha256": "1d7c5be53907b982a5ab58204837cf88792a99368bcd7155f637a721518ddf1a",
+      "realpath": "/etc/udev/rules.d/99-remani-base-serial.rules",
+      "mode": "0o644",
+      "link_target": null
+    },
+    "/home/h/ws_livox/devel/lib/livox_ros_driver2/livox_ros_driver2_node": {
+      "bytes": 1554768,
+      "sha256": "322b70eb10a8be0d442a536cc4f368f68eaa02dcce891fbcbb1c07ecde045196",
+      "realpath": "/home/h/ws_livox/devel/lib/livox_ros_driver2/livox_ros_driver2_node",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "/home/h/ws_livox/src/livox_ros_driver2/config/MID360_config.json": {
+      "bytes": 889,
+      "sha256": "34679d9543a2f2132983f4bb53951eb1908602cc83d861fab99a3583a806a79b",
+      "realpath": "/home/h/ws_livox/src/livox_ros_driver2/config/MID360_config.json",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "/opt/ros/noetic/lib/nodelet/nodelet": {
+      "bytes": 84504,
+      "sha256": "e04a0180930327d58848e1a4419a62f88e76a18abf81d7b552c223fabfd8e466",
+      "realpath": "/opt/ros/noetic/lib/nodelet/nodelet",
+      "mode": "0o755",
+      "link_target": null
+    },
+    "/opt/ros/noetic/lib/robot_state_publisher/robot_state_publisher": {
+      "bytes": 47440,
+      "sha256": "1f09c8ee8e274081cde4f821cd3bfc679a023030dece0c96589041e2bc14f4d6",
+      "realpath": "/opt/ros/noetic/lib/robot_state_publisher/robot_state_publisher",
+      "mode": "0o755",
+      "link_target": null
+    },
+    "/opt/ros/noetic/lib/tf2_ros/static_transform_publisher": {
+      "bytes": 55712,
+      "sha256": "b12bfc4b7974f1f3eed8ec62549f06518e4385538bea1d84b206fbe14e7f6a12",
+      "realpath": "/opt/ros/noetic/lib/tf2_ros/static_transform_publisher",
+      "mode": "0o755",
+      "link_target": null
+    },
+    "devel/lib/fast_lio/fastlio_mapping": {
+      "bytes": 77556184,
+      "sha256": "c798580c7bd36e8f0ab0a0bbcb63a0487d2ba91dfae850b49512bb7fed09ae84",
+      "realpath": "/home/h/remani_ws/devel/lib/fast_lio/fastlio_mapping",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/libcontroller_utils.so": {
+      "bytes": 16405072,
+      "sha256": "22d5ef6fe928a7dd2371b883b418c11c8d70689d4e47f87336b283754b484f9d",
+      "realpath": "/home/h/remani_ws/devel/lib/libcontroller_utils.so",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/libdynamic_obstacle_tracker_core.so": {
+      "bytes": 89176,
+      "sha256": "46dc86609f806331b1f3c27e6dfdc32866d8e16f2797e4b8f72ec9021aa20839",
+      "realpath": "/home/h/remani_ws/devel/lib/libdynamic_obstacle_tracker_core.so",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/libmm_config.so": {
+      "bytes": 282504,
+      "sha256": "e9bd3fec735a1c3c3572a10b31e52e432bf649b6a7193f75cbb46ff021991717",
+      "realpath": "/home/h/remani_ws/devel/lib/libmm_config.so",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/libmppi_position_servo.so": {
+      "bytes": 20872,
+      "sha256": "a18352979fb5cd9eb0e5a44182fea586013a934dc705e55c0bc1ab51e7d45955",
+      "realpath": "/home/h/remani_ws/devel/lib/libmppi_position_servo.so",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/libpath_searching.so": {
+      "bytes": 53913840,
+      "sha256": "5857fe36e046790a0a9248d7836dde6a0ada541dd5ea5281113eddc01369348a",
+      "realpath": "/home/h/remani_ws/devel/lib/libpath_searching.so",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/libplan_env.so": {
+      "bytes": 35033680,
+      "sha256": "63a4adec1c506e5fc3fcefe2c46079e3e5f0bd04bf1675ff8984e7818487fd08",
+      "realpath": "/home/h/remani_ws/devel/lib/libplan_env.so",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/libtraj_opt.so": {
+      "bytes": 47348752,
+      "sha256": "e8c7e253a871c5d1b1e72b3f5092e1bc3b2a6baf9307c142906d695560402a12",
+      "realpath": "/home/h/remani_ws/devel/lib/libtraj_opt.so",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/libvis_utils.so": {
+      "bytes": 217216,
+      "sha256": "80cd5d541d1a49f9976bcbeee609921d33f611a20247084b924e7c6118a2f1d7",
+      "realpath": "/home/h/remani_ws/devel/lib/libvis_utils.so",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/mm_controller/mm_controller_node": {
+      "bytes": 11763712,
+      "sha256": "ddead7ff36f8c501cfd6b2ddf3559ff81bd7f55efba6bac783d244bb3206ce72",
+      "realpath": "/home/h/remani_ws/devel/lib/mm_controller/mm_controller_node",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/mm_remani/dynamic_obstacle_tracker_node": {
+      "bytes": 341424,
+      "sha256": "fcd8b7bf371bba07a81398498a0b8d04f866fdccb0f4be4de5faf25906d916ef",
+      "realpath": "/home/h/remani_ws/devel/lib/mm_remani/dynamic_obstacle_tracker_node",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/mm_remani/livox_custom_to_pcl": {
+      "bytes": 147424,
+      "sha256": "3b67972a0ee2fcc7dc39c270915e876ef3ff45fd42ea6eb58d03a093b6a045dc",
+      "realpath": "/home/h/remani_ws/devel/lib/mm_remani/livox_custom_to_pcl",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "devel/lib/remani_planner/remani_planner_node": {
+      "bytes": 1218888,
+      "sha256": "b68897c7a5d924efc26b6475b320478e5b090ec98945d7351e436c49f27e7f59",
+      "realpath": "/home/h/remani_ws/devel/lib/remani_planner/remani_planner_node",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "rollback/VERSIONS.tsv": {
+      "bytes": 33715,
+      "sha256": "385c2accf232fe634e3e2a7b80abd25fd29b3fc4d3a343ea4eb0b279363d7b81",
+      "realpath": "/home/h/remani_ws/rollback/VERSIONS.tsv",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/NEXTE_Sentry_Nav/sentry_slam/FAST_LIO_LOCALIZATION/config/mid360.yaml": {
+      "bytes": 1502,
+      "sha256": "d24980d1585babd3e92af257eacf856a1bdb30fab3425aee87752f76c2a9c6b9",
+      "realpath": "/home/h/remani_ws/src/NEXTE_Sentry_Nav/sentry_slam/FAST_LIO_LOCALIZATION/config/mid360.yaml",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_controller/include/mm_controller/controller_utils.hpp": {
+      "bytes": 6067,
+      "sha256": "21337abca4ca6f31d04542a6d56ca91965c67e52569c78bf185d5220d738f9a8",
+      "realpath": "/home/h/remani_ws/src/mm_controller/include/mm_controller/controller_utils.hpp",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_controller/include/mm_controller/mm_controller_fsm.hpp": {
+      "bytes": 5110,
+      "sha256": "6d118dcff1a746f2083a1aff69abe572562e23cf91e7efdbeb3966f4a110e964",
+      "realpath": "/home/h/remani_ws/src/mm_controller/include/mm_controller/mm_controller_fsm.hpp",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_controller/include/mm_controller/polynomial_trajectory.h": {
+      "bytes": 9697,
+      "sha256": "65aa29aefb1f163cefb67c02b1a01e70d19e444f2afaad14488b0859fe1b2552",
+      "realpath": "/home/h/remani_ws/src/mm_controller/include/mm_controller/polynomial_trajectory.h",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_controller/scripts/base_control.py": {
+      "bytes": 10219,
+      "sha256": "7ce1d86a8feb90f07b8fd22560485c551034b9aac7f7d5f794a47273be1778e1",
+      "realpath": "/home/h/remani_ws/src/mm_controller/scripts/base_control.py",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_controller/scripts/joint_cmd_bridge.py": {
+      "bytes": 3349,
+      "sha256": "26fee063b1b0fbc2ef5a09569caa7209d4da2ba1619027828048979a123fc9e7",
+      "realpath": "/home/h/remani_ws/src/mm_controller/scripts/joint_cmd_bridge.py",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_controller/scripts/mecanum_controller.py": {
+      "bytes": 7042,
+      "sha256": "9f646525ea68348fec84eb0a20db4875a94a594968d18faf27758aa5bdc36584",
+      "realpath": "/home/h/remani_ws/src/mm_controller/scripts/mecanum_controller.py",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_controller/src/controller_utils.cpp": {
+      "bytes": 2246,
+      "sha256": "677a55658d405f986f2bc040cec6325c96c587a5e4a7f048cd6e9f2a9376f502",
+      "realpath": "/home/h/remani_ws/src/mm_controller/src/controller_utils.cpp",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_controller/src/mm_controller_fsm.cpp": {
+      "bytes": 26108,
+      "sha256": "8f35fd4171b4e06a22e7b70797c20e9d0db33ed228d9728d57dc320b3fbc5023",
+      "realpath": "/home/h/remani_ws/src/mm_controller/src/mm_controller_fsm.cpp",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_controller/src/mm_controller_node.cpp": {
+      "bytes": 2154,
+      "sha256": "4ac12751715be7f918dfaba0270055000a93ec2521f6ac94559fed521180296a",
+      "realpath": "/home/h/remani_ws/src/mm_controller/src/mm_controller_node.cpp",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_remani/config/mppi.yaml": {
+      "bytes": 605,
+      "sha256": "44034906e3142eb990d9270e634c2c3272879e21be3833911965763fa85cf99b",
+      "realpath": "/home/h/remani_ws/src/mm_remani/config/mppi.yaml",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/config/mppi_shoulder_wrist_proxy.json": {
+      "bytes": 436093,
+      "sha256": "78e555a843adab034ed808d93577f6fca31b7f87fef008cb43b1c9dd17448e84",
+      "realpath": "/home/h/remani_ws/src/mm_remani/config/mppi_shoulder_wrist_proxy.json",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/config/real_speed.yaml": {
+      "bytes": 10142,
+      "sha256": "f636b271c2278e6fc0404bf9204a2862d1707caf8df43666577e009eee948df0",
+      "realpath": "/home/h/remani_ws/src/mm_remani/config/real_speed.yaml",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/launch/exp0_real.launch": {
+      "bytes": 35231,
+      "sha256": "4a2ec20d26c1303da574d010ce69a42a2cedca8e951d6c0b9fd4111417f5d647",
+      "realpath": "/home/h/remani_ws/src/mm_remani/launch/exp0_real.launch",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/launch/fastlio_localize_remani.launch": {
+      "bytes": 5549,
+      "sha256": "f6b3f36383ea78cde24a45ea01138d0781761fdfc760cd791d516248f2681a25",
+      "realpath": "/home/h/remani_ws/src/mm_remani/launch/fastlio_localize_remani.launch",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/launch/piper_advanced_param.xml": {
+      "bytes": 11581,
+      "sha256": "bb0ee44704e27fead1b2c2a8a355a75e41db7c90f06413bd1e4d916ec0931c5e",
+      "realpath": "/home/h/remani_ws/src/mm_remani/launch/piper_advanced_param.xml",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_remani/launch/run_planner_gazebo.launch": {
+      "bytes": 4016,
+      "sha256": "31d0848570057142ed1da98357c201da67f55e42907061b6ffa64849290eda37",
+      "realpath": "/home/h/remani_ws/src/mm_remani/launch/run_planner_gazebo.launch",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/fastlio_to_odom.py": {
+      "bytes": 11139,
+      "sha256": "09beff2cd78afb61413ca90d5e08662c716fb46126ee61aa7f60738f8e8b8633",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/fastlio_to_odom.py",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/filter_joint_states.py": {
+      "bytes": 4043,
+      "sha256": "c0eda8496e5e764cb7f14d5a8a6df54c7ca3274e39adf7d9aaa929fca0512927",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/filter_joint_states.py",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/mppi/active_arm_model.py": {
+      "bytes": 38104,
+      "sha256": "c4b888a00ad6f9b075dc565d34402794bcf7cc963c82a284e2b93761ec289893",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/mppi/active_arm_model.py",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/mppi/active_arm_mppi.py": {
+      "bytes": 47060,
+      "sha256": "ebf92a87a9bcb230f530fbb8171cf0b733545cbaa16f0b29b43d7a7e8ed90898",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/mppi/active_arm_mppi.py",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/mppi/mppi_refresh_event.py": {
+      "bytes": 2936,
+      "sha256": "1f75ed9b4fd485db2bae3ac7df938e52055444111b55b8f57f4b8b2cf5e7e958",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/mppi/mppi_refresh_event.py",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/mppi/native_reference.py": {
+      "bytes": 4961,
+      "sha256": "1bdd107857b42f24cdc59004d4860040d5bda4bfbb058f603624d374d1a11455",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/mppi/native_reference.py",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/mppi/native_reference_adapter.py": {
+      "bytes": 30182,
+      "sha256": "486927d9f1787b5b4a0281b61298ebc83c48e5b7cb82bc516b1a5c5abbfe6ed8",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/mppi/native_reference_adapter.py",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/mppi/prediction_visualization.py": {
+      "bytes": 2080,
+      "sha256": "36659d023a71fc0f71356c8c432db6a0fae41ee55ca03f16d7a004bbf38cb4f0",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/mppi/prediction_visualization.py",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/mppi/rviz_prediction_robot.py": {
+      "bytes": 2415,
+      "sha256": "3e7ce43f9c73ed9be11e4af23ee17e093fe4c9b6382139eb913348aa5e5dada6",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/mppi/rviz_prediction_robot.py",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/mppi/standby_whole_body_mppi.py": {
+      "bytes": 18453,
+      "sha256": "17843b9b5847fd4f282e4f11e45594a18e6df2e4141991e706464105612d5967",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/mppi/standby_whole_body_mppi.py",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/mppi_prediction_visualizer.py": {
+      "bytes": 12471,
+      "sha256": "5f20d34697bdec0eaa02e4bb26fad9e4514d4d50b482dbb761d5c5608848d67c",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/mppi_prediction_visualizer.py",
+      "mode": "0o755",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/real_arm_joint_bridge.py": {
+      "bytes": 2422,
+      "sha256": "231e9460b96b3a53e36a0cf79979a9fcf1b7f499af3aca4bc9a3605c918fed83",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/real_arm_joint_bridge.py",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/run_livox_mid360.sh": {
+      "bytes": 90,
+      "sha256": "0d6b0e4780c91f13733c62d9842920d2adda05763e55069d37cde58236447195",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/run_livox_mid360.sh",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/velodyne_transformer.py": {
+      "bytes": 23068,
+      "sha256": "22d268cc7e6bd6ebbd3418e5db898dcc3f2443d7f492a39984bbde347a5dd5b1",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/velodyne_transformer.py",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_remani/scripts/whole_body_mppi.py": {
+      "bytes": 62414,
+      "sha256": "a4fa196aaf1879d1b8e1d6fbe67405469be8ad1a1543228fa0d8f6c494293d88",
+      "realpath": "/home/h/remani_ws/src/mm_remani/scripts/whole_body_mppi.py",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_remani/src/dynamic_obstacle_tracker_node.cpp": {
+      "bytes": 40091,
+      "sha256": "a61245b7b85ba14a4b04df33515d3b4180a85695667439ab9358d217793b9385",
+      "realpath": "/home/h/remani_ws/src/mm_remani/src/dynamic_obstacle_tracker_node.cpp",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/src/livox_custom_to_pcl.cpp": {
+      "bytes": 4383,
+      "sha256": "22ad83bf11614d4b21d20ef4f174d4dce9c10164b072fe8db0b3dc92519e3a52",
+      "realpath": "/home/h/remani_ws/src/mm_remani/src/livox_custom_to_pcl.cpp",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani/src/mppi_position_servo.cpp": {
+      "bytes": 6584,
+      "sha256": "287513d5b6296f694365b3add3bee44439561c7ae331c17735b8203fbd79c805",
+      "realpath": "/home/h/remani_ws/src/mm_remani/src/mppi_position_servo.cpp",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani_planner/plan_manage/config/exp0_param.yaml": {
+      "bytes": 649,
+      "sha256": "c55b18e65cc862e6f33e650814ad9682e79e1917b34b7ccc0dd628535f208188",
+      "realpath": "/home/h/remani_ws/src/mm_remani_planner/plan_manage/config/exp0_param.yaml",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_remani_planner/plan_manage/config/fixed_collision_spheres_b.yaml": {
+      "bytes": 4489,
+      "sha256": "db5825318c6307c506d93081d112aa8a45bcda8459114dbbbd0e8e3ee27b59f7",
+      "realpath": "/home/h/remani_ws/src/mm_remani_planner/plan_manage/config/fixed_collision_spheres_b.yaml",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/mm_remani_planner/plan_manage/config/piper_param.yaml": {
+      "bytes": 1951,
+      "sha256": "0a80105ed6adc5aec2c54b6c49b77b54a0f81fb9137248732b33a47413a862a3",
+      "realpath": "/home/h/remani_ws/src/mm_remani_planner/plan_manage/config/piper_param.yaml",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_remani_planner/plan_manage/config/remani_planner_param.yaml": {
+      "bytes": 8521,
+      "sha256": "67375d476c2b4374947249c5cecd6508c56b058cf3c04b83574981e0083b7c05",
+      "realpath": "/home/h/remani_ws/src/mm_remani_planner/plan_manage/config/remani_planner_param.yaml",
+      "mode": "0o775",
+      "link_target": null
+    },
+    "src/mm_remani_planner/plan_manage/src/remani_replan_fsm.cpp": {
+      "bytes": 171804,
+      "sha256": "7944cb033f78e0c66af535541db172f3b7a67f7308e458c3c4e6a025aa322db7",
+      "realpath": "/home/h/remani_ws/src/mm_remani_planner/plan_manage/src/remani_replan_fsm.cpp",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/my_description/robot/mm.urdf": {
+      "bytes": 29181,
+      "sha256": "a60563d176db315181fd2aa11d5e61a9aa3f4722ff5d96d75bdfdf3325941069",
+      "realpath": "/home/h/remani_ws/src/my_description/robot/mm.urdf",
+      "mode": "0o664",
+      "link_target": null
+    },
+    "src/piper_ros/src/piper/launch/start_single_piper.launch": {
+      "bytes": 1947,
+      "sha256": "57a0b557763c60efde61b6112be11beaa0ff8ffb7be7bbe42365f3a2b6a1d96c",
+      "realpath": "/home/h/remani_ws/src/piper_ros/src/piper/launch/start_single_piper.launch",
+      "mode": "0o755",
+      "link_target": null
+    },
+    "src/piper_ros/src/piper/scripts/piper_ctrl_single_node.py": {
+      "bytes": 63041,
+      "sha256": "87e0ab2eae4ecfe661f407075c140fcdc54b8d99166ec1e72ade951d5448b81a",
+      "realpath": "/home/h/remani_ws/src/piper_ros/src/piper/scripts/piper_ctrl_single_node.py",
+      "mode": "0o755",
+      "link_target": null
+    }
+  },
+  "previous_real_changed_files": {
+    "src/mm_remani/launch/exp0_real.launch": {
+      "old_sha256": "20e8fd261e529f9ca6b6fd2b44c9044b824c19a51e78ed8d398fc2c8fe3d4d92",
+      "current_sha256": "4a2ec20d26c1303da574d010ce69a42a2cedca8e951d6c0b9fd4111417f5d647"
+    },
+    "src/mm_remani/scripts/whole_body_mppi.py": {
+      "old_sha256": "e6d2dd765b85d674b5733385ae7bf8d53bdf36bb6a7327801297766c7f1eb5ee",
+      "current_sha256": "a4fa196aaf1879d1b8e1d6fbe67405469be8ad1a1543228fa0d8f6c494293d88"
+    },
+    "src/mm_remani_planner/plan_manage/src/remani_replan_fsm.cpp": {
+      "old_sha256": "f022f0461e2965028993c04073ffed80a9a1d15eb302d1e04b5fb9633c63b5e7",
+      "current_sha256": "7944cb033f78e0c66af535541db172f3b7a67f7308e458c3c4e6a025aa322db7"
+    },
+    "devel/lib/remani_planner/remani_planner_node": {
+      "old_sha256": "302d72078b427165611c00abeaa8facffa37579f97884db7221499918736a62f",
+      "current_sha256": "b68897c7a5d924efc26b6475b320478e5b090ec98945d7351e436c49f27e7f59"
+    },
+    "rollback/VERSIONS.tsv": {
+      "old_sha256": "5546092a8acf6620377f66acac50a6b93d24a8eb880920a9c98c5423a330b446",
+      "current_sha256": "385c2accf232fe634e3e2a7b80abd25fd29b3fc4d3a343ea4eb0b279363d7b81"
+    },
+    "src/mm_remani/scripts/mppi/native_reference_adapter.py": {
+      "old_sha256": "92e4129e1cd7c27460e63d1acfbeb411892fe41b2be716ff1f7b49e1bec831a0",
+      "current_sha256": "486927d9f1787b5b4a0281b61298ebc83c48e5b7cb82bc516b1a5c5abbfe6ed8"
+    }
+  },
+  "pre_fix_fingerprints": {
+    "devel/lib/mm_controller/mm_controller_node": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/devel/lib/mm_controller/mm_controller_node",
+      "prior_sha256": "ddead7ff36f8c501cfd6b2ddf3559ff81bd7f55efba6bac783d244bb3206ce72",
+      "current_sha256": "ddead7ff36f8c501cfd6b2ddf3559ff81bd7f55efba6bac783d244bb3206ce72"
+    },
+    "devel/lib/mm_remani/dynamic_obstacle_tracker_node": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/devel/lib/mm_remani/dynamic_obstacle_tracker_node",
+      "prior_sha256": "fcd8b7bf371bba07a81398498a0b8d04f866fdccb0f4be4de5faf25906d916ef",
+      "current_sha256": "fcd8b7bf371bba07a81398498a0b8d04f866fdccb0f4be4de5faf25906d916ef"
+    },
+    "devel/lib/mm_remani/livox_custom_to_pcl": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/devel/lib/mm_remani/livox_custom_to_pcl",
+      "prior_sha256": "3b67972a0ee2fcc7dc39c270915e876ef3ff45fd42ea6eb58d03a093b6a045dc",
+      "current_sha256": "3b67972a0ee2fcc7dc39c270915e876ef3ff45fd42ea6eb58d03a093b6a045dc"
+    },
+    "devel/lib/remani_planner/remani_planner_node": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/devel/lib/remani_planner/remani_planner_node",
+      "prior_sha256": "302d72078b427165611c00abeaa8facffa37579f97884db7221499918736a62f",
+      "current_sha256": "b68897c7a5d924efc26b6475b320478e5b090ec98945d7351e436c49f27e7f59"
+    },
+    "src/mm_controller/include/mm_controller/controller_utils.hpp": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_controller/include/mm_controller/controller_utils.hpp",
+      "prior_sha256": "21337abca4ca6f31d04542a6d56ca91965c67e52569c78bf185d5220d738f9a8",
+      "current_sha256": "21337abca4ca6f31d04542a6d56ca91965c67e52569c78bf185d5220d738f9a8"
+    },
+    "src/mm_controller/include/mm_controller/mm_controller_fsm.hpp": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_controller/include/mm_controller/mm_controller_fsm.hpp",
+      "prior_sha256": "6d118dcff1a746f2083a1aff69abe572562e23cf91e7efdbeb3966f4a110e964",
+      "current_sha256": "6d118dcff1a746f2083a1aff69abe572562e23cf91e7efdbeb3966f4a110e964"
+    },
+    "src/mm_controller/include/mm_controller/polynomial_trajectory.h": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_controller/include/mm_controller/polynomial_trajectory.h",
+      "prior_sha256": "65aa29aefb1f163cefb67c02b1a01e70d19e444f2afaad14488b0859fe1b2552",
+      "current_sha256": "65aa29aefb1f163cefb67c02b1a01e70d19e444f2afaad14488b0859fe1b2552"
+    },
+    "src/mm_controller/src/controller_utils.cpp": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_controller/src/controller_utils.cpp",
+      "prior_sha256": "677a55658d405f986f2bc040cec6325c96c587a5e4a7f048cd6e9f2a9376f502",
+      "current_sha256": "677a55658d405f986f2bc040cec6325c96c587a5e4a7f048cd6e9f2a9376f502"
+    },
+    "src/mm_controller/src/mm_controller_fsm.cpp": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_controller/src/mm_controller_fsm.cpp",
+      "prior_sha256": "8f35fd4171b4e06a22e7b70797c20e9d0db33ed228d9728d57dc320b3fbc5023",
+      "current_sha256": "8f35fd4171b4e06a22e7b70797c20e9d0db33ed228d9728d57dc320b3fbc5023"
+    },
+    "src/mm_controller/src/mm_controller_node.cpp": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_controller/src/mm_controller_node.cpp",
+      "prior_sha256": "4ac12751715be7f918dfaba0270055000a93ec2521f6ac94559fed521180296a",
+      "current_sha256": "4ac12751715be7f918dfaba0270055000a93ec2521f6ac94559fed521180296a"
+    },
+    "src/mm_remani/config/mppi.yaml": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/config/mppi.yaml",
+      "prior_sha256": "44034906e3142eb990d9270e634c2c3272879e21be3833911965763fa85cf99b",
+      "current_sha256": "44034906e3142eb990d9270e634c2c3272879e21be3833911965763fa85cf99b"
+    },
+    "src/mm_remani/config/mppi_shoulder_wrist_proxy.json": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/config/mppi_shoulder_wrist_proxy.json",
+      "prior_sha256": "78e555a843adab034ed808d93577f6fca31b7f87fef008cb43b1c9dd17448e84",
+      "current_sha256": "78e555a843adab034ed808d93577f6fca31b7f87fef008cb43b1c9dd17448e84"
+    },
+    "src/mm_remani/config/real_speed.yaml": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/config/real_speed.yaml",
+      "prior_sha256": "f636b271c2278e6fc0404bf9204a2862d1707caf8df43666577e009eee948df0",
+      "current_sha256": "f636b271c2278e6fc0404bf9204a2862d1707caf8df43666577e009eee948df0"
+    },
+    "src/mm_remani/launch/exp0_real.launch": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/launch/exp0_real.launch",
+      "prior_sha256": "20e8fd261e529f9ca6b6fd2b44c9044b824c19a51e78ed8d398fc2c8fe3d4d92",
+      "current_sha256": "4a2ec20d26c1303da574d010ce69a42a2cedca8e951d6c0b9fd4111417f5d647"
+    },
+    "src/mm_remani/launch/fastlio_localize_remani.launch": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/launch/fastlio_localize_remani.launch",
+      "prior_sha256": "f6b3f36383ea78cde24a45ea01138d0781761fdfc760cd791d516248f2681a25",
+      "current_sha256": "f6b3f36383ea78cde24a45ea01138d0781761fdfc760cd791d516248f2681a25"
+    },
+    "src/mm_remani/launch/piper_advanced_param.xml": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/launch/piper_advanced_param.xml",
+      "prior_sha256": "bb0ee44704e27fead1b2c2a8a355a75e41db7c90f06413bd1e4d916ec0931c5e",
+      "current_sha256": "bb0ee44704e27fead1b2c2a8a355a75e41db7c90f06413bd1e4d916ec0931c5e"
+    },
+    "src/mm_remani/launch/run_planner_gazebo.launch": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/launch/run_planner_gazebo.launch",
+      "prior_sha256": "31d0848570057142ed1da98357c201da67f55e42907061b6ffa64849290eda37",
+      "current_sha256": "31d0848570057142ed1da98357c201da67f55e42907061b6ffa64849290eda37"
+    },
+    "src/mm_remani/scripts/fastlio_to_odom.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/fastlio_to_odom.py",
+      "prior_sha256": "09beff2cd78afb61413ca90d5e08662c716fb46126ee61aa7f60738f8e8b8633",
+      "current_sha256": "09beff2cd78afb61413ca90d5e08662c716fb46126ee61aa7f60738f8e8b8633"
+    },
+    "src/mm_remani/scripts/filter_joint_states.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/filter_joint_states.py",
+      "prior_sha256": "c0eda8496e5e764cb7f14d5a8a6df54c7ca3274e39adf7d9aaa929fca0512927",
+      "current_sha256": "c0eda8496e5e764cb7f14d5a8a6df54c7ca3274e39adf7d9aaa929fca0512927"
+    },
+    "src/mm_remani/scripts/mppi/active_arm_model.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/mppi/active_arm_model.py",
+      "prior_sha256": "c4b888a00ad6f9b075dc565d34402794bcf7cc963c82a284e2b93761ec289893",
+      "current_sha256": "c4b888a00ad6f9b075dc565d34402794bcf7cc963c82a284e2b93761ec289893"
+    },
+    "src/mm_remani/scripts/mppi/active_arm_mppi.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/mppi/active_arm_mppi.py",
+      "prior_sha256": "ebf92a87a9bcb230f530fbb8171cf0b733545cbaa16f0b29b43d7a7e8ed90898",
+      "current_sha256": "ebf92a87a9bcb230f530fbb8171cf0b733545cbaa16f0b29b43d7a7e8ed90898"
+    },
+    "src/mm_remani/scripts/mppi/mppi_refresh_event.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/mppi/mppi_refresh_event.py",
+      "prior_sha256": "84db0b5484ce05960d47300114ec8e19a62e8c5829385ac5f8944564b35111af",
+      "current_sha256": "1f75ed9b4fd485db2bae3ac7df938e52055444111b55b8f57f4b8b2cf5e7e958"
+    },
+    "src/mm_remani/scripts/mppi/native_reference.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/mppi/native_reference.py",
+      "prior_sha256": "1bdd107857b42f24cdc59004d4860040d5bda4bfbb058f603624d374d1a11455",
+      "current_sha256": "1bdd107857b42f24cdc59004d4860040d5bda4bfbb058f603624d374d1a11455"
+    },
+    "src/mm_remani/scripts/mppi/native_reference_adapter.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/mppi/native_reference_adapter.py",
+      "prior_sha256": "92e4129e1cd7c27460e63d1acfbeb411892fe41b2be716ff1f7b49e1bec831a0",
+      "current_sha256": "486927d9f1787b5b4a0281b61298ebc83c48e5b7cb82bc516b1a5c5abbfe6ed8"
+    },
+    "src/mm_remani/scripts/mppi/prediction_visualization.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/mppi/prediction_visualization.py",
+      "prior_sha256": "36659d023a71fc0f71356c8c432db6a0fae41ee55ca03f16d7a004bbf38cb4f0",
+      "current_sha256": "36659d023a71fc0f71356c8c432db6a0fae41ee55ca03f16d7a004bbf38cb4f0"
+    },
+    "src/mm_remani/scripts/mppi/rviz_prediction_robot.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/mppi/rviz_prediction_robot.py",
+      "prior_sha256": "3e7ce43f9c73ed9be11e4af23ee17e093fe4c9b6382139eb913348aa5e5dada6",
+      "current_sha256": "3e7ce43f9c73ed9be11e4af23ee17e093fe4c9b6382139eb913348aa5e5dada6"
+    },
+    "src/mm_remani/scripts/mppi/standby_whole_body_mppi.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/mppi/standby_whole_body_mppi.py",
+      "prior_sha256": "17843b9b5847fd4f282e4f11e45594a18e6df2e4141991e706464105612d5967",
+      "current_sha256": "17843b9b5847fd4f282e4f11e45594a18e6df2e4141991e706464105612d5967"
+    },
+    "src/mm_remani/scripts/mppi_prediction_visualizer.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/mppi_prediction_visualizer.py",
+      "prior_sha256": "5f20d34697bdec0eaa02e4bb26fad9e4514d4d50b482dbb761d5c5608848d67c",
+      "current_sha256": "5f20d34697bdec0eaa02e4bb26fad9e4514d4d50b482dbb761d5c5608848d67c"
+    },
+    "src/mm_remani/scripts/real_arm_joint_bridge.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/real_arm_joint_bridge.py",
+      "prior_sha256": "231e9460b96b3a53e36a0cf79979a9fcf1b7f499af3aca4bc9a3605c918fed83",
+      "current_sha256": "231e9460b96b3a53e36a0cf79979a9fcf1b7f499af3aca4bc9a3605c918fed83"
+    },
+    "src/mm_remani/scripts/run_livox_mid360.sh": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/run_livox_mid360.sh",
+      "prior_sha256": "0d6b0e4780c91f13733c62d9842920d2adda05763e55069d37cde58236447195",
+      "current_sha256": "0d6b0e4780c91f13733c62d9842920d2adda05763e55069d37cde58236447195"
+    },
+    "src/mm_remani/scripts/velodyne_transformer.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/velodyne_transformer.py",
+      "prior_sha256": "22d268cc7e6bd6ebbd3418e5db898dcc3f2443d7f492a39984bbde347a5dd5b1",
+      "current_sha256": "22d268cc7e6bd6ebbd3418e5db898dcc3f2443d7f492a39984bbde347a5dd5b1"
+    },
+    "src/mm_remani/scripts/whole_body_mppi.py": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani/scripts/whole_body_mppi.py",
+      "prior_sha256": "e6d2dd765b85d674b5733385ae7bf8d53bdf36bb6a7327801297766c7f1eb5ee",
+      "current_sha256": "a4fa196aaf1879d1b8e1d6fbe67405469be8ad1a1543228fa0d8f6c494293d88"
+    },
+    "src/mm_remani_planner/plan_manage/src/remani_replan_fsm.cpp": {
+      "path": "rollback/20261123-231221-before-overnight-avoidance/files/src/mm_remani_planner/plan_manage/src/remani_replan_fsm.cpp",
+      "prior_sha256": "f022f0461e2965028993c04073ffed80a9a1d15eb302d1e04b5fb9633c63b5e7",
+      "current_sha256": "7944cb033f78e0c66af535541db172f3b7a67f7308e458c3c4e6a025aa322db7"
+    }
+  },
+  "version_chain": [
+    {
+      "version": "20261123-231221-before-overnight-avoidance",
+      "parent": "20261123-203957-base-serial",
+      "state": "BASELINE_CHECKSUM_VERIFIED",
+      "manifest": "rollback/20261123-231221-before-overnight-avoidance/manifest.json",
+      "purpose": "底盘保护、换轨、机械臂修正前核对本机源码和活动部署"
+    },
+    {
+      "version": "20261123-231354-measured-stop-release",
+      "parent": "20261123-231221-before-overnight-avoidance",
+      "state": "OFFLINE_CHECKED_HARDWARE_PENDING",
+      "manifest": "rollback/20261123-231354-measured-stop-release/manifest.json",
+      "purpose": "实测碰撞触发时登记最近障碍时间，使独立安全复核通过后可按原门槛解锁"
+    },
+    {
+      "version": "20261123-231452-piper-navigation-speed",
+      "parent": "20261123-231354-measured-stop-release",
+      "state": "OFFLINE_CHECKED_HARDWARE_PENDING",
+      "manifest": "rollback/20261123-231452-piper-navigation-speed/manifest.json",
+      "purpose": "仅将导航MOVE J速度比例从1%调整至2%并开放单变量恢复参数，机械臂速度/碰撞上限不变"
+    },
+    {
+      "version": "20261123-231655-detour-handoff-brake",
+      "parent": "20261123-231452-piper-navigation-speed",
+      "state": "OFFLINE_CHECKED_HARDWARE_PENDING",
+      "manifest": "rollback/20261123-231655-detour-handoff-brake/manifest.json",
+      "purpose": "实际绕行后未来替换轨迹尚未生效且提示过期时，逐拍安全复核制动，避免回拉旧轨"
+    },
+    {
+      "version": "20261123-231938-arm-hold-recovery",
+      "parent": "20261123-231655-detour-handoff-brake",
+      "state": "OFFLINE_CHECKED_HARDWARE_PENDING",
+      "manifest": "rollback/20261123-231938-arm-hold-recovery/manifest.json",
+      "purpose": "同一导航目标持续停相位且机械臂避障姿态无法回到驱动释放区时，仅申请一次从实测全身起步的受保护重规划"
+    },
+    {
+      "version": "20261123-232237-moving-handoff-heading",
+      "parent": "20261123-231938-arm-hold-recovery",
+      "state": "OFFLINE_CHECKED_HARDWARE_PENDING",
+      "manifest": "rollback/20261123-232237-moving-handoff-heading/manifest.json",
+      "purpose": "移动修复按同一冻结位姿修正曲线位置、切线及高阶导数，候选与过渡段共用碰撞几何"
+    },
+    {
+      "version": "20261123-232724-preserve-final-arm-goal",
+      "parent": "20261123-232237-moving-handoff-heading",
+      "state": "OFFLINE_CHECKED_HARDWARE_PENDING",
+      "manifest": "rollback/20261123-232724-preserve-final-arm-goal/manifest.json",
+      "purpose": "绕行修复选中全局终点时保留完整全身目标，避免到达后为补关节目标再开车"
+    },
+    {
+      "version": "20261124-094023-foreground-sim-launch",
+      "parent": "20261124-093422-before-foreground-sim",
+      "state": "FOREGROUND_SIM_VALIDATED_HARDWARE_NOT_TESTED",
+      "manifest": "rollback/20261124-094023-foreground-sim-launch/manifest.json",
+      "purpose": "单条前台 roslaunch 启动行人仿真，终端实时显示进程输出；Ctrl+C 及自然到时均正常收尾；提供 hai 本地 RViz launch。"
+    }
+  ],
+  "scope": "Hashes of files installed on this NUC at the indicated time. Node paths, parameters and speed percent use an offline default expansion of exp0_real.launch without command-line overrides. They do not establish that hardware nodes are running, nor the values applied by a running process. Use this recording’s live node/parameter and bag evidence for those claims."
+}

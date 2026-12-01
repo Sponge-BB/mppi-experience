@@ -1,0 +1,7 @@
+<launch>
+  <arg name="duration" default="65"/>
+  <arg name="predict" default="false"/>
+  <arg name="continuous_crossing" default="false"/>
+  <node pkg="mm_remani" type="start_pedestrian_sim.sh" name="pedestrian_experiment"
+        args="$(eval str(arg('duration')) + (' --predict' if arg('predict') else '') + (' --crossing' if arg('continuous_crossing') else ''))" output="screen" required="true"/>
+</launch>

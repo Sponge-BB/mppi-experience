@@ -2,12 +2,16 @@
 import ast
 import math
 import os
+import sys
 from pathlib import Path
 import unittest
 
 for key in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'):
     os.environ[key] = '1'
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
+from dynamic_rviz_scene import sensed_cloud, world_points_in_lidar
 
 
 def load_visibility():
@@ -17,7 +21,7 @@ def load_visibility():
          ('actor_at', 'obstacle_points', 'cylinder_occludes', 'sensor_cloud')) or
         (isinstance(node, ast.Assign) and any(isinstance(name, ast.Name) and
          name.id == 'SENSOR_MODELS' for name in node.targets))]
-    namespace = {'np': np, 'math': math}
+    namespace = {'np': np, 'math': math, 'world_points_in_lidar': world_points_in_lidar}
     exec(compile(ast.Module(body=definitions, type_ignores=[]), str(path), 'exec'), namespace)
     return (namespace[name] for name in ('actor_at', 'obstacle_points', 'cylinder_occludes', 'sensor_cloud'))
 
@@ -126,6 +130,25 @@ class VisibilityTests(unittest.TestCase):
         low, _ = sensor_cloud(point, None, np.zeros(3), np.array([.28,0.,.002]), .115, 'mid360')
         high, _ = sensor_cloud(point, None, np.zeros(3), np.array([.28,0.,.002]), .68, 'mid360')
         self.assertEqual((len(low), len(high)), (0,1))
+
+    def test_tilted_lidar_xyz_and_fov_match_tf_for_both_scene_generators(self):
+        pitch = math.radians(1.15)
+        c, s = math.cos(pitch), math.sin(pitch)
+        base_from_lidar = np.array([[c, 0., s], [0., 1., 0.], [-s, 0., c]])
+        world_from_base = np.array([[0., -1., 0.], [1., 0., 0.], [0., 0., 1.]])
+        offset = np.array([.29, 0., .0397])
+        state = [.4, -.2, math.pi/2.]
+        base_z = .115
+        base = np.array([state[0], state[1], base_z])
+        # First ray is outside the lower FOV for a level sensor but visible after tilting.
+        elevations = np.deg2rad([-6.5, -8., 0., 51., 53.])
+        rays = np.column_stack((np.ones(5), np.zeros(5), np.tan(elevations)))
+        world = (rays @ base_from_lidar.T + offset) @ world_from_base.T + base
+        for generate in (sensor_cloud, sensed_cloud):
+            cloud, _ = generate(world, None, state, offset, base_z, 'mid360', base_from_lidar)
+            np.testing.assert_allclose(cloud, rays[[0, 2, 3]], atol=1e-7)
+            level, _ = generate(world, None, state, offset, base_z, 'mid360')
+            self.assertFalse(np.any(np.isclose(level[:, 2], world[0, 2] - .1547)))
 
     def test_ideal_preserves_all_sampled_points_and_order(self):
         actor = np.array([.28, .2, .05, 1.05, 1.30])

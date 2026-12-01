@@ -13,7 +13,7 @@ import rospkg
 import yaml
 from tf.transformations import euler_matrix
 
-WORKSPACE=Path(__file__).resolve().parents[3]
+MOUNT_RPY_PARAM = '/remani_lidar_mount/rpy_deg'
 NAMES={'remani_planner_node','mm_controller_node','real_base_tracker',
        'dynamic_obstacle_tracker','pcl_manager_filter','passthrough_z','crop_box_filter','filter_joint_states'}
 PREFIXES=tuple('/'+n+'/' for n in NAMES)
@@ -59,13 +59,13 @@ def prepare(out):
     rp=rospkg.RosPack();real=Path(rp.get_path('mm_remani'))/'launch/exp0_real.launch'
     cfg=roslaunch.config.load_config_default([str(real)],11431,verbose=False)
     shared={k:p.value for k,p in cfg.params.items() if k.startswith(PREFIXES)}
+    shared[MOUNT_RPY_PARAM] = cfg.params[MOUNT_RPY_PARAM].value
     (out/'real_profile.yaml').write_text(yaml.safe_dump(shared,sort_keys=True))
-    robot=ET.parse(Path(rp.get_path('my_description'))/'robot/mm.urdf')
+    robot=ET.ElementTree(ET.fromstring(cfg.params['/robot_description'].value))
     root=robot.getroot()
     # Local generated URDF only. Retain the physical wheels/arm, replace sensor
     # sampling with an explicitly approximate MID360-facing ray model.
     frame='livox_frame'
-    root.find("joint[@name='velodyne_base_scan_joint']/origin").set('xyz','0 0 0')
     root.find("joint[@name='velodyne_base_scan_joint']/child").set('link',frame)
     root.find("link[@name='velodyne']").set('name',frame)
     gz=root.find("gazebo[@reference='velodyne']");gz.set('reference',frame)
@@ -78,8 +78,6 @@ def prepare(out):
     sensor.find('ray/range/min').text='0.10';sensor.find('ray/range/max').text='20.0'
     plugin=sensor.find('plugin');plugin.find('topicName').text='/sim/lidar_raw'
     plugin.find('frameName').text=frame;plugin.find('min_range').text='.10';plugin.find('max_range').text='20.0'
-    offset=[float(cfg.params['/remani_planner_node/grid_map/lidar_offset_'+axis].value) for axis in 'xyz']
-    root.find("joint[@name='velodyne_base_mount_joint']/origin").set('xyz',' '.join(map(str,offset)))
     # Matching planner joint limits; controller command slew is additionally bounded.
     mm='/remani_planner_node/mm/'
     for i in range(6):
@@ -128,7 +126,9 @@ def prepare(out):
     if different:raise ValueError('shared parameter mismatch: '+str(different))
     if any(n.package in ('piper','livox_ros_driver2') or n.type in ('base_control.py','joint_cmd_bridge.py','odom_openloop_publisher.py','cmd_vel_to_model_twist.py') for n in sim.nodes):
         raise ValueError('hardware or nonphysical motion node entered simulation')
-    sources=[real,Path(rp.get_path('mm_remani'))/'config/real_speed.yaml',Path(rp.get_path('my_description'))/'robot/mm.urdf',world]
+    remani = Path(rp.get_path('mm_remani'))
+    sources=[real,remani/'config/real_speed.yaml',remani/'scripts/lidar_mount_urdf.py',
+             Path(rp.get_path('my_description'))/'robot/mm.urdf',world]
     manifest={'shared_parameter_count':len(shared),'parameter_differences':different,
         'sources_sha256':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
         'nodes':[n.name for n in sim.nodes],
