@@ -47,13 +47,22 @@ def _points(values):
     return [Point(*map(float, row)) for row in values]
 
 
+def _base_front_xy(states, extent):
+    yaw = states[..., 2]
+    return states[..., :2] + extent*np.stack((np.cos(yaw), np.sin(yaw)), axis=-1)
+
+
 def candidate_markers(decoded, front_extent=0.):
     paths, valid = decoded['candidates'], decoded['valid']
     markers = []
     for flag, color, name in ((True, (.12, .65, .20), 'feasible'),
                               (False, (.88, .16, .14), 'infeasible')):
-        marker = _marker(decoded['stamp'], 'mppi_candidates_'+name, 0, Marker.LINE_LIST, color, .72)
-        marker.scale.x = .012
+        alpha = .72
+        if front_extent:
+            color = (.90, .44, .04) if flag else (.71, .30, .25)
+            alpha = .90 if flag else .52
+        marker = _marker(decoded['stamp'], 'mppi_candidates_'+name, 0, Marker.LINE_LIST, color, alpha)
+        marker.scale.x = .014 if front_extent else .012
         group = paths[valid == flag]
         if group.size and group.shape[1] > 1:
             xy = np.stack((group[:, :-1, :2], group[:, 1:, :2]), axis=2).reshape(-1, 2)
@@ -61,13 +70,20 @@ def candidate_markers(decoded, front_extent=0.):
             if front_extent:
                 # A pivot has almost no centerline. Trace the front of the base
                 # from its actual rollout yaw so that turning in place is visible.
-                yaw = group[:, :, 2]
-                nose = group[:, :, :2]+front_extent*np.stack((np.cos(yaw),np.sin(yaw)), axis=-1)
+                nose = _base_front_xy(group, front_extent)
                 edges = np.stack((nose[:, :-1],nose[:, 1:]),axis=2).reshape(-1,2)
                 marker.points.extend(_points(np.c_[edges,np.full(len(edges),.23)]))
         else:
             marker.action = Marker.DELETE
         markers.append(marker)
+        if front_extent:
+            # These endpoints remain visible when the short centre paths overlap under the base.
+            ends = _marker(decoded['stamp'], marker.ns, 1, Marker.SPHERE_LIST, color, alpha)
+            ends.scale.x = ends.scale.y = ends.scale.z = .031
+            ends.action = marker.action
+            if ends.action == Marker.ADD:
+                ends.points = _points(np.c_[nose[:, -1], np.full(len(nose), .23)])
+            markers.append(ends)
     return markers
 
 
@@ -98,7 +114,7 @@ def preview_pose(selected, dt, elapsed):
     return state
 
 
-def render_prediction(model, decoded, selected_only=False):
+def render_prediction(model, decoded, selected_only=False, front_extent=0.):
     """Return (MarkerArray, base Path, arm Marker), without ROS publication.
 
     Candidate states and validity come directly from the controller. Only the
@@ -134,6 +150,8 @@ def render_prediction(model, decoded, selected_only=False):
         spheres = model.body_spheres_batch(selected[:, 5:11], selected[:, :3])
         arm.points = _points(spheres[:, -4, :3])
         base_color = (.25, .12, .78) if selected_only else rgb
+        if front_extent:
+            base_color = (0., .57, .31)
         chosen = _marker(stamp, 'mppi_selected_base', 0, Marker.LINE_STRIP, base_color)
         chosen.scale.x = .035
         chosen.points = [p.pose.position for p in path.poses]
@@ -144,8 +162,17 @@ def render_prediction(model, decoded, selected_only=False):
             tip.scale.x = tip.scale.y = tip.scale.z = .055
             markers.markers.extend([arm, tip])
             heading = _marker(stamp, 'mppi_base_heading', 0, Marker.ARROW, base_color)
-            heading.pose = path.poses[-1].pose
-            heading.scale.x, heading.scale.y, heading.scale.z = .48, .035, .060
+            if front_extent:
+                front = _marker(stamp, 'mppi_selected_front', 0, Marker.LINE_STRIP, base_color)
+                front.scale.x = .029
+                front.points = _points(np.c_[_base_front_xy(selected, front_extent), np.full(len(selected), .25)])
+                markers.markers.append(front)
+                heading.pose.orientation = path.poses[-1].pose.orientation
+                heading.pose.position = front.points[-1]
+                heading.scale.x, heading.scale.y, heading.scale.z = .14, .030, .055
+            else:
+                heading.pose = path.poses[-1].pose
+                heading.scale.x, heading.scale.y, heading.scale.z = .48, .035, .060
             markers.markers.append(heading)
     else:
         arm.action = Marker.DELETE
@@ -183,6 +210,7 @@ def render_prediction(model, decoded, selected_only=False):
 class PredictionVisualizer:
     route_overlay_pub = None
     search_pub = None
+    search_front_extent = 0.
 
     def __init__(self):
         packages = rospkg.RosPack()
@@ -327,7 +355,8 @@ class PredictionVisualizer:
                 if route_overlay and data is self.preview_data:
                     return
                 if data is not self.preview_data:
-                    self.preview_geometry = render_prediction(self.model, prediction, True)
+                    self.preview_geometry = render_prediction(
+                        self.model, prediction, True, self.search_front_extent if route_overlay else 0.)
                     self.preview_started = now
                     self.preview_data = data
                 trails, path, arm = self.preview_geometry

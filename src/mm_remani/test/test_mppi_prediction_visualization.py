@@ -299,6 +299,24 @@ class PredictionVisualizationTests(unittest.TestCase):
             self.assertAlmostEqual(np.cos(state[2]), np.cos(selected[row, 2]))
         np.testing.assert_array_equal(preview_pose(selected[:1], .1, .7), selected[0])
 
+    def test_real_display_selected_front_follows_the_delivered_yaw(self):
+        states = np.zeros((3, 17))
+        states[:, :2] = [1., 2.]
+        states[:, 2] = [0., np.pi/4, np.pi/2]
+        model = Mock()
+        model.body_spheres_batch.return_value = np.zeros((3, 67, 4))
+        packet = decode_prediction(encode_prediction(100., .15, 1, None, states))
+        markers, base, _ = render_prediction(model, packet, selected_only=True, front_extent=.3)
+        by_name = {m.ns:m for m in markers.markers}
+        center = by_name['mppi_selected_base']
+        front = by_name['mppi_selected_front']
+        self.assertGreater(front.color.g, front.color.r)
+        np.testing.assert_allclose([[p.x, p.y] for p in front.points],
+                                   states[:,:2]+.3*np.c_[np.cos(states[:,2]), np.sin(states[:,2])])
+        self.assertEqual(by_name['mppi_base_heading'].pose.position, front.points[-1])
+        self.assertEqual(center.points, [pose.pose.position for pose in base.poses])
+        self.assertTrue(all(p.x == 1. and p.y == 2. for p in center.points))
+
     def test_urdf_preview_preserves_height_and_exposes_wrist_roll(self):
         robot = PredictionRobot(PiperArmModel([[0., 0., 0., .1]]), .115)
         state = np.zeros(17)
@@ -373,18 +391,24 @@ class PredictionVisualizationTests(unittest.TestCase):
         with patch.object(rospy, 'get_time', return_value=100.1):
             viewer.receive_search(packet)
         marks = viewer.search_pub.publish.call_args.args[0].markers
-        self.assertEqual([m.ns for m in marks], ['mppi_candidates_feasible','mppi_candidates_infeasible'])
-        self.assertEqual([len(m.points) for m in marks], [16,16])
-        self.assertAlmostEqual(marks[1].points[7].x, .02)
-        self.assertAlmostEqual(marks[1].points[-1].x, .32)
-        self.assertAlmostEqual(marks[0].lifetime.to_sec(), .65)
+        feasible, feasible_end, rejected, rejected_end = marks
+        self.assertEqual([m.ns for m in marks], ['mppi_candidates_feasible']*2 + ['mppi_candidates_infeasible']*2)
+        self.assertEqual([m.type for m in marks], [Marker.LINE_LIST, Marker.SPHERE_LIST]*2)
+        self.assertEqual([len(m.points) for m in marks], [16,1,16,1])
+        self.assertAlmostEqual(rejected.points[7].x, .02)
+        self.assertAlmostEqual(rejected.points[-1].x, .32)
+        self.assertEqual(rejected_end.points, [rejected.points[-1]])
+        self.assertEqual(feasible_end.points, [feasible.points[-1]])
+        self.assertTrue(all(abs(m.lifetime.to_sec() - .65) < 1e-6 for m in marks))
         with patch.object(rospy, 'get_time', return_value=101.):
             viewer.receive_search(packet)
         self.assertEqual(viewer.search_pub.publish.call_count, 1)
         node.publish_search(None, 101.)
         with patch.object(rospy, 'get_time', return_value=101.):
             viewer.receive_search(node.search_pub.publish.call_args.args[0])
-        self.assertTrue(all(m.action==Marker.DELETE for m in viewer.search_pub.publish.call_args.args[0].markers))
+        clears = viewer.search_pub.publish.call_args.args[0].markers
+        self.assertEqual([(m.ns, m.id) for m in clears], [(m.ns, m.id) for m in marks])
+        self.assertTrue(all(m.action==Marker.DELETE for m in clears))
 
 
 if __name__ == '__main__':
