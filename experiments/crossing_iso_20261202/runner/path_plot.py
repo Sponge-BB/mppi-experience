@@ -30,7 +30,9 @@ def write_tables(runs, folder):
 def draw(panels, dest):
     plt.rcParams.update({'font.family': ['Noto Sans CJK JP', 'DejaVu Sans'],
                          'axes.unicode_minus': False, 'font.size': 10})
-    fig, axes = plt.subplots(3, 1, figsize=(9, 8.8), constrained_layout=True)
+    fig = plt.figure(figsize=(9, 6.3), constrained_layout=True)
+    grid = fig.add_gridspec(2, 2, height_ratios=[1, 1.05])
+    axes = [fig.add_subplot(grid[0, 0]), fig.add_subplot(grid[0, 1]), fig.add_subplot(grid[1, :])]
     seen = set()
     shades = ['#536474', '#087860', '#b45a28']
     for ax, (label, paths) in zip(axes, panels):
@@ -46,11 +48,11 @@ def draw(panels, dest):
         goal = info['goal_x']
         ax.scatter(goal, 0., marker='*', color='#263c53', s=95, zorder=4)
         ax.set(xlabel='前进方向 x (m)', ylabel='横向 y (m)', title=label)
-        ax.set_aspect('equal', 'datalim')
+        ax.set_aspect('equal', 'box')
         ax.grid(alpha=.18)
         for edge in ('right', 'top'):
             ax.spines[edge].set_visible(False)
-    fig.legend(loc='upper right', bbox_to_anchor=(.99,1.0), frameon=False)
+    fig.legend(loc='lower center', bbox_to_anchor=(.5, 1.015), ncol=3, frameon=False)
     fig.savefig(dest, dpi=135, bbox_inches='tight')
     plt.close(fig)
 
@@ -62,6 +64,7 @@ if __name__ == '__main__':
     parser.add_argument('--cross', nargs='+', type=Path, required=True)
     parser.add_argument('--mirror', nargs='+', type=Path, required=True)
     parser.add_argument('--combined', nargs='+', type=Path, required=True)
+    parser.add_argument('--titles', nargs=3, default=['横穿', '镜像横穿', '先横穿、再迎面'])
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
     complete = [p for p in sorted(args.run_root.iterdir()) if (p/'result.json').is_file()]
@@ -69,5 +72,4 @@ if __name__ == '__main__':
         if p not in complete:
             complete.append(p)
     write_tables(complete, args.output)
-    draw([('横穿', args.cross), ('镜像横穿', args.mirror),
-          ('先横穿、再迎面', args.combined)], args.output/'measured_paths.png')
+    draw(zip(args.titles, [args.cross, args.mirror, args.combined]), args.output/'measured_paths.png')
