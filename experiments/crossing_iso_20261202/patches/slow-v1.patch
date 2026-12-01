@@ -1,0 +1,106 @@
+--- a/src/mm_remani_planner/plan_manage/include/plan_manage/planner_manager.h
++++ b/src/mm_remani_planner/plan_manage/include/plan_manage/planner_manager.h
+@@ -40,7 +40,7 @@
+         const bool have_local_traj, double &init_time, double &opt_time,
+         const bool wait_for_start = true, bool plan_detour_prefix = false, bool reconnect_from_side = false,
+         bool stopped_on_final = false, const mppi_detour::Prefix* moving_prefix = nullptr,
+-        bool* prefix_used = nullptr);
++        bool* prefix_used = nullptr, bool measured_recovery = false);
+     bool computeInitReferenceState(const Eigen::VectorXd &start_pt, const Eigen::VectorXd &start_vel, 
+                                     const Eigen::VectorXd &start_acc, const Eigen::VectorXd &start_jerk,
+                                     const double start_yaw, const int start_singul, const bool start_gripper,
+--- a/src/mm_remani_planner/plan_manage/src/planner_manager.cpp
++++ b/src/mm_remani_planner/plan_manage/src/planner_manager.cpp
+@@ -421,6 +421,32 @@
+     return true;
+   }
+ 
++  // Only use a measured, coherently moving cluster for the crossing preference.
++  // A stationary person, two independent tracks or empty scans retain normal recovery.
++  static bool crossingAhead(const plan_env::DynamicPointSnapshot &tracks,
++                            const Eigen::Vector2d &start, const Eigen::Vector2d &goal)
++  {
++    const Eigen::Vector2d chord = goal - start;
++    if (!tracks.valid || !tracks.has_track_ids || tracks.points.empty() || chord.norm() < .30)
++      return false;
++    const Eigen::Vector2d forward = chord.normalized(), side(-forward.y(),forward.x());
++    const auto &first = tracks.points.front();
++    const double lateral_speed = side.dot(first.velocity.head<2>());
++    if (!first.track_id || !std::isfinite(lateral_speed) || std::abs(lateral_speed) < .12)
++      return false;
++    bool ahead = false;
++    for (const auto &point : tracks.points) {
++      const Eigen::Vector2d offset = point.position.head<2>() - start;
++      const double across = side.dot(point.velocity.head<2>());
++      if (point.track_id != first.track_id || !point.velocity.allFinite() || !offset.allFinite() ||
++          across*lateral_speed <= 0. || std::abs(across) < std::abs(forward.dot(point.velocity.head<2>())))
++        return false;
++      const double along = forward.dot(offset);
++      ahead = ahead || (along > 0. && along <= chord.norm() && std::abs(side.dot(offset)) < 2.);
++    }
++    return ahead;
++  }
++
+   // The A* route goes around the obstacle and back to the old centerline.
+   // After repeated stopped repairs fail, optimize only up to its lateral
+   // waypoint. Keep the entire first turn and its original time allocation.
+@@ -451,6 +477,7 @@
+         }
+       }
+     }
++    const bool crossing = crossingAhead(tracks, start.head<2>(), goal.head<2>());
+     const auto path = seeds.front().getTraj(directions.front());
+     const Eigen::MatrixXd points = path.getPositions();
+     int cut = 0;
+@@ -461,6 +488,15 @@
+       const double distance_left = (points.col(j).head<2>() - goal.head<2>()).norm();
+       if (forward.dot(offset) > 0.15 && distance_left > 0.4 && std::abs(side.dot(offset)) >= 0.30)
+       {
++        if (crossing) {
++          // Do not prematurely terminate a recovery at a knot nearly abreast
++          // of the measured base. Preserve the complete seed if none fits.
++          const double t = path.getDurations().head(j).sum();
++          const double yaw = path.getCarAngle(t);
++          const Eigen::Vector2d heading(std::cos(yaw), std::sin(yaw));
++          if (forward.dot(offset) < std::abs(side.dot(offset)) || forward.dot(heading) < .5)
++            continue;
++        }
+         if (std::isfinite(nearest) && (goal.head<2>() - person).norm() > 0.3) {
+           const Eigen::Vector2d onward = (goal.head<2>() - person).normalized();
+           const Eigen::Vector2d across(-onward.y(), onward.x());
+@@ -969,7 +1005,7 @@
+       const bool flag_polyInit, const bool flag_randomPolyTraj,
+       const bool have_local_traj, double &init_time, double &opt_time,
+       const bool wait_for_start, bool plan_detour_prefix, bool reconnect_from_side, bool stopped_on_final,
+-      const mppi_detour::Prefix* moving_prefix, bool* prefix_used)
++      const mppi_detour::Prefix* moving_prefix, bool* prefix_used, bool measured_recovery)
+   {
+     if (prefix_used) *prefix_used = false;
+     static int count = 0;
+@@ -1008,6 +1044,15 @@
+                          return_knots,return_gear,return_length,return_yaw_rate_,return_resume_scale_,
+                          next_return_curve_,return_times,nullptr,true);
+       }
++      if (return_knots.empty() && measured_recovery &&
++          crossingAhead(tracks, start_pt.head<2>(), search_goal.head<2>())) {
++        const Eigen::Vector2d route = (search_goal-start_pt).head<2>().normalized();
++        const double yaw = std::atan2(route.y(),route.x());
++        if (singleGearReturn(tracks,*mm_config_,*grid_map_,start_pt,start_yaw,search_goal,
++                             search_yaw,return_knots,return_gear,return_length,return_yaw_rate_,
++                             return_resume_scale_,next_return_curve_,return_times,&yaw,true))
++          ROS_INFO("[CrossingRecovery] Checked forward connection from measured rest.");
++      }
+       if (return_knots.empty() && try_pass_waypoint_ && global.traj.getPieceNum() > 0) {
+         const Eigen::Vector2d axis = (global.traj.getPos(global.duration) - global.traj.getPos(0.0)).head<2>();
+         // Before extending a flank parallel to a nearby goal, try the actual
+--- a/src/mm_remani_planner/plan_manage/src/remani_replan_fsm.cpp
++++ b/src/mm_remani_planner/plan_manage/src/remani_replan_fsm.cpp
+@@ -4453,7 +4453,7 @@
+         (have_new_target_ || flag_use_poly_init),
+         flag_randomPolyTraj, have_local_traj_, init_time, opt_time,
+         /*wait_for_start=*/!moving_mppi_handoff, plan_detour_prefix, reconnect_from_side, stopped_on_final,
+-        hint.points.empty() ? nullptr : &hint, &prefix_used);
++        hint.points.empty() ? nullptr : &hint, &prefix_used, measured_recovery);
+     if (moving_mppi_handoff && !shorten_detour)
+       moving_repair_budget_.observe(init_time + opt_time);
+     // A moving polynomial cannot be made stationary by changing its stamp.

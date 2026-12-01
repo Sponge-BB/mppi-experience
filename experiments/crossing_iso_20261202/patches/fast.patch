@@ -1,0 +1,97 @@
+--- a/src/mm_remani/scripts/whole_body_mppi.py
++++ b/src/mm_remani/scripts/whole_body_mppi.py
+@@ -1350,7 +1350,7 @@
+                     raise ValueError('inputs_expired_before_delivery')
+                 latest = None
+                 delivery_local_hit = None
+-                if (local_track is not None and info.get('selection') in ('obstruction_arc', 'obstruction_retreat')
++                if (local_track is not None and info.get('selection') in ('obstruction_arc', 'obstruction_retreat', 'crossing_pace')
+                         and info.get('mode') != 'obstacle_retry_brake'):
+                     observed = self.reference.route_track_at(delivery_time, self.snapshot, current)
+                     if observed is None or observed[0] != local_track:
+@@ -1390,7 +1390,7 @@
+                     if self.simulation:
+                         diagnostics['delivery_native_phase'] = latest['native_phase']
+                         diagnostics['delivery_native_time_scale'] = latest['native_time_scale']
+-                if (info.get('selection') in ('obstruction_arc', 'obstruction_retreat')
++                if (info.get('selection') in ('obstruction_arc', 'obstruction_retreat', 'crossing_pace')
+                         and info.get('mode') != 'obstacle_retry_brake'):
+                     if goal_rejoin:
+                         goal = self.reference.final_gear_goal_at(delivery_time, current)
+--- a/src/mm_remani/scripts/mppi/active_arm_mppi.py
++++ b/src/mm_remani/scripts/mppi/active_arm_mppi.py
+@@ -1569,6 +1569,43 @@
+             best = eligible[np.argmax(travel[eligible]+.1*gain[eligible])]
+             return controls[best],paths[best],float(gaps[best]),float(self.last_external_gaps[best])
+         return None
++
++    def crossing_pace_speed(self, state, body, points, velocity, axis, normal, snapshot, now):
++        """Nominate a measured crossing approach. Predicted clearing time is only a ranking hint."""
++        cell = snapshot.header[11]
++        lateral_speed = float(velocity @ normal)
++        if abs(lateral_speed) < .16 or abs(lateral_speed) < 2.*abs(velocity @ axis):
++            return None
++        lane = normal * np.sign(lateral_speed)
++        recent = self._track_surfaces
++        if len(recent) < 3 or any(row[2] @ lane < .12 for row in recent[-3:]):
++            return None
++        first, last = recent[-3], recent[-1]
++        if last[1]-first[1] < self.dt or min(len(first[3].data), len(last[3].data)) < 8:
++            return None
++        older = np.quantile(first[3].data[:,:2] @ lane,[.2,.8])
++        newer = np.quantile(last[3].data[:,:2] @ lane,[.2,.8])
++        if np.min(newer-older) < .5*cell:
++            return None
++        footprint = body[:,:2] - state[:2]
++        surface = points - state[:2]
++        forward_room = float(np.min(surface @ axis) - np.max(footprint @ axis + body[:,3]))
++        if forward_room < 3.*cell:
++            return None
++        near_edge = float(np.min(surface @ lane))
++        far_edge = float(np.max(surface @ lane))
++        robot_low = float(np.min(footprint @ lane - body[:,3])) - cell
++        robot_high = float(np.max(footprint @ lane + body[:,3])) + cell
++        observed_window = max(0., snapshot.header[16] - (now-snapshot.header[18]))
++        if near_edge >= robot_high or far_edge + abs(lateral_speed)*observed_window < robot_low:
++            return None
++        clear_eta = (robot_high-near_edge)/abs(lateral_speed)
++        horizon = self.H*self.dt
++        if clear_eta > 2.*horizon:
++            return None
++        # Even if the obstacle stops immediately, this rollout leaves room in
++        # front of the crossing face. evaluate() checks acceleration and the full body.
++        return min(.12, (forward_room-2.*cell)/max(horizon+.3, clear_eta+.3)), clear_eta
+ 
+     def obstruction_arcs(self, state, reference, arm_reference, snapshot, now, tracking):
+         """Compare straight/left/right on the same fresh base obstruction and arm reference."""
+@@ -1754,6 +1791,30 @@
+             if 'clearance_track_id' in tracking:
+                 d['clearance_track_id'] = tracking['clearance_track_id']
+             d['external_gaps_m'] = self.last_external_gaps.tolist()
++            if (isinstance(snapshot, Snapshot) and len(snapshot.groups) == 1 and not unsupported_motion
++                    and valid[-1] and not tracking.get('waiting_detour_handoff')
++                    and not tracking.get('offset_corridor_blocked')):
++                pace = self.crossing_pace_speed(state,body,matched,obstacle_velocity,axis,normal,snapshot,now)
++                if pace is not None:
++                    speed, clear_eta = pace
++                    candidate = center[:1].copy()
++                    if limit is not None:
++                        speed = min(speed, limit)
++                    candidate[:,:,0] = gear*np.minimum(speed,np.maximum(0.,gear*geometric[1:,3]))
++                    candidate[:,:,1] = np.clip(candidate[:,:,1],-.09,.09)
++                    saved = self.last_external_gaps,self.last_external_stop_gaps,self.last_evaluation_diagnostics
++                    _, admissible, clearance, path = self.evaluate(
++                        state,candidate,reference,arm_reference,snapshot,now,tracking=tracking)
++                    outside = self.last_external_gaps[0]
++                    self.record_visual_rollouts(path,admissible)
++                    self.last_external_gaps,self.last_external_stop_gaps,self.last_evaluation_diagnostics = saved
++                    # Require an actual moderate forward sweep and a fresh external reserve.
++                    if admissible[0] and outside >= 2.*h[11] and speed >= .015:
++                        d.update(clear_eta_s=float(clear_eta),pace_mps=float(speed))
++                        self.previous = candidate[0].copy()
++                        return (candidate[0],path[0]),dict(mode='whole_body_fallback',intervention=True,
++                            selection='crossing_pace',selected_family='yield',min_gap=float(clearance[0]),
++                            feasible=int(valid.sum())+1,candidates=len(u)+1,base_obstruction_search=d)
+         avoiding = miss[1:-1] > miss[0]+.02
+         if matched is not None:
+             # A short positive translation is preferable to spinning when the
